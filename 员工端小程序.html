@@ -614,11 +614,24 @@
         #view-rdetail .rd-st-h { display: flex; align-items: center; gap: 8px; }
         #view-rdetail .rd-st-h b { font-size: 19px; font-weight: 800; color: var(--red); letter-spacing: .3px; }
         #view-rdetail .rd-ext .rd-st-h b { color: #34518F; }
-        #view-rdetail .rd-st-h .st { margin-left: auto; }
+        #view-rdetail .rd-st-h .st { margin-left: auto; flex: none; }
         #view-rdetail .rd-st-sub { font-size: 11.5px; color: #8A8F99; margin-top: 4px; }
         #view-rdetail .rd-st-sub em { font-style: normal; color: #E86A10; background: #FFF3E6; border-radius: 4px; padding: 1px 5px; margin-left: 4px; font-size: 10px; }
         #view-rdetail .rd-st .rd-row { padding: 3px 0; font-size: 12px; }
         #view-rdetail .rd-st .rd-row > span { width: 64px; }
+        /* 结算卡片：与商户端小程序一致（金额+状态 → 浅灰条税/实收 → 时间行） */
+        #view-rdetail .rd-st-settle { padding: 11px 12px; margin-bottom: 10px; }
+        #view-rdetail .rd-st-settle .rd-st-h { display: flex; align-items: center; gap: 8px; }
+        #view-rdetail .rd-st-settle .rd-st-h b { font-size: 19px; font-weight: 800; color: var(--red); }
+        #view-rdetail .rd-st-settle .rd-st-h .st { margin-left: auto; flex: none; }
+        #view-rdetail .rd-st-money { display: flex; gap: 6px; margin-top: 8px; padding: 7px 8px; border-radius: 8px; background: #F7F9FD; }
+        #view-rdetail .rd-st-money > span { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+        #view-rdetail .rd-st-money i { font-style: normal; font-size: 10.5px; color: #8A8F99; white-space: nowrap; }
+        #view-rdetail .rd-st-money b { font-size: 12.5px; font-weight: 800; color: var(--text); font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+        #view-rdetail .rd-st-money b.tax { color: #E26B2D; }
+        #view-rdetail .rd-st-money b.net { color: var(--green); }
+        #view-rdetail .rd-st-ln { display: flex; justify-content: space-between; gap: 8px; font-size: 11.5px; color: #8A8F99; margin-top: 5px; flex-wrap: wrap; }
+        #view-rdetail .rd-st-ln b { color: var(--text); font-weight: 600; }
         #view-rdetail .rd-st-note { margin-top: 7px; padding: 7px 9px; background: #F7F8FA; border-radius: 7px; font-size: 11.5px; color: #5A6170; line-height: 1.6; }
         #view-rdetail .rd-st-note span { color: #8A8F99; margin-right: 4px; }
         #view-rdetail .rd-st-reject { margin-top: 7px; padding: 7px 9px; background: #FEF1F0; border-radius: 7px; font-size: 11.5px; color: #C0322A; line-height: 1.6; }
@@ -2732,12 +2745,27 @@ function stDateText(st) {
     return contiguous ? (ds[0] + ' ~ ' + ds[ds.length - 1] + ' · ' + ds.length + ' 天')
         : (ds.join('、') + ' · ' + ds.length + ' 天');
 }
+/* 与管理后台一致：预扣个税 = 结算金额 × 3%，员工实收 = 结算金额 − 预扣个税 */
+const ST_TAX_RATE = 0.03;
+function stTaxOf(st) {
+    if (!st) return 0;
+    return round2(round2(st.amount) * ST_TAX_RATE);
+}
+function stNetOf(st) {
+    if (!st) return 0;
+    return Math.max(0, round2(round2(st.amount) - stTaxOf(st)));
+}
 function stCardHtml(st, idx) {
     const d = stDisplay(st);
-    return '<div class="rd-st">' +
+    const tax = stTaxOf(st), net = stNetOf(st);
+    return '<div class="rd-st rd-st-settle">' +
         '<div class="rd-st-h"><b>¥' + amtText(st.amount) + '</b><span class="st ' + d.cls + '">' + d.label + '</span></div>' +
-        '<div class="rd-row"><span>结算时间</span><b>' + (st.auditedAt || '—') + '</b></div>' +
-        '<div class="rd-row"><span>打款时间</span><b>' + (st.paidAt || '—') + '</b></div>' +
+        '<div class="rd-st-money">' +
+        '<span><i>预扣个税</i><b class="tax">¥' + amtText(tax) + '</b></span>' +
+        '<span><i>实收金额</i><b class="net">¥' + amtText(net) + '</b></span>' +
+        '</div>' +
+        '<div class="rd-st-ln"><span>结算时间</span><b>' + (st.auditedAt || '—') + '</b></div>' +
+        '<div class="rd-st-ln"><span>打款时间</span><b>' + (st.paidAt || '—') + '</b></div>' +
         '</div>';
 }
 function extCardHtml(e, idx, r) {

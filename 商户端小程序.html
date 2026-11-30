@@ -639,6 +639,14 @@
         .mb-row b { margin-left: auto; font-size: 15px; font-weight: 800; color: var(--text); }
         .mb-row b.risk { color: var(--red); }
         .mb-tip { margin-top: 6px; padding-top: 6px; border-top: 1px dashed #DCE4F2; font-size: 11px; line-height: 1.55; color: #A8620A; }
+        /* 打款弹框：四项金额横向排列（同后台 wr-money-strip） */
+        .wr-money-strip { display: flex; margin-bottom: 12px; border: 1px solid var(--line); border-radius: 10px; background: #F7F9FD; overflow: hidden; }
+        .wr-money-strip > div { flex: 1 1 0; min-width: 0; padding: 10px 4px; text-align: center; }
+        .wr-money-strip > div + div { border-left: 1px solid var(--line); }
+        .wr-money-strip .k { display: block; margin-bottom: 4px; font-size: 10.5px; color: var(--sub); white-space: nowrap; }
+        .wr-money-strip b { display: block; font-size: 15px; font-weight: 800; font-variant-numeric: tabular-nums; color: var(--text); white-space: nowrap; letter-spacing: -.3px; }
+        .wr-money-strip b.amt, .wr-money-strip b.tax { color: var(--red); }
+        .wr-money-strip b.net, .wr-money-strip b.back { color: var(--green); }
         .btn.primary.dis { opacity: .45; pointer-events: none; }
 
         /* 详情：四段流程条 */
@@ -718,6 +726,12 @@
         .wr-st-card .h { display: flex; align-items: center; gap: 8px; }
         .wr-st-card .h b { font-size: 15px; color: var(--red); }
         .wr-st-card .h .atag { margin-left: auto; }
+        .wr-st-money { display: flex; gap: 6px; margin-top: 8px; padding: 7px 8px; border-radius: 8px; background: #F7F9FD; }
+        .wr-st-money > span { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+        .wr-st-money i { font-style: normal; font-size: 10.5px; color: var(--sub); white-space: nowrap; }
+        .wr-st-money b { font-size: 12.5px; font-weight: 800; color: var(--text); font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+        .wr-st-money b.tax { color: #E26B2D; }
+        .wr-st-money b.net { color: var(--green); }
         .wr-st-card .ln { display: flex; justify-content: space-between; gap: 8px; font-size: 11.5px; color: var(--sub); margin-top: 3px; flex-wrap: wrap; }
         .flow-now { margin-top: 10px; font-size: 11.5px; line-height: 1.6; color: #4A4F58; background: #F7F9FD; border-radius: 9px; padding: 8px 10px; }
         .flow-now b { color: var(--blue); margin-right: 4px; }
@@ -5174,6 +5188,10 @@ function stReleasedOf(st) {
     return wr ? fundRound(Number(wr.releasedAmt) || 0) : 0;
 }
 function stBackOf(st) { return st ? Math.max(0, fundRound(stFrozenOf(st) - stReleasedOf(st) - fundRound(st.amount))) : 0; }
+/* 预扣个税 = 结算金额 × 3%（口径同后台与结算模板），员工实收 = 结算金额 − 预扣个税 */
+const ST_TAX_RATE = 0.03;
+function stTaxOf(st) { return st ? fundRound(fundRound(st.amount) * ST_TAX_RATE) : 0; }
+function stNetOf(st) { return st ? Math.max(0, fundRound(fundRound(st.amount) - stTaxOf(st))) : 0; }
 function stRejectReason(st) {
     if (!st) return '';
     const rounds = st.auditRounds || [];
@@ -5907,6 +5925,8 @@ function wrOpenPay(rows) {
     if (!list.length) { toast('请选择「待打款」的结算单'); return; }
     const total = fundRound(list.reduce((s, x) => s + fundRound(x.st.amount), 0));
     const refund = fundRound(list.reduce((s, x) => s + stBackOf(x.st), 0));
+    const tax = fundRound(list.reduce((s, x) => s + stTaxOf(x.st), 0));
+    const net = fundRound(list.reduce((s, x) => s + stNetOf(x.st), 0));
     const single = list.length === 1;
     let mode = 'pass', account = '', agreement = '', code = '', note = '', reason = '', left = 0;
     const el = document.getElementById('wrSheet');
@@ -5918,9 +5938,11 @@ function wrOpenPay(rows) {
                 : `共 <b>${list.length}</b> 笔 · 合计 <b style="color:var(--red)">${fjMoney(total)}</b>`}</div>
             <div class="audit2"><div class="au on pass" data-m="pass"><b>通过</b></div><div class="au reject" data-m="reject"><b>驳回</b></div></div>
             <div id="wpPass">
-                <div class="money-box">
-                    <div class="mb-row"><span>${single ? '打款金额' : '打款金额合计'}</span><b>${fjMoney(total)}</b></div>
-                    <div class="mb-row"><span>${single ? '退回金额' : '退回金额合计'}</span><b style="color:var(--green)">${fjMoney(refund)}</b></div>
+                <div class="wr-money-strip">
+                    <div><span class="k">打款金额</span><b class="amt">${fjMoney(total)}</b></div>
+                    <div><span class="k">${single ? '预扣个税' : '累计预扣税'}</span><b class="tax">${fjMoney(tax)}</b></div>
+                    <div><span class="k">${single ? '员工实收' : '累计实发'}</span><b class="net">${fjMoney(net)}</b></div>
+                    <div><span class="k">${single ? '退回金额' : '总退回'}</span><b class="back">${fjMoney(refund)}</b></div>
                 </div>
                 <div class="frow"><label><span class="req">*</span>打款账户</label><select class="fsel" id="wpAccount"><option value="">请选择打款账户</option>${
                     WR_PAY_ACCOUNTS.map(a => `<option ${account === a ? 'selected' : ''}>${wrTxt(a)}</option>`).join('')}</select></div>
@@ -6105,6 +6127,10 @@ function wrStListHtml(r) {
             const ds = stDisplayStatus(s);
             return `<div class="wr-st-card">
                 <div class="h"><b>${fjMoney(s.amount)}</b><span class="atag ${ds.cls}">${ds.label}</span></div>
+                <div class="wr-st-money">
+                    <span><i>预扣个税</i><b class="tax">${fjMoney(stTaxOf(s))}</b></span>
+                    <span><i>员工实收金额</i><b class="net">${fjMoney(stNetOf(s))}</b></span>
+                </div>
                 <div class="ln"><span>结算人：${wrTxt(s.auditedBy || '—')}</span><span>结算时间：${wrFullTime(s.auditedAt)}</span></div>
                 <div class="ln"><span>打款人：${wrTxt(s.paidBy || '—')}</span><span>打款时间：${wrFullTime(s.paidAt)}</span></div>
                 ${s.settleNote ? `<div class="ln"><span>结算说明：${wrTxt(s.settleNote)}</span></div>` : ''}
