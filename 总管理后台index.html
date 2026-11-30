@@ -860,16 +860,19 @@
               :title="genView.pageTip"></el-alert>
 
     <!-- 统计条：默认紧凑一行；页面配 statsCards 时改成卡片式（个税记录用） -->
-    <div class="gen-stats" v-if="genStats.length && !genView.statsCards">
-      <span v-for="s in genStats" :key="s.l" class="gen-stat">{{ s.l }}<b>{{ s.v }}</b></span>
-    </div>
-    <div class="gen-stats-cards" v-else-if="genStats.length">
-      <div class="gsc" v-for="s in genStats" :key="s.l" :class="'gsc-' + (s.tone || 'default')">
-        <span class="gsc-label">{{ s.l }}</span>
-        <b class="gsc-value">{{ s.v }}</b>
-        <small v-if="s.sub" class="gsc-sub">{{ s.sub }}</small>
+    <!-- statsPosition === 'belowFilters' 时不在这里渲染，改到筛选区下方 -->
+    <template v-if="genStats.length && genView.statsPosition !== 'belowFilters'">
+      <div class="gen-stats" v-if="!genView.statsCards">
+        <span v-for="s in genStats" :key="s.l" class="gen-stat">{{ s.l }}<b>{{ s.v }}</b></span>
       </div>
-    </div>
+      <div class="gen-stats-cards" v-else>
+        <div class="gsc" v-for="s in genStats" :key="s.l" :class="'gsc-' + (s.tone || 'default')">
+          <span class="gsc-label">{{ s.l }}</span>
+          <b class="gsc-value">{{ s.v }}</b>
+          <small v-if="s.sub" class="gsc-sub">{{ s.sub }}</small>
+        </div>
+      </div>
+    </template>
 
     <!-- 日历：法定假日 -->
     <template v-if="gen.type === 'calendar'">
@@ -923,6 +926,20 @@
         </el-row>
         <div class="search-foot"><el-button type="primary" @click="genSearch">查询</el-button><el-button @click="genReset">重置</el-button></div>
       </el-form>
+
+      <!-- 统计（放在筛选下方、列表上方）：个税记录用 -->
+      <template v-if="genStats.length && genView.statsPosition === 'belowFilters'">
+        <div class="gen-stats" v-if="!genView.statsCards">
+          <span v-for="s in genStats" :key="s.l" class="gen-stat">{{ s.l }}<b>{{ s.v }}</b></span>
+        </div>
+        <div class="gen-stats-cards" v-else>
+          <div class="gsc" v-for="s in genStats" :key="s.l" :class="'gsc-' + (s.tone || 'default')">
+            <span class="gsc-label">{{ s.l }}</span>
+            <b class="gsc-value">{{ s.v }}</b>
+            <small v-if="s.sub" class="gsc-sub">{{ s.sub }}</small>
+          </div>
+        </div>
+      </template>
 
       <div class="toolbar" v-if="genView.add || genView.export || genView.toolbarExtra">
         <el-button v-if="genView.add" type="primary" size="small" icon="el-icon-plus" @click="genOpenDlg(null, false)">{{ genView.add }}</el-button>
@@ -1097,7 +1114,7 @@
   </el-drawer>
 
   <!-- 员工个税抽屉：点个税记录里的员工姓名打开，按年份看总收入与全部个税 -->
-  <el-drawer :visible.sync="empDlg.visible" size="620px" :with-header="false" append-to-body
+  <el-drawer :visible.sync="empDlg.visible" size="640px" :with-header="false" append-to-body
              custom-class="gen-drawer emp-tax-drawer">
     <div class="gd" v-if="empDlg.emp">
       <div class="gd-head">
@@ -1108,24 +1125,24 @@
         </div>
       </div>
       <div class="gd-body">
-        <!-- 年份筛选 -->
+        <!-- 年月筛选 -->
         <div class="emp-year-bar">
-          <span class="emp-year-label">支出年份</span>
-          <el-select v-model="empYear" size="small" style="width:130px" @change="empYear = $event">
-            <el-option v-for="y in empYearOptions" :key="y" :label="y + ' 年'" :value="y"></el-option>
+          <span class="emp-year-label">结算月份</span>
+          <el-select v-model="empMonth" size="small" style="width:150px">
+            <el-option v-for="m in empMonthOptions" :key="m" :label="m.replace('-', ' 年 ') + ' 月'" :value="m"></el-option>
           </el-select>
           <span class="emp-year-tip">共 {{ empSummary.count }} 笔个税记录</span>
         </div>
 
-        <!-- 年度汇总 -->
+        <!-- 当月汇总 -->
         <div class="emp-sum">
           <div class="emp-sum-card">
-            <span>年度总收入</span>
+            <span>当月总收入</span>
             <b>{{ moneyText(empSummary.gross) }}</b>
             <small>结算金额合计（税前）</small>
           </div>
           <div class="emp-sum-card tax">
-            <span>个税合计</span>
+            <span>个税预扣合计</span>
             <b>{{ moneyText(empSummary.tax) }}</b>
           </div>
           <div class="emp-sum-card net">
@@ -1135,24 +1152,23 @@
           </div>
         </div>
 
-        <!-- 全部个税记录 -->
+        <!-- 当月个税记录 -->
         <div class="gd-sec">
           <div class="gd-sec-title">个税记录（{{ empSummary.year }}）</div>
-          <el-table :data="empTaxPageRows" border size="mini" empty-text="该年份暂无个税记录" style="width:100%">
-            <el-table-column prop="period" label="结算月份" width="92"></el-table-column>
-            <el-table-column label="结算金额" width="94" align="right">
+          <el-table :data="empTaxPageRows" border size="mini" empty-text="该月份暂无个税记录" style="width:100%">
+            <el-table-column label="结算金额" min-width="104" align="right">
               <template slot-scope="{ row }"><span class="gen-money">{{ moneyText(row.gross) }}</span></template>
             </el-table-column>
-            <el-table-column label="税率" width="52" align="right">
+            <el-table-column label="税率" min-width="62" align="right">
               <template slot-scope="{ row }">{{ row.rate }}%</template>
             </el-table-column>
-            <el-table-column label="个税金额" width="92" align="right">
+            <el-table-column label="个税金额" min-width="100" align="right">
               <template slot-scope="{ row }"><span class="emp-tax-amt">{{ moneyText(row.tax) }}</span></template>
             </el-table-column>
-            <el-table-column label="实发金额" width="94" align="right">
+            <el-table-column label="实发金额" min-width="104" align="right">
               <template slot-scope="{ row }"><span class="gen-money">{{ moneyText(row.net) }}</span></template>
             </el-table-column>
-            <el-table-column prop="paidAt" label="扣缴时间" width="146"></el-table-column>
+            <el-table-column prop="paidAt" label="发放时间" min-width="150"></el-table-column>
           </el-table>
           <div class="emp-pager" v-if="empTaxFiltered.length">
             <el-pagination background small layout="total, sizes, prev, pager, next"
@@ -2302,6 +2318,79 @@ const FLEX_TAX_ROWS = [
     gross: 7200, tax: 72, net: 7128, rate: 1,
     period: '2025-11', paidAt: '2025-11-28 10:14:03', year: '2025', remark: '' },
 ];
+// 员工列表页签：把个税明细按「员工 + 月份」汇总，一人一月一行。
+// 月份取自明细的 period（账期）；月内三项金额为该月合计（monthGross 等），
+// gross / tax / net 则是该员工「年初至该月」的累计，便于按个税累进口径核对。
+function buildFlexTaxMonthly(taxRows) {
+  const map = {};
+  (taxRows || []).forEach(function (r) {
+    const period = r.period || String(r.paidAt || '').slice(0, 7);
+    if (!period) return;
+    const key = r.emp + '|' + period;
+    const g = map[key] || (map[key] = {
+      emp: r.emp, period: period, year: period.slice(0, 4),
+      gender: r.gender || '', idCard: r.idCard || '', mob: r.mob || '',
+      count: 0, monthGross: 0, monthTax: 0, monthNet: 0,
+      gross: 0, tax: 0, net: 0, continuousGross: 0,
+    });
+    g.count += 1;
+    g.monthGross += Number(r.gross || 0);
+    g.monthTax += Number(r.tax || 0);
+    g.monthNet += Number(r.net || 0);
+    // 明细里可能补录了更全的证件信息，取到非空值就用
+    if (!g.gender && r.gender) g.gender = r.gender;
+    if (!g.idCard && r.idCard) g.idCard = r.idCard;
+    if (!g.mob && r.mob) g.mob = r.mob;
+  });
+  const rows = Object.keys(map).map(function (k) { return map[k]; });
+  // 二次遍历：把同员工、同一年、月份 <= 当前月的金额累加成年初至今
+  const byEmp = {};
+  rows.forEach(function (r) {
+    (byEmp[r.emp] || (byEmp[r.emp] = [])).push(r);
+  });
+  Object.keys(byEmp).forEach(function (emp) {
+    const list = byEmp[emp];
+    // 月份工具：yyyy-MM -> 距 1970-01 的月序号，用于判断相邻月份是否连续
+    const toIndex = function (p) {
+      const y = Number(p.slice(0, 4)), m = Number(p.slice(5, 7));
+      return y * 12 + m;
+    };
+    list.forEach(function (r) {
+      let g = 0, t = 0, n = 0;
+      list.forEach(function (o) {
+        if (o.year !== r.year || o.period > r.period) return;   // 同年且不晚于本月
+        g += o.monthGross; t += o.monthTax; n += o.monthNet;
+      });
+      r.gross = Math.round(g * 100) / 100;
+      r.tax = Math.round(t * 100) / 100;
+      r.net = Math.round(n * 100) / 100;
+
+      // 连续劳务累计：从本月往前累加，月份一旦断开就以本月重新起算
+      let cg = r.monthGross;
+      const target = toIndex(r.period);
+      const earlier = list.filter(function (o) { return toIndex(o.period) < target; })
+        .sort(function (a, b) { return toIndex(b.period) - toIndex(a.period); });
+      let expect = target - 1;
+      earlier.forEach(function (o) {
+        const oi = toIndex(o.period);
+        if (oi !== expect) return;   // 断月：之前的数据不再计入
+        cg += o.monthGross;
+        expect = oi - 1;
+      });
+      r.continuousGross = Math.round(cg * 100) / 100;
+    });
+  });
+  return rows.sort(function (a, b) {
+    // 月份倒序，同月按个税金额倒序，方便先看当期大户
+    if (a.period !== b.period) return a.period < b.period ? 1 : -1;
+    return b.monthTax - a.monthTax;
+  });
+}
+// 当前月份（yyyy-MM），员工列表的月份筛选默认落在它上面
+function curMonthStr() {
+  const d = new Date();
+  return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2);
+}
 // 总后台分销模块：示例数据使用独立数组，订单成交价与分销底价分别留存，差额用于结算核对。
 // 分销折扣为「底价占官方价的百分比」，底价 = 官方价 × 折扣 / 100。
 const DIST_AGENT_ROWS = [
@@ -2999,38 +3088,81 @@ const GEN_PAGES = {
     ],
   },
 
-  // ---------- 灵活用工 / 个税记录：逐笔留痕，员工姓名可点击查看其年度收入与全部个税 ----------
+  // ---------- 灵活用工 / 个税记录：两个页签 —— 员工列表（按月汇总）/ 个税明细（逐笔） ----------
+  // 员工列表口径：一人一月一行，金额为该月结算/个税/实发合计；明细按笔留存。
   'flex/tax-record': {
-    live: 'flexTaxList', rowKey: 'id', keyField: 'id', idKey: 'id', createdKey: 'paidAt',
-    export: '导出',
-    statsCards: true,
-    hideCountTip: true,   // 工具栏不再显示「共 N 条」，条数见统计卡
-    stats: [
-      { l: '个税笔数', tone: 'count', calc: function (rows) { return rows.length + ' 笔'; } },
-      { l: '结算金额合计（含税）', tone: 'gross', calc: function (rows) { return moneyText(rows.reduce(function (n, r) { return n + Number(r.gross || 0); }, 0)); } },
-      { l: '个税合计', tone: 'tax', calc: function (rows) { return moneyText(rows.reduce(function (n, r) { return n + Number(r.tax || 0); }, 0)); } },
-      { l: '实发合计', tone: 'net', calc: function (rows) { return moneyText(rows.reduce(function (n, r) { return n + Number(r.net || 0); }, 0)); } },
-    ],
-    filters: [
-      { l: '员工姓名', k: 'i', p: 'emp' },
-      { l: '手机号', k: 'i', p: 'mob' },
-      { l: '身份证号', k: 'i', p: 'idCard' },
-      { l: '结算月份', k: 'i', p: 'period', ph: '如 2026-11' },
-      { l: '扣缴时间', k: 'd', p: 'paidAt' },
-    ],
-    cols: [
-      { l: 'ID', p: 'id', w: 70 },
-      // emp 用 link 列：模板里渲染成蓝色可点，@click 打开员工个税抽屉
-      { l: '员工姓名', p: 'emp', k: 'link', w: 105 },
-      { l: '性别', p: 'gender', w: 70 },
-      { l: '身份证号', p: 'idCard', w: 190 },
-      { l: '手机号', p: 'mob', w: 130 },
-      { l: '结算金额', p: 'gross', k: 'money', w: 115 },
-      { l: '个税税率', p: 'rate', k: 'percent', w: 95, align: 'right' },
-      { l: '个税金额', p: 'tax', k: 'money', w: 110 },
-      { l: '实发金额', p: 'net', k: 'money', w: 115 },
-      { l: '结算月份', p: 'period', w: 100 },
-      { l: '扣缴时间', p: 'paidAt', mw: 200 },
+    tabs: ['员工列表', '个税明细'],
+    tabViews: [
+      // ---------- 页签 1：员工列表（员工 + 月份 汇总） ----------
+      {
+        live: 'flexTaxMonthly', rowKey: 'empPeriod', keyField: 'emp',
+        export: '导出', statsCards: true, hideCountTip: true, statsScope: 'filtered',
+        statsPosition: 'belowFilters',
+        stats: [
+          { l: '员工人数', tone: 'count', calc: function (rows) {
+            return new Set(rows.map(function (r) { return r.emp; })).size + ' 人'; } },
+          // 统计按「本月」口径汇总，与列表的本月累计列一致
+          { l: '结算金额合计（含税）', tone: 'gross', calc: function (rows) {
+            return moneyText(rows.reduce(function (n, r) { return n + Number(r.monthGross || 0); }, 0)); } },
+          { l: '个税预扣合计', tone: 'tax', calc: function (rows) {
+            return moneyText(rows.reduce(function (n, r) { return n + Number(r.monthTax || 0); }, 0)); } },
+          { l: '实发合计', tone: 'net', calc: function (rows) {
+            return moneyText(rows.reduce(function (n, r) { return n + Number(r.monthNet || 0); }, 0)); } },
+        ],
+        filters: [
+          { l: '员工姓名', k: 'i', p: 'emp' },
+          { l: '手机号', k: 'i', p: 'mob' },
+          { l: '身份证号', k: 'i', p: 'idCard' },
+          // 月份下拉：默认选中当前月份（genApplyTabDefaults 回填）
+          { l: '月份', k: 's', p: 'period', oRef: 'flexTaxMonths', def: 'curMonth' },
+        ],
+        cols: [
+          { l: '员工姓名', p: 'emp', mw: 100 },
+          { l: '性别', p: 'gender', mw: 64 },
+          { l: '身份证号', p: 'idCard', mw: 180 },
+          { l: '手机号', p: 'mob', mw: 120 },
+          { l: '月份', p: 'period', mw: 95 },
+          { l: '结算笔数', p: 'count', mw: 90, align: 'right' },
+          // 累计 = 年初至该月；连续劳务累计 = 连续相邻月份合计（断月重算）；本月累计 = 该月合计
+          { l: '累计结算金额', p: 'gross', k: 'money', mw: 135 },
+          { l: '连续劳务累计结算金额', p: 'continuousGross', k: 'money', mw: 165 },
+          { l: '本月累计结算金额', p: 'monthGross', k: 'money', mw: 145 },
+          { l: '个税预扣金额', p: 'monthTax', k: 'money', mw: 125 },
+          { l: '累计实发金额', p: 'monthNet', k: 'money', mw: 135 },
+        ],
+        // 员工列表：操作列只放「详情」，打开员工个税抽屉
+        ops: ['详情'], opsW: 90,
+      },
+      // ---------- 页签 2：个税明细（逐笔） ----------
+      {
+        live: 'flexTaxList', rowKey: 'id', keyField: 'id', idKey: 'id', createdKey: 'paidAt',
+        export: '导出', statsCards: true, hideCountTip: true, statsScope: 'filtered',
+        statsPosition: 'belowFilters',
+        stats: [
+          { l: '个税笔数', tone: 'count', calc: function (rows) { return rows.length + ' 笔'; } },
+          { l: '结算金额合计（含税）', tone: 'gross', calc: function (rows) { return moneyText(rows.reduce(function (n, r) { return n + Number(r.gross || 0); }, 0)); } },
+          { l: '个税预扣合计', tone: 'tax', calc: function (rows) { return moneyText(rows.reduce(function (n, r) { return n + Number(r.tax || 0); }, 0)); } },
+          { l: '实发合计', tone: 'net', calc: function (rows) { return moneyText(rows.reduce(function (n, r) { return n + Number(r.net || 0); }, 0)); } },
+        ],
+        filters: [
+          { l: '员工姓名', k: 'i', p: 'emp' },
+          { l: '手机号', k: 'i', p: 'mob' },
+          { l: '身份证号', k: 'i', p: 'idCard' },
+          { l: '发放时间', k: 'd', p: 'paidAt' },
+        ],
+        cols: [
+          { l: 'ID', p: 'id', mw: 70 },
+          { l: '员工姓名', p: 'emp', mw: 105 },
+          { l: '性别', p: 'gender', mw: 70 },
+          { l: '身份证号', p: 'idCard', mw: 210 },
+          { l: '手机号', p: 'mob', mw: 130 },
+          { l: '结算金额', p: 'gross', k: 'money', mw: 115 },
+          { l: '个税税率', p: 'rate', k: 'percent', mw: 95, align: 'right' },
+          { l: '个税预扣金额', p: 'tax', k: 'money', mw: 125 },
+          { l: '实发金额', p: 'net', k: 'money', mw: 115 },
+          { l: '发放时间', p: 'paidAt', mw: 160 },
+        ],
+      },
     ],
   },
 
@@ -3443,6 +3575,15 @@ function genEnter(slug) {
   VM.genAll = genSrcFor(c, 0);
   if (c.type === 'tabs') VM.genForms = blankGenForms(c);
   if (c.type === 'calendar') VM.genCal = genBuildCal(c.cal.y, c.cal.m, c.cal.marks);
+  genApplyTabDefaults(c, 0);
+}
+// 页签进入时回填筛选项默认值：目前用于「月份」默认选中当前月
+function genApplyTabDefaults(c, ti) {
+  const v = (c && c.tabViews && c.tabViews[ti]) || null;
+  if (!v) return;
+  (v.filters || []).forEach(function (f, fi) {
+    if (f.def === 'curMonth') { VM.genForm[fi] = curMonthStr(); VM.genQuery[fi] = curMonthStr(); }
+  });
 }
 // 当前页签的数据源：页签自带 live/rows 优先，其次基础配置的 live，最后按配置现造副本
 function genSrcFor(c, ti) {
@@ -3459,7 +3600,10 @@ function blankGenForms(c) {
   return o;
 }
 function genSearch() { VM.genQuery = Object.assign({}, VM.genForm); VM.genPage = 1; }
-function genReset() { VM.genForm = {}; VM.genQuery = {}; VM.genPage = 1; }
+function genReset() {
+  VM.genForm = {}; VM.genQuery = {}; VM.genPage = 1;
+  genApplyTabDefaults(GEN_PAGES[VM.genSlug] || {}, +VM.genTab);   // 重置后仍回到默认月份
+}
 function genTabClick() {
   const c = GEN_PAGES[VM.genSlug] || {};
   VM.genPage = 1;
@@ -3467,6 +3611,7 @@ function genTabClick() {
   if (!c.tabViews) return;                 // 纯展示用的页签不换数据
   VM.genAll = genSrcFor(c, +VM.genTab);
   VM.genFitExtra = 0;
+  genApplyTabDefaults(c, +VM.genTab);
   VM.$nextTick(fitGenTable);
 }
 function nowStr() {
@@ -3539,25 +3684,24 @@ function orderCreate(vm, patch) {
 function genOpenDetail(row) {
   VM.genDetail = { visible: true, row: row };
 }
-// 个税记录：点员工姓名开侧边抽屉，默认看当前年份
+// 个税记录：打开员工个税抽屉，默认定位到该员工有记录的最新月份
 function openEmpTax(taxRow) {
   const emp = (taxRow && taxRow.emp) || '';
   if (!emp) return;
-  const curYear = String(new Date().getFullYear());
-  // 优先定位到该员工有记录的最新一年，否则退回当前年
-  const years = VM.flexTaxList
+  const months = VM.flexTaxList
     .filter(function (r) { return r.emp === emp; })
-    .map(function (r) { return String(r.year || (r.period || '').slice(0, 4) || ''); })
+    .map(function (r) { return String(r.period || String(r.paidAt || '').slice(0, 7) || ''); })
     .filter(Boolean)
     .sort()
     .reverse();
   VM.empDlg = { visible: true, emp: emp };
-  VM.empYear = years[0] || curYear;
+  // 员工列表点「详情」时带上所属月份，直接定位；没有就取最新月份
+  VM.empMonth = (taxRow && taxRow.period) || months[0] || curMonthStr();
   VM.empPage = 1;
 }
 function closeEmpTax() {
   VM.empDlg = { visible: false, emp: '' };
-  VM.empYear = '';
+  VM.empMonth = '';
   VM.empPage = 1;
 }
 // link 列的点击分发：按当前页 + 列字段决定打开哪个抽屉，新页面无需改模板
@@ -3643,6 +3787,8 @@ function genOp(o, row) {
     showToast('已开始下载「' + (row.file || cname + '.pdf') + '」');
     return;
   }
+  // 个税记录页的「详情」直接开员工个税抽屉（与点员工姓名的弹框一致）
+  if (o === '详情' && row.emp && VM.genSlug === 'flex/tax-record') { openEmpTax(row); return; }
   if (o === '详情' || o === '查看' || o === '查看详情') { genOpenDetail(row); return; }
   // ---------- 分销结算：登记发票 → 审核通过 → 确认付款 ----------
   if (o === '登记发票') { genOpenDlg(row, true); return; }
@@ -4117,9 +4263,11 @@ const VM = new Vue({
     paymentList: PAYMENT_ROWS.map(r => Object.assign({}, r)),
     // 灵活用工 · 个税记录（逐笔留痕，独立数据源）
     flexTaxList: FLEX_TAX_ROWS.map(r => Object.assign({}, r)),
-    // 员工个税抽屉：emp 当前查看的员工，empYear 抽屉内的年份筛选
+    // 员工列表页签默认月份：当前月份（月份下拉优先选它）
+    flexTaxMonth: curMonthStr(),
+    // 员工个税抽屉：emp 当前查看的员工，empMonth 抽屉内的年月筛选（yyyy-MM）
     empDlg: { visible: false, emp: '' },
-    empYear: '', empPage: 1, empPageSize: 5,
+    empMonth: '', empPage: 1, empPageSize: 5,
     // 分销管理（总后台维护）：分销员 / 客户 / 订单 / 结算各存一份，切页回来数据仍在
     distAgents: DIST_AGENT_ROWS.map(r => Object.assign({}, r)),
     distCustomers: DIST_CUSTOMER_ROWS.map(r => Object.assign({}, r)),
@@ -4235,11 +4383,14 @@ const VM = new Vue({
     genStats() {
       const c = this.genView;
       if (!c || !c.stats) return [];
+      // statsScope: 'filtered' 时统计跟随筛选结果（个税记录这类按月查看的页面）；
+      // 默认仍按全量数据算，保持其它页面原有口径不变。
+      const rows = c.statsScope === 'filtered' ? this.genFiltered : this.genAll;
       return c.stats.map(s => ({
         l: s.l,
-        v: typeof s.calc === 'function' ? s.calc(this.genAll, this) : s.v,
+        v: typeof s.calc === 'function' ? s.calc(rows, this) : s.v,
         tone: s.tone || '',
-        sub: typeof s.sub === 'function' ? s.sub(this.genAll, this) : (s.sub || ''),
+        sub: typeof s.sub === 'function' ? s.sub(rows, this) : (s.sub || ''),
       }));
     },
     genDetailKey() {
@@ -4258,8 +4409,26 @@ const VM = new Vue({
     // 分销下拉：分销员选项随新增/改名实时变化，客户选项供后续联动
     distAgentOptions() { return this.distAgents.map(function (r) { return r.name; }); },
     distCustomerOptions() { return this.distCustomers.map(function (r) { return r.name; }); },
+    // ---------- 个税记录 · 员工列表页签 ----------
+    // 一人一月一行；明细增删会带动这里重算
+    flexTaxMonthly() {
+      const rows = buildFlexTaxMonthly(this.flexTaxList);
+      // empPeriod 作为行 key（同一员工跨月多行）
+      rows.forEach(function (r) { r.empPeriod = r.emp + '|' + r.period; });
+      return rows;
+    },
+    // 月份下拉选项：明细里出现过的月份 + 当前月，倒序
+    flexTaxMonths() {
+      const set = {};
+      (this.flexTaxList || []).forEach(function (r) {
+        const p = r.period || String(r.paidAt || '').slice(0, 7);
+        if (p) set[p] = true;
+      });
+      set[curMonthStr()] = true;
+      return Object.keys(set).sort().reverse();
+    },
     // ---------- 个税记录 · 员工抽屉 ----------
-    // 该员工的全部个税记录（按扣缴时间倒序），抽屉里的表格与汇总都基于这份
+    // 该员工的全部个税记录（按发放时间倒序），抽屉里的表格与汇总都基于这份
     empTaxRows() {
       const emp = this.empDlg.emp;
       if (!emp) return [];
@@ -4268,23 +4437,22 @@ const VM = new Vue({
         .slice()
         .sort(function (a, b) { return String(b.paidAt || '').localeCompare(String(a.paidAt || '')); });
     },
-    // 抽屉年份下拉：该员工有记录的年份 + 当前年，倒序
-    empYearOptions() {
-      const ys = {};
+    // 抽屉月份下拉：该员工有记录的月份 + 当前月，倒序
+    empMonthOptions() {
+      const ms = {};
       this.empTaxRows.forEach(function (r) {
-        const y = String(r.year || (r.period || '').slice(0, 4) || '');
-        if (y) ys[y] = true;
+        const m = String(r.period || String(r.paidAt || '').slice(0, 7) || '');
+        if (m) ms[m] = true;
       });
-      const cur = String(new Date().getFullYear());
-      ys[cur] = true;
-      return Object.keys(ys).sort().reverse();
+      ms[curMonthStr()] = true;
+      return Object.keys(ms).sort().reverse();
     },
-    // 按年份筛选后的记录（抽屉表格展示这一份）
+    // 按月份筛选后的记录（抽屉表格展示这一份）
     empTaxFiltered() {
-      const y = this.empYear;
-      if (!y) return this.empTaxRows;
+      const m = this.empMonth;
+      if (!m) return this.empTaxRows;
       return this.empTaxRows.filter(function (r) {
-        return String(r.year || (r.period || '').slice(0, 4)) === String(y);
+        return String(r.period || String(r.paidAt || '').slice(0, 7)) === String(m);
       });
     },
     // 抽屉表格分页切片；汇总仍按 empTaxFiltered 全量算，不受翻页影响
@@ -4292,7 +4460,7 @@ const VM = new Vue({
       const s = (this.empPage - 1) * this.empPageSize;
       return this.empTaxFiltered.slice(s, s + this.empPageSize);
     },
-    // 当前年份汇总：总收入（税前结算额）、总个税、总实发、笔数
+    // 当前月份汇总：总收入（税前结算额）、总个税、总实发、笔数
     empSummary() {
       const rows = this.empTaxFiltered;
       const sum = function (p) { return rows.reduce(function (n, r) { return n + Number(r[p] || 0); }, 0); };
@@ -4301,7 +4469,7 @@ const VM = new Vue({
         gross: sum('gross'),
         tax: sum('tax'),
         net: sum('net'),
-        year: this.empYear || '全部年份',
+        year: this.empMonth ? this.empMonth.replace('-', ' 年 ') + ' 月' : '全部月份',
         avgTax: rows.length ? Math.round(sum('tax') / rows.length * 100) / 100 : 0,
       };
     },
@@ -4384,7 +4552,7 @@ const VM = new Vue({
     verPageSize() { this.verPage = 1; },
     mchPageSize() { this.mchPage = 1; },
     // 抽屉换年份 / 改每页条数时回到第 1 页，避免停在越界页码上
-    empYear() { this.empPage = 1; },
+    empMonth() { this.empPage = 1; },
     empPageSize() { this.empPage = 1; },
     activeSlug(v) { const m = this.$refs.sideMenu; if (m && m.activeIndex !== v) m.activeIndex = v; },
   },

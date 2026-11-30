@@ -1504,7 +1504,7 @@
     .wr-sum-item b { font-size: 16px; font-weight: 600; color: var(--ad-text-1); font-variant-numeric: tabular-nums; }
     .wr-sum-item.warn b { color: var(--ad-warning-text); }
     .wr-sum-item.pass b { color: var(--ad-success-text); }
-    .wr-sum-item.fail b { color: var(--ad-error-text); }
+    .wr-sum-item.fail b { color: var(--ad-error); }
     .wr-filter { margin-bottom: 2px; }
     .wr-filter .el-form-item { margin-bottom: 10px; }
     .wr-filter .el-select, .wr-filter .el-date-editor { width: 100%; }
@@ -1524,7 +1524,7 @@
     .wr-tag { display: inline-block; white-space: nowrap; padding: 1px 7px; border-radius: 10px; font-size: 11px; font-weight: 500; line-height: 16px; }
     .wr-tag.wait { color: var(--ad-warning-text); background: var(--ad-warning-bg); border: 1px solid var(--ad-warning-border); }
     .wr-tag.pass { color: var(--ad-success-text); background: var(--ad-success-bg); border: 1px solid var(--ad-success-border); }
-    .wr-tag.fail { color: var(--ad-error-text); background: var(--ad-error-bg); border: 1px solid var(--ad-error-border); }
+    .wr-tag.fail { color: var(--ad-error); background: var(--ad-error-bg); border: 1px solid var(--ad-error-border); }
     .wr-tag.cancel { color: var(--ad-text-3); background: var(--ad-fill); border: 1px solid var(--ad-border-secondary); }
     .wr-tag.doing { color: var(--ad-primary-text, #2E6BFF); background: #EAF0FF; border: 1px solid #C9D8FF; }
     .wr-shift span.more { color: var(--ad-text-3); background: transparent; border: 1px dashed var(--ad-border-secondary); }
@@ -1550,13 +1550,13 @@
     .wr-log-st { margin-bottom: 8px; }
     .wr-log-state { display: inline-block; padding: 0 9px; border: 1px solid var(--ad-border); border-radius: 4px; background: #fff; color: var(--ad-text-2); font-size: 12px; font-weight: 600; line-height: 20px; }
     .wr-log-state.ok { border-color: var(--ad-success-border); color: var(--ad-success-text); }
-    .wr-log-state.rej { border-color: var(--ad-error-border); color: var(--ad-error-text); }
+    .wr-log-state.rej { border-color: var(--ad-error-border); color: var(--ad-error); }
     .wr-log-state.wait { border-color: var(--ad-warning-border); color: var(--ad-warning-text); }
     .wr-log-state.cancel { border-color: var(--ad-border); color: var(--ad-text-3); }
     .wr-log-row { display: flex; align-items: baseline; font-size: 13px; line-height: 1.9; }
     .wr-log-row > span { flex: none; width: 70px; color: var(--ad-text-3); }
     .wr-log-row > b { font-weight: 500; color: var(--ad-text-1); font-variant-numeric: tabular-nums; }
-    .wr-log-reason { margin-top: 8px; padding: 8px 10px; border: 1px solid var(--ad-error-border); border-radius: 6px; background: #fff; font-size: 12px; line-height: 1.65; color: var(--ad-error-text); }
+    .wr-log-reason { margin-top: 8px; padding: 8px 10px; border: 1px solid var(--ad-error-border); border-radius: 6px; background: #fff; font-size: 12px; line-height: 1.65; color: var(--ad-error); }
     .wr-log-reason > span { display: block; margin-bottom: 2px; font-size: 11px; color: var(--ad-text-3); }
     .wr-log-tip { margin-top: 6px; font-size: 12px; line-height: 1.65; color: var(--ad-text-2); }
     .wr-ops { display: flex; align-items: center; gap: 6px; white-space: nowrap; }
@@ -1601,7 +1601,7 @@
     .wr-flow-item.pending::before { background: #E6A23C; }
     .wr-flow-item .t { margin-left: 10px; color: var(--ad-text-3); }
     .wr-flow-item b { color: var(--ad-text-1); font-weight: 600; }
-    .wr-flow-item .rs { margin-top: 2px; color: var(--ad-error-text); }
+    .wr-flow-item .rs { margin-top: 2px; color: var(--ad-error); }
     .wr-dw-foot { display: flex; justify-content: flex-end; gap: 10px; margin-top: 20px; padding-top: 14px; border-top: 1px solid var(--ad-border-secondary); }
     /* 用工详情：四段流程（横向步骤条） */
     .fs-bar { display: flex; align-items: flex-start; padding: 4px 0 2px; }
@@ -1649,10 +1649,26 @@
     .wr-st-item .h .amt { margin-left: 0; font-size: 15px; font-weight: 700; color: var(--ad-error); font-variant-numeric: tabular-nums; }
     .wr-st-item .h .t { font-size: 11px; color: var(--ad-text-3); font-variant-numeric: tabular-nums; }
     .wr-st-item .ln { display: flex; flex-wrap: wrap; gap: 4px 22px; margin-top: 4px; font-size: 12px; color: var(--ad-text-3); }
-    .wr-pay-amount { display: flex; align-items: baseline; gap: 10px; margin-bottom: 14px; padding: 12px 14px; border-radius: 8px; background: var(--ad-fill); }
-    .wr-pay-amount .k { font-size: 12px; color: var(--ad-text-3); }
-    .wr-pay-amount b { font-size: 22px; font-weight: 700; color: var(--ad-error); font-variant-numeric: tabular-nums; }
-    .wr-pay-amount b.back { color: var(--ad-success-text); }
+    /* 打款弹框：四笔金额同一行、同字号同层级 */
+    .wr-money-strip { display: flex; align-items: stretch; margin-bottom: 12px; border: 1px solid var(--ad-border-secondary); border-radius: 8px; background: var(--ad-fill); overflow: hidden; }
+    .wr-money-strip > div { flex: 1 1 0; min-width: 0; padding: 10px 14px; }
+    .wr-money-strip > div + div { border-left: 1px solid var(--ad-border); }
+    .wr-money-strip .k { display: block; margin-bottom: 2px; font-size: 12px; color: var(--ad-text-3); white-space: nowrap; }
+    .wr-money-strip b { font-size: 17px; font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap; color: var(--ad-text-1); }
+    .wr-money-strip b.amt { color: var(--ad-error); }
+    .wr-money-strip b.tax { color: var(--ad-error); }
+    .wr-money-strip b.net { color: var(--ad-success-text); }
+    .wr-money-strip b.back { color: var(--ad-success-text); }
+    /* 结算记录卡片：标题在上数值在下，状态标签靠右与标题行对齐 */
+    .wr-st-item .st-head { display: flex; align-items: flex-start; gap: 12px; }
+    .wr-st-item .st-money { flex: 1; min-width: 0; display: flex; align-items: flex-start; gap: 28px; flex-wrap: wrap; padding: 8px 0; }
+    .wr-st-item .st-money > span { display: flex; flex-direction: column; line-height: 1.5; }
+    .wr-st-item .st-money .k { font-style: normal; font-size: 12px; color: var(--ad-text-3); }
+    .wr-st-item .st-money b { margin-top: 2px; font-size: 15px; font-weight: 700; font-variant-numeric: tabular-nums; color: var(--ad-text-1); }
+    .wr-st-item .st-money .amt b { color: var(--ad-error); }
+    .wr-st-item .st-money .tax b { color: var(--ad-error); }
+    .wr-st-item .st-money .net b { color: var(--ad-success-text); }
+    .wr-st-item .st-tag { flex: none; margin-top: 8px; }
     .wr-info-card { padding: 14px 16px; border-radius: 10px; background: linear-gradient(135deg, #eef4ff 0%, #f7f9fc 100%); border: 1px solid var(--ad-border-secondary); }
     .wr-info-card .ic-main { display: flex; align-items: center; gap: 10px; }
     .wr-info-card .ic-name { font-size: 16px; font-weight: 700; color: var(--ad-text-1); }
@@ -1705,10 +1721,10 @@
     .fund-stat-ic { width: 50px; height: 50px; border-radius: 12px; display: inline-flex; align-items: center; justify-content: center; font-size: 22px; flex-shrink: 0; }
     .fund-stat-ic.orange { color: #fa8c16; background: #fff7e6; }
     .fund-stat-ic.blue { color: #1677ff; background: #e6f4ff; }
-    .fund-stat-ic.red { color: #f5222d; background: #fff1f0; }
+    .fund-stat-ic.red { color: var(--ad-error); background: #fff1f0; }
     .fund-stat-k { font-size: 13px; color: var(--ad-text-3); }
     .fund-stat-v { margin-top: 3px; font-size: 24px; font-weight: 600; color: var(--ad-text-1); line-height: 1.2; font-variant-numeric: tabular-nums; }
-    .fund-stat-v.minus { color: #f5222d; }
+    .fund-stat-v.minus { color: var(--ad-error); }
     .fund-stat-sub { margin-top: 4px; font-size: 11px; color: var(--ad-text-4); }
     .fund-toolbar { display: flex; align-items: center; gap: 8px; margin-bottom: 12px; }
     .fund-toolbar .right { margin-left: auto; display: flex; align-items: center; gap: 8px; }
@@ -3402,7 +3418,7 @@
           <div v-if="wrCur.endNote"><div class="k">结束原因</div><div class="v">{{ wrCur.endNote }}</div></div>
           <div v-if="wrCur.auditor"><div class="k">审核人</div><div class="v">{{ wrCur.auditor }}</div></div>
           <div v-if="wrCur.auditAt"><div class="k">审核时间</div><div class="v num">{{ wrFullTime(wrCur.auditAt) }}</div></div>
-          <div v-if="wrCur.rejectReason"><div class="k">驳回理由</div><div class="v" style="color:var(--ad-error-text)">{{ wrCur.rejectReason }}</div></div>
+          <div v-if="wrCur.rejectReason"><div class="k">驳回理由</div><div class="v" style="color:var(--ad-error)">{{ wrCur.rejectReason }}</div></div>
           <div v-if="wrCur.cancelAt"><div class="k">取消时间</div><div class="v num" style="color:var(--ad-text-3)">{{ wrFullTime(wrCur.cancelAt) }}</div></div>
         </div>
       </div>
@@ -3445,9 +3461,13 @@
             <div v-if="wrStList.length">
               <div class="wr-st-list">
                 <div v-for="s in wrStList" :key="s.id" class="wr-st-item">
-                  <div class="h">
-                    <span class="amt">{{ fjMoney(s.amount) }}</span>
-                    <span class="wr-tag" :class="stDisplayStatus(s).cls">{{ stDisplayStatus(s).label }}</span>
+                  <div class="st-head">
+                    <div class="st-money">
+                      <span class="amt"><i class="k">结算金额</i><b>{{ fjMoney(s.amount) }}</b></span>
+                      <span class="tax"><i class="k">预扣个税</i><b>{{ fjMoney(stTaxOf(s)) }}</b></span>
+                      <span class="net"><i class="k">员工实收金额</i><b>{{ fjMoney(stNetOf(s)) }}</b></span>
+                    </div>
+                    <span class="wr-tag st-tag" :class="stDisplayStatus(s).cls">{{ stDisplayStatus(s).label }}</span>
                   </div>
                   <div class="ln"><span>结算人：{{ s.auditedBy || '—' }}</span><span>结算时间：{{ wrFullTime(s.auditedAt) }}</span></div>
                   <div class="ln"><span>打款人：{{ s.paidBy || '—' }}</span><span>打款时间：{{ wrFullTime(s.paidAt) }}</span></div>
@@ -3563,14 +3583,18 @@
       </div>
       <div class="wr-st-list">
         <div v-for="s in wrStLogList" :key="s.id" class="wr-st-item">
-          <div class="h">
-            <span class="amt">{{ fjMoney(s.amount) }}</span>
-            <span class="wr-tag" :class="stDisplayStatus(s).cls">{{ stDisplayStatus(s).label }}</span>
+          <div class="st-head">
+            <div class="st-money">
+              <span class="amt"><i class="k">结算金额</i><b>{{ fjMoney(s.amount) }}</b></span>
+              <span class="tax"><i class="k">预扣个税</i><b>{{ fjMoney(stTaxOf(s)) }}</b></span>
+              <span class="net"><i class="k">员工实收金额</i><b>{{ fjMoney(stNetOf(s)) }}</b></span>
+            </div>
+            <span class="wr-tag st-tag" :class="stDisplayStatus(s).cls">{{ stDisplayStatus(s).label }}</span>
           </div>
           <div class="ln"><span>结算人：{{ s.auditedBy || '—' }}</span><span>结算时间：{{ wrFullTime(s.auditedAt) }}</span></div>
           <div class="ln"><span>打款人：{{ s.paidBy || '—' }}</span><span>打款时间：{{ wrFullTime(s.paidAt) }}</span></div>
           <div class="ln" v-if="s.settleNote"><span>结算说明：{{ s.settleNote }}</span></div>
-          <div class="ln" v-if="stRejectReason(s)"><span style="color:var(--ad-error-text)">驳回理由：{{ stRejectReason(s) }}</span></div>
+          <div class="ln" v-if="stRejectReason(s)"><span style="color:var(--ad-error)">驳回理由：{{ stRejectReason(s) }}</span></div>
         </div>
         <div v-if="!wrStLogList.length" class="wr-sub">暂无结算记录</div>
       </div>
@@ -3656,7 +3680,7 @@
           <div><span class="k">延长后冻结总额</span><b>{{ fjMoney((wrExtend.row.frozenAmt != null ? wrExtend.row.frozenAmt : wrFreezeAmount(wrExtend.row)) + wrExtendAdd) }}</b></div>
           <div><span class="k">当前可用余额</span><b :class="{ 'is-short': wrExtendShort > 0 }">{{ fjMoney(fjBalance) }}</b></div>
         </div>
-        <div class="wr-sub" v-if="wrExtendShort > 0" style="color:var(--ad-error-text)">余额不足，还差 {{ fjMoney(wrExtendShort) }}，请先充值后再延长</div>
+        <div class="wr-sub" v-if="wrExtendShort > 0" style="color:var(--ad-error)">余额不足，还差 {{ fjMoney(wrExtendShort) }}，请先充值后再延长</div>
         <div class="wr-sub" v-else>追加冻结 = 所选 {{ wrExtend.dates.length }} 天 × 员工单价口径，通过后从可用余额转入冻结</div>
       </div>
     </template>
@@ -3673,9 +3697,11 @@
         <div class="wr-audit-type pass" :class="{ on: wrPay.mode === 'pass' }" @click="wrPay.mode = 'pass'"><b>通过</b></div>
         <div class="wr-audit-type reject" :class="{ on: wrPay.mode === 'reject' }" @click="wrPay.mode = 'reject'"><b>驳回</b></div>
       </div>
-      <div class="wr-pay-amount">
-        <span class="k">打款金额</span><b>{{ fjMoney(wrPay.row.amount) }}</b>
-        <span class="k" style="margin-left:auto">退回金额</span><b class="back">{{ fjMoney(stPayBack) }}</b>
+      <div class="wr-money-strip">
+        <div><span class="k">打款金额</span><b class="amt">{{ fjMoney(wrPay.row.amount) }}</b></div>
+        <div><span class="k">预扣个税</span><b class="tax">{{ fjMoney(stPayTax) }}</b></div>
+        <div><span class="k">员工实收</span><b class="net">{{ fjMoney(stPayNet) }}</b></div>
+        <div><span class="k">退回金额</span><b class="back">{{ fjMoney(stPayBack) }}</b></div>
       </div>
       <template v-if="wrPay.mode === 'pass'">
         <el-form label-width="96px" size="small" class="st-audit-form" @submit.native.prevent>
@@ -3715,9 +3741,11 @@
         <div class="wr-audit-type pass" :class="{ on: wrBatchPay.mode === 'pass' }" @click="wrBatchPay.mode = 'pass'"><b>通过</b></div>
         <div class="wr-audit-type reject" :class="{ on: wrBatchPay.mode === 'reject' }" @click="wrBatchPay.mode = 'reject'"><b>驳回</b></div>
       </div>
-      <div class="wr-pay-amount">
-        <span class="k">打款金额</span><b>{{ fjMoney(wrBatchPayAmount) }}</b>
-        <span class="k" style="margin-left:auto">总退回金额</span><b class="back">{{ fjMoney(wrBatchPayBack) }}</b>
+      <div class="wr-money-strip">
+        <div><span class="k">打款金额</span><b class="amt">{{ fjMoney(wrBatchPayAmount) }}</b></div>
+        <div><span class="k">累计预扣税</span><b class="tax">{{ fjMoney(wrBatchPayTax) }}</b></div>
+        <div><span class="k">累计实发</span><b class="net">{{ fjMoney(wrBatchPayNet) }}</b></div>
+        <div><span class="k">总退回金额</span><b class="back">{{ fjMoney(wrBatchPayBack) }}</b></div>
       </div>
       <template v-if="wrBatchPay.mode === 'pass'">
         <el-form label-width="96px" size="small" class="st-audit-form" @submit.native.prevent>
@@ -9385,6 +9413,18 @@ function stReleasedOf(st) {
 }
 // 结算单退回金额 = 本单冻结额 − 已退回 − 结算金额
 function stBackOf(st) { return st ? Math.max(0, fundRound(stFrozenOf(st) - stReleasedOf(st) - fundRound(st.amount))) : 0; }
+// ===== 结算打款：预扣个税 / 员工实收 =====
+// 预扣个税 = 结算金额 × 3%（与结算模板「个税 = 应发 × 0.03」口径一致），员工实收 = 结算金额 − 预扣个税
+const ST_TAX_RATE = 0.03;
+function stTaxOf(st) {
+  if (!st) return 0;
+  return fundRound(fundRound(st.amount) * ST_TAX_RATE);
+}
+// 员工实收 = 结算金额 − 预扣个税
+function stNetOf(st) {
+  if (!st) return 0;
+  return Math.max(0, fundRound(fundRound(st.amount) - stTaxOf(st)));
+}
 function stSubmitAudit() {
   const a = VM.stAudit, st = a.row;
   if (!st || st.status !== '待审核') return;
@@ -15254,7 +15294,7 @@ const FN_BRIDGE = {
   fundTabChange, fundSearch, fundReset, fundExport, openFundRechargeDlg, fundRcStatusCls, fundRcNote, fundSubmitRecharge, fundContinuePay, fundCancelPay, fundFlowKindLabel, fundFlowKindCls, fundFlowNoteText, fundFlowStateLabel, fundFlowStateCls, fundFlowRoute, openFundFlowDetail, fundFlowChainTitle,
   fundFlowParty, fundFlowPayAccount, fundFlowAmountSign, fundFlowAmountCls,
   rowStOf, rowStStatus, rowStLabel, rowStCls, wrDetailFlow, fsStateIcon,
-  wrRefundAmt, wrFreezeAmount, wrExtendCalc,
+  wrRefundAmt, wrFreezeAmount, wrExtendCalc, stTaxOf, stNetOf,
   wrStatusCode, wrStatusLabel, wrStatusCls, wrStatusReason, wrWorkLabel, wrWorkCls, wrAuditLabel, wrAuditCls, wrDoneTime, wrFlowNow, fsShortTime, fsNodeTitle,
   wrQtyUnit, wrQtyText, wrCanEnd, wrOpenEnd, wrConfirmEnd, wrCanExtend, wrCanExtendInSettle, wrOpenExtend, wrSubmitExtend,
   wrCanSettle, wrOpenSettle, wrSubmitSettle, wrSettlePickChange, stFrozenOf, stReleasedOf, stBackOf, stRejectReason, stDisplayStatus,
@@ -16107,6 +16147,9 @@ var VM = new Vue({
       const st = this.wrPay.row || {};
       return st.wrId != null ? stBackOf(st) : 0;
     },
+    // 结算打款弹窗：预扣个税（结算金额 × 3%）与员工实收
+    stPayTax() { return stTaxOf(this.wrPay.row); },
+    stPayNet() { return stNetOf(this.wrPay.row); },
     // 结算弹窗：可结算日期、本次冻结额、退回金额
     wrSettleAvail() { return wrSettleAvailDates(this.wrSettle.row); },
     wrSettleCap() { return wrStDateAmount(this.wrSettle.row, this.wrSettle.dates); },
@@ -16144,6 +16187,13 @@ var VM = new Vue({
     },
     wrBatchPayBack() {
       return fundRound(this.wrBatchPay.rows.reduce((s, r) => s + stBackOf(rowStOf(r)), 0));
+    },
+    // 批量打款弹窗：累计预扣税（各结算单金额 × 3%）与累计实发
+    wrBatchPayTax() {
+      return fundRound(this.wrBatchPay.rows.reduce((s, r) => s + stTaxOf(rowStOf(r)), 0));
+    },
+    wrBatchPayNet() {
+      return fundRound(this.wrBatchPay.rows.reduce((s, r) => s + stNetOf(rowStOf(r)), 0));
     },
     wrBatchPayEmps() {
       return this.wrBatchPay.rows.map(r => r.name + '（' + r.gender + ' · ' + r.phone + '）').join('、');
