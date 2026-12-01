@@ -302,6 +302,8 @@
     .gen-drawer .gd-empty { color: var(--ad-text-4); }
     .gen-drawer .gd-foot { padding: 12px 22px; border-top: 1px solid var(--ad-border-2); display: flex; justify-content: flex-end; gap: 8px; }
     .gen-drawer .gd-sec { margin-top: 16px; }
+    /* 详情里的图片字段（如发票文件）按缩略图展示，点击可放大 */
+    .gen-drawer .gen-detail-thumb { width: 64px; height: 64px; border-radius: 3px; border: 1px solid var(--ad-border-2); cursor: zoom-in; }
     .gen-drawer .gd-sec-title { font-size: 13px; font-weight: 600; color: var(--ad-text-1); margin-bottom: 6px; }
     .gen-drawer .gd-svc { border: 1px solid var(--ad-border-2); border-radius: var(--ad-radius); overflow: hidden; }
     .gen-drawer .gd-svc-row { display: flex; justify-content: space-between; gap: 12px; padding: 8px 12px; font-size: 13px; }
@@ -327,6 +329,85 @@
     .emp-tax-drawer .emp-tax-amt { color: #e6a23c; font-weight: 600; font-variant-numeric: tabular-nums; }
     .emp-tax-drawer .el-table { font-size: 12px; }
     .emp-tax-drawer .emp-pager { display: flex; justify-content: flex-end; padding: 12px 0 2px; }
+    /* 客户跟进记录抽屉 */
+    .follow-drawer .fl-form { padding: 14px; border: 1px solid var(--ad-border-2); border-radius: var(--ad-radius);
+      background: var(--ad-fill-2); margin-bottom: 6px; }
+    .follow-drawer .fl-form-row { display: flex; align-items: flex-start; gap: 10px; margin-bottom: 10px; }
+    .follow-drawer .fl-form-row:last-of-type { margin-bottom: 0; }
+    .follow-drawer .fl-form-row > .el-textarea { flex: 1; }
+    .follow-drawer .fl-k { flex: 0 0 56px; line-height: 32px; font-size: 13px; color: var(--ad-text-3); }
+    .follow-drawer .fl-form-foot { display: flex; justify-content: flex-end; margin-top: 10px; }
+    .follow-drawer .fl-list { display: flex; flex-direction: column; gap: 8px; }
+    .follow-drawer .fl-item { padding: 10px 12px; border: 1px solid var(--ad-border-2);
+      border-radius: var(--ad-radius); background: var(--ad-fill-1); }
+    .follow-drawer .fl-item-head { display: flex; justify-content: space-between; align-items: center; }
+    .follow-drawer .fl-by { font-size: 13px; font-weight: 600; color: var(--ad-primary); }
+    .follow-drawer .fl-at { font-size: 11px; color: var(--ad-text-4); }
+    .follow-drawer .fl-content { margin-top: 6px; font-size: 13px; line-height: 1.6; color: var(--ad-text-1); white-space: pre-wrap; }
+    .follow-drawer .fl-empty { padding: 26px 0; text-align: center; font-size: 13px; color: var(--ad-text-4); }
+    /* 批量上传完税凭证弹框 */
+    .cert-dlg .cert-step { margin-bottom: 18px; }
+    .cert-dlg .cert-step-title { font-size: 13px; font-weight: 600; color: var(--ad-text-1); margin-bottom: 8px; }
+    .cert-dlg .cert-tip { margin-bottom: 8px; }
+    .cert-dlg .cert-emp-list { border: 1px solid var(--ad-border-2); border-radius: var(--ad-radius);
+      padding: 8px 12px; max-height: 180px; overflow: auto; }
+    .cert-dlg .cert-emp-item { display: flex; margin: 4px 0; width: 100%; }
+    .cert-dlg .cert-emp-name { font-weight: 600; margin-right: 8px; }
+    .cert-dlg .cert-emp-meta { font-size: 12px; color: var(--ad-text-3); }
+    .cert-dlg .cert-upload-box { display: flex; flex-direction: column; align-items: center; justify-content: center;
+      gap: 4px; width: 100%; height: 76px; border: 1px dashed var(--ad-border); border-radius: var(--ad-radius);
+      font-size: 13px; color: var(--ad-text-3); cursor: pointer; }
+    .cert-dlg .cert-upload-box:hover { border-color: var(--ad-primary); color: var(--ad-primary); }
+    .cert-dlg .cert-table { width: 100%; border-collapse: collapse; font-size: 12px; }
+    .cert-dlg .cert-table th, .cert-dlg .cert-table td { padding: 6px 8px; border: 1px solid var(--ad-border-2); text-align: left; }
+    .cert-dlg .cert-table th { background: var(--ad-fill-2); color: var(--ad-text-2); font-weight: 600; }
+    .cert-dlg .cert-fname { max-width: 320px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    /* 员工抽屉：完税凭证上传/预览 */
+    .emp-tax-drawer .cert-box { display: flex; align-items: center; gap: 10px; padding: 10px 12px;
+      border: 1px dashed var(--ad-border); border-radius: var(--ad-radius); margin-bottom: 4px; }
+    .emp-tax-drawer .cert-box .cert-file { flex: 1; font-size: 12px; color: var(--ad-text-2);
+      overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .emp-tax-drawer .cert-upload-mini { display: inline-flex; align-items: center; gap: 6px;
+      padding: 8px 14px; border: 1px dashed var(--ad-border); border-radius: var(--ad-radius);
+      font-size: 12px; color: var(--ad-text-3); cursor: pointer; }
+    .emp-tax-drawer .cert-upload-mini:hover { border-color: var(--ad-primary); color: var(--ad-primary); }
+    /* 单行上传凭证弹框 */
+    .cert-one-dlg .cert-one-info { display: flex; gap: 28px; padding: 10px 14px; border: 1px solid var(--ad-border-2);
+      border-radius: var(--ad-radius); background: var(--ad-fill-2); margin-bottom: 12px; }
+    .cert-one-dlg .cert-one-row { display: flex; gap: 10px; font-size: 13px; }
+    .cert-one-dlg .cert-one-row .fl-k { color: var(--ad-text-3); }
+    .cert-one-dlg .cert-one-row b { color: var(--ad-text-1); }
+    .cert-one-dlg .cert-one-cards { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin-bottom: 16px; }
+    .cert-one-dlg .co-card { position: relative; padding: 12px 12px 11px; border: 1px solid var(--ad-border-2);
+      border-radius: var(--ad-radius); background: var(--ad-fill-2); }
+    .cert-one-dlg .co-card::before { content: ''; position: absolute; left: 0; top: 12px; bottom: 12px; width: 3px;
+      border-radius: 2px; background: var(--ad-primary); }
+    .cert-one-dlg .co-card.tax::before { background: #e6a23c; }
+    .cert-one-dlg .co-card.net::before { background: #67c23a; }
+    .cert-one-dlg .co-card span { display: block; font-size: 11px; color: var(--ad-text-3); }
+    .cert-one-dlg .co-card b { display: block; margin: 6px 0 4px; font-size: 16px; font-weight: 600;
+      color: var(--ad-text-1); font-variant-numeric: tabular-nums; }
+    .cert-one-dlg .co-card small { display: block; font-size: 10px; color: var(--ad-text-4); }
+    .cert-one-dlg .cert-one-upload-title { font-size: 13px; font-weight: 600; color: var(--ad-text-1); margin-bottom: 8px; }
+    .cert-one-dlg .cert-upload-box { display: flex; flex-direction: column; align-items: center; justify-content: center;
+      gap: 4px; width: 100%; height: 88px; border: 1px dashed var(--ad-border); border-radius: var(--ad-radius);
+      font-size: 13px; color: var(--ad-text-3); cursor: pointer; }
+    .cert-one-dlg .cert-upload-box:hover { border-color: var(--ad-primary); color: var(--ad-primary); }
+    /* 批量清单导入弹框 */
+    .cert-batch-dlg .cert-tip { margin-bottom: 14px; }
+    .cert-batch-dlg .cert-batch-steps { display: flex; gap: 16px; margin-bottom: 16px; }
+    .cert-batch-dlg .cbs { flex: 1; padding: 12px 14px; border: 1px solid var(--ad-border-2);
+      border-radius: var(--ad-radius); background: var(--ad-fill-2); }
+    .cert-batch-dlg .cbs-title { font-size: 13px; font-weight: 600; color: var(--ad-text-1); margin-bottom: 10px; }
+    .cert-batch-dlg .cbs-tpl { margin-top: 10px; font-size: 11px; color: var(--ad-text-3); line-height: 1.6; }
+    .cert-batch-dlg .cbs-tpl code { display: block; margin-top: 4px; padding: 6px 8px; background: var(--ad-fill-1);
+      border: 1px solid var(--ad-border-2); border-radius: 3px; font-family: monospace; color: var(--ad-text-2); }
+    .cert-batch-dlg .cert-batch-preview { max-height: 360px; overflow: auto; }
+    .cert-batch-dlg .cert-table { width: 100%; border-collapse: collapse; font-size: 12px; }
+    .cert-batch-dlg .cert-table th, .cert-batch-dlg .cert-table td { padding: 6px 8px; border: 1px solid var(--ad-border-2); text-align: left; }
+    .cert-batch-dlg .cert-table th { background: var(--ad-fill-2); color: var(--ad-text-2); font-weight: 600; position: sticky; top: 0; }
+    .cert-batch-dlg .cert-fname { max-width: 200px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .cert-batch-dlg .cert-ok { margin-left: 6px; font-size: 11px; color: #67c23a; }
     #genPage .gen-stats { display: flex; flex-wrap: wrap; gap: 28px; padding: 10px 14px; margin-bottom: 12px;
       background: var(--ad-fill-2); border-radius: var(--ad-radius); font-size: 12px; color: var(--ad-text-2); }
     #genPage .gen-stats b { margin-left: 6px; font-size: 15px; color: var(--ad-text-1); font-variant-numeric: tabular-nums; }
@@ -946,6 +1027,8 @@
         <el-button v-if="genView.export" size="small" icon="el-icon-download" @click="genSaveTabs('导出任务已创建，请到「导出记录」下载')">{{ genView.export }}</el-button>
         <el-button v-if="genView.toolbarExtra === 'distGenerateSettlements'" size="small" type="primary" plain
                    icon="el-icon-tickets" @click="distGenerateSettlements">生成结算单</el-button>
+        <el-button v-if="genView.toolbarExtra === 'taxCertUpload'" size="small" type="primary" plain
+                   icon="el-icon-upload2" @click="openCertBatchDlg">批量上传完税凭证</el-button>
         <span class="tag-count-tip" v-if="!genView.hideCountTip">共 {{ genFiltered.length }} 条</span>
       </div>
 
@@ -956,7 +1039,7 @@
                          :width="col.w" :min-width="col.mw" :fixed="col.f" :align="col.align || (col.k === 'money' ? 'right' : null)" show-overflow-tooltip>
           <template slot-scope="{ row }">
             <el-switch v-if="col.k === 'sw'" :value="row[col.p]" @change="genSwitch(row, col, $event)"></el-switch>
-            <el-tag v-else-if="col.k === 'tag'" size="mini" effect="plain" :type="genTagType(col, row)">{{ row[col.p] }}</el-tag>
+            <el-tag v-else-if="col.k === 'tag'" size="mini" effect="plain" :type="genTagType(col, row)">{{ col.fmt ? col.fmt(row) : row[col.p] }}</el-tag>
             <span v-else-if="col.k === 'money'" class="gen-money">{{ moneyText(row[col.p]) }}</span>
             <span v-else-if="col.k === 'percent'">{{ row[col.p] }}%</span>
             <span v-else-if="col.k === 'link'" class="gen-link" @click="onLinkClick(col, row)">{{ row[col.p] }}</span>
@@ -1078,21 +1161,23 @@
     </span>
   </el-dialog>
 
-  <!-- 详情抽屉：按当前页的列自动渲染只读键值，任何配了「详情」操作的页面都能用 -->
+  <!-- 详情抽屉：默认按当前页的列自动渲染只读键值；页面配 detailCols 时用详情专用列 -->
   <el-drawer :visible.sync="genDetail.visible" size="460px" :with-header="false" append-to-body custom-class="gen-drawer">
     <div class="gd" v-if="genDetail.row && gen">
       <div class="gd-head">
         <div class="gd-title">{{ genView.detailTitle || '详情' }}</div>
-        <div class="gd-sub">#{{ genDetail.row[genDetailKey] }}</div>
+        <div class="gd-sub" v-if="!genView.detailHideKey">#{{ genDetail.row[genDetailKey] }}</div>
       </div>
       <div class="gd-body">
-        <div class="gd-row" v-for="col in genView.cols" :key="col.p">
+        <div class="gd-row" v-for="col in genDetailCols" :key="col.p">
           <span class="gd-k">{{ col.l }}</span>
           <span class="gd-v">
             <el-tag v-if="col.k === 'tag'" size="mini" effect="plain" :type="genTagType(col, genDetail.row)">{{ genDetail.row[col.p] }}</el-tag>
             <b v-else-if="col.k === 'money'" class="gen-money">{{ moneyText(genDetail.row[col.p]) }}</b>
             <span v-else-if="col.k === 'sw'">{{ genDetail.row[col.p] ? '开启' : '关闭' }}</span>
             <span v-else-if="col.k === 'mask'">{{ genDetail.row[col.p] ? '已配置' : '未配置' }}</span>
+            <el-image v-else-if="col.k === 'img' && genDetail.row[col.p]" class="gen-detail-thumb"
+                      :src="genDetail.row[col.p]" :preview-src-list="[genDetail.row[col.p]]" fit="cover"></el-image>
             <span v-else :class="{ 'gd-empty': !genDetail.row[col.p] }">{{ genDetail.row[col.p] || '—' }}</span>
           </span>
         </div>
@@ -1108,6 +1193,11 @@
       </div>
       <div class="gd-foot">
         <el-button v-if="genDetailCanRefundDel" type="danger" size="small" plain @click="genOp('删除', genDetail.row)">删除</el-button>
+        <!-- 详情页底部操作：页面配 detailOps，如开票管理的「驳回 / 开票」 -->
+        <template v-if="genView.detailOps">
+          <el-button v-for="(op, oi) in genView.detailOps" :key="oi" size="small" :type="op.type || 'default'"
+                     :plain="!!op.plain" @click="genDetailOp(op)">{{ op.label }}</el-button>
+        </template>
         <el-button size="small" @click="genDetail.visible = false">关闭</el-button>
       </div>
     </div>
@@ -1152,6 +1242,17 @@
           </div>
         </div>
 
+        <!-- 当月完税凭证：只读回显，上传走列表「上传凭证」操作 -->
+        <div class="gd-sec" v-if="empCertRow">
+          <div class="gd-sec-title">完税凭证（{{ empCertRow.period }}）</div>
+          <div class="cert-box" v-if="empCertRow.certFile">
+            <i :class="empCertRow.certKind === 'img' ? 'el-icon-picture-outline' : 'el-icon-document'"></i>
+            <span class="cert-file">{{ empCertRow.certFile }}</span>
+            <span style="font-size:11px;color:var(--ad-text-4);">{{ empCertRow.certAt }}</span>
+          </div>
+          <div class="cert-box" v-else style="color:var(--ad-text-4);">未上传凭证，可在列表「上传凭证」操作中上传</div>
+        </div>
+
         <!-- 当月个税记录 -->
         <div class="gd-sec">
           <div class="gd-sec-title">个税记录（{{ empSummary.year }}）</div>
@@ -1182,6 +1283,199 @@
       </div>
     </div>
   </el-drawer>
+
+  <!-- 客户跟进记录抽屉：查看分销员填写的跟进记录，并可新增 -->
+  <el-drawer :visible.sync="followDlg.visible" size="600px" :with-header="false" append-to-body
+             custom-class="gen-drawer follow-drawer">
+    <div class="gd" v-if="followDlg.customer">
+      <div class="gd-head">
+        <div class="gd-title">跟进记录</div>
+        <div class="gd-sub">{{ followDlg.customer.name }} · {{ followDlg.customer.agent }}</div>
+      </div>
+      <div class="gd-body">
+        <!-- 新增跟进 -->
+        <div class="fl-form">
+          <div class="fl-form-row">
+            <span class="fl-k">跟进人</span>
+            <el-input v-model="followDlg.by" size="small" placeholder="默认：超级管理员" style="flex:1"></el-input>
+          </div>
+          <div class="fl-form-row">
+            <span class="fl-k">跟进内容</span>
+            <el-input v-model="followDlg.content" type="textarea" :rows="3" size="small"
+                      placeholder="填写本次跟进情况"></el-input>
+          </div>
+          <div class="fl-form-foot">
+            <el-button type="primary" size="small" icon="el-icon-plus" @click="saveFollowLog">添加记录</el-button>
+          </div>
+        </div>
+        <!-- 历史记录 -->
+        <div class="gd-sec">
+          <div class="gd-sec-title">历史跟进（{{ followDlg.customer.followLogs.length }} 条）</div>
+          <div class="fl-list" v-if="followDlg.customer.followLogs.length">
+            <div class="fl-item" v-for="(log, li) in followDlg.customer.followLogs" :key="log.id || li">
+              <div class="fl-item-head">
+                <span class="fl-by">{{ log.by }}</span>
+                <span class="fl-at">{{ log.at }}</span>
+              </div>
+              <div class="fl-content">{{ log.content }}</div>
+            </div>
+          </div>
+          <div class="fl-empty" v-else>暂无跟进记录，可在上方新增</div>
+        </div>
+      </div>
+      <div class="gd-foot">
+        <el-button size="small" @click="closeFollowLog">关闭</el-button>
+      </div>
+    </div>
+  </el-drawer>
+
+  <!-- 批量上传完税凭证：勾选员工（跟随当前筛选月份）+ 一次多选文件，按顺序一一对应 -->
+  <el-dialog title="批量上传完税凭证" :visible.sync="certDlg.visible" width="720px"
+             :close-on-click-modal="false" append-to-body custom-class="gen-dlg cert-dlg">
+    <div class="cert-step">
+      <div class="cert-step-title">1. 选择员工（当前月份：{{ certDlgPeriod || '全部' }}）</div>
+      <el-alert type="info" :closable="false" show-icon class="cert-tip"
+                title="按文件选择顺序与员工一一对应；已上传过凭证的员工会跳过不覆盖。"></el-alert>
+      <div class="cert-emp-list">
+        <el-checkbox-group v-model="certChecked">
+          <el-checkbox v-for="(r, ri) in certDlgCandidates" :key="r.empPeriod" :label="r.emp"
+                       class="cert-emp-item" :disabled="!!r.certFile">
+            <span class="cert-emp-name">{{ r.emp }}</span>
+            <span class="cert-emp-meta">{{ r.period }} · 结算 {{ moneyText(r.monthGross) }}{{ r.certFile ? ' · 已有凭证' : '' }}</span>
+          </el-checkbox>
+        </el-checkbox-group>
+      </div>
+    </div>
+    <div class="cert-step">
+      <div class="cert-step-title">2. 选择文件（可多选，PNG / JPG / PDF）</div>
+      <el-upload action="#" :auto-upload="false" :show-file-list="false" multiple
+                 accept=".png,.jpg,.jpeg,.gif,.webp,.bmp,.pdf"
+                 :on-change="(f, fl) => onCertFilesPick(fl)">
+        <div class="cert-upload-box"><i class="el-icon-upload2"></i><span>点击选择文件（可一次多选）</span></div>
+      </el-upload>
+    </div>
+    <div class="cert-step" v-if="certDlg.files.length">
+      <div class="cert-step-title">3. 文件与员工对照（可调整）</div>
+      <table class="cert-table">
+        <thead><tr><th>文件</th><th style="width:240px">分配员工</th><th style="width:90px">状态</th></tr></thead>
+        <tbody>
+          <tr v-for="(f, fi) in certDlg.files" :key="fi">
+            <td class="cert-fname"><i :class="f.kind === 'img' ? 'el-icon-picture-outline' : 'el-icon-document'"></i> {{ f.name }}</td>
+            <td>
+              <el-select v-model="f.emp" size="small" clearable placeholder="选择员工" style="width:100%">
+                <el-option v-for="r in certDlgCandidates" :key="r.empPeriod" :label="r.emp" :value="r.emp"
+                           :disabled="!!r.certFile"></el-option>
+              </el-select>
+            </td>
+            <td>
+              <el-tag v-if="!f.emp" size="mini" type="info">待分配</el-tag>
+              <el-tag v-else-if="rowCert(f.emp) && rowCert(f.emp).certFile" size="mini" type="warning">已上传，跳过</el-tag>
+              <el-tag v-else size="mini" type="success">可上传</el-tag>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <span slot="footer">
+      <el-button size="small" @click="closeTaxCertUpload">取消</el-button>
+      <el-button type="primary" size="small" @click="confirmTaxCertUpload">确认上传</el-button>
+    </span>
+  </el-dialog>
+
+  <!-- 单行上传完税凭证：员工列表「上传凭证」操作 -->
+  <el-dialog title="上传完税凭证" :visible.sync="certOneDlg.visible" width="560px"
+             :close-on-click-modal="false" append-to-body custom-class="gen-dlg cert-one-dlg">
+    <!-- 基本信息 -->
+    <div class="cert-one-info">
+      <div class="cert-one-row"><span class="fl-k">员工姓名</span><b>{{ certOneDlg.emp }}</b></div>
+      <div class="cert-one-row"><span class="fl-k">结算月份</span><b>{{ certOneDlg.period }}</b></div>
+    </div>
+    <!-- 金额卡片：结算 / 预扣个税 / 实发 -->
+    <div class="cert-one-cards">
+      <div class="co-card">
+        <span>本月结算金额</span>
+        <b>{{ moneyText(certOneDlg.monthGross) }}</b>
+      </div>
+      <div class="co-card tax">
+        <span>个税预扣金额</span>
+        <b>{{ moneyText(certOneDlg.monthTax) }}</b>
+      </div>
+      <div class="co-card net">
+        <span>实发金额</span>
+        <b>{{ moneyText(certOneDlg.monthNet) }}</b>
+      </div>
+    </div>
+    <!-- 上传 -->
+    <div class="cert-one-upload-title">上传完税凭证</div>
+    <el-upload action="#" :auto-upload="false" :show-file-list="false"
+               accept=".png,.jpg,.jpeg,.gif,.webp,.bmp,.pdf"
+               :on-change="(f) => onCertOnePick(f)">
+      <div class="cert-upload-box"><i class="el-icon-upload2"></i><span>点击选择文件（PNG / JPG / PDF）</span></div>
+    </el-upload>
+    <span slot="footer">
+      <el-button size="small" @click="closeCertUploadOne">关闭</el-button>
+    </span>
+  </el-dialog>
+
+  <!-- 批量上传完税凭证：CSV 清单（姓名,身份证号,月份,文件名）+ 多文件 -->
+  <el-dialog title="批量上传完税凭证" :visible.sync="certBatchDlg.visible" width="860px"
+             :close-on-click-modal="false" append-to-body custom-class="gen-dlg cert-batch-dlg">
+    <el-alert type="info" :closable="false" show-icon class="cert-tip"
+              title="清单为 CSV 文件，四列：员工姓名、身份证号、月份（yyyy-MM）、文件名；系统按文件名把凭证匹配到员工，原始文件名无需包含员工信息。"></el-alert>
+    <div class="cert-batch-steps">
+      <div class="cbs">
+        <div class="cbs-title">1. 上传清单 CSV</div>
+        <el-upload action="#" :auto-upload="false" :show-file-list="false" accept=".csv,.txt"
+                   :on-change="(f) => onCertCsvPick(f)">
+          <el-button size="small" type="primary" plain icon="el-icon-document">选择清单文件</el-button>
+        </el-upload>
+        <div class="cbs-tpl">格式示例：<code>{{ certBatchDlg.templateText }}</code></div>
+      </div>
+      <div class="cbs">
+        <div class="cbs-title">2. 上传凭证文件（可多选）</div>
+        <el-upload action="#" :auto-upload="false" :show-file-list="false" multiple
+                   accept=".png,.jpg,.jpeg,.gif,.webp,.bmp,.pdf"
+                   :on-change="(f, fl) => onCertBatchFilesPick(fl)">
+          <el-button size="small" type="primary" plain icon="el-icon-upload2">选择凭证文件</el-button>
+        </el-upload>
+      </div>
+    </div>
+    <!-- 预览表 -->
+    <div class="cert-batch-preview" v-if="certBatchDlg.rows.length">
+      <div class="cbs-title">3. 匹配预览（{{ certBatchDlg.rows.length }} 条，可手动调整员工）</div>
+      <table class="cert-table">
+        <thead><tr><th>文件名</th><th style="width:150px">员工姓名</th><th style="width:105px">月份</th>
+          <th style="width:100px">结算金额</th><th style="width:100px">个税预扣</th><th style="width:100px">实发</th>
+          <th style="width:110px">状态</th></tr></thead>
+        <tbody>
+          <tr v-for="(r, ri) in certBatchDlg.rows" :key="ri">
+            <td class="cert-fname"><i :class="r.file && r.file.kind === 'img' ? 'el-icon-picture-outline' : 'el-icon-document'"></i>
+              {{ r.fileName }}<span v-if="r.file" class="cert-ok">✓已选文件</span></td>
+            <td>
+              <el-select v-model="r.emp" size="small" filterable clearable placeholder="选择员工" style="width:100%"
+                         @change="onCertBatchEmpChange(r)">
+                <el-option v-for="m in flexTaxEmps" :key="m" :label="m" :value="m"></el-option>
+              </el-select>
+            </td>
+            <td>{{ r.period }}</td>
+            <td class="gen-money">{{ moneyText(r.monthGross) }}</td>
+            <td class="gen-money">{{ moneyText(r.monthTax) }}</td>
+            <td class="gen-money">{{ moneyText(r.monthNet) }}</td>
+            <td>
+              <el-tag v-if="!r.file" size="mini" type="info">缺文件</el-tag>
+              <el-tag v-else-if="r.status === '已有凭证，跳过'" size="mini" type="warning">已有，跳过</el-tag>
+              <el-tag v-else-if="r.status === '未找到记录'" size="mini" type="danger">未匹配</el-tag>
+              <el-tag v-else size="mini" type="success">待确认</el-tag>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <span slot="footer">
+      <el-button size="small" @click="closeCertBatchDlg">取消</el-button>
+      <el-button type="primary" size="small" @click="confirmCertBatch">确认上传</el-button>
+    </span>
+  </el-dialog>
 </div>
 
 <!-- ===== 通用占位页 ===== -->
@@ -2269,26 +2563,26 @@ const PAYMENT_ROWS = [
 // 灵活用工 / 个税记录：每笔灵工结算扣缴的个税，按员工 + 结算单逐笔留痕。
 // gross 为结算金额（税前），tax 为本次扣缴个税，net = gross - tax；year 用于员工侧按年汇总。
 const FLEX_TAX_ROWS = [
-  { id: 12, no: 'GS202611260012', emp: '陈志强', gender: '男', idCard: '440301199003152718', mob: '13822162216',
-    mch: '深圳市辉煌达人力资源管理有限公司', job: '普工/操作工', settleNo: 'JS202611-0812',
+  { id: 12, no: 'GS202612260012', emp: '陈志强', gender: '男', idCard: '440301199003152718', mob: '13822162216',
+    mch: '深圳市辉煌达人力资源管理有限公司', job: '普工/操作工', settleNo: 'JS202612-0812',
     gross: 8600, tax: 258, net: 8342, rate: 3,
-    period: '2026-11', paidAt: '2026-11-26 10:12:38', year: '2026', remark: '' },
-  { id: 11, no: 'GS202611250011', emp: '刘美玲', gender: '女', idCard: '430102199508224826', mob: '13590338846',
-    mch: '东莞市金铢人力资源服务有限公司', job: '装配工', settleNo: 'JS202611-0790',
+    period: '2026-12', paidAt: '2026-12-26 10:12:38', year: '2026', remark: '' },
+  { id: 11, no: 'GS202612250011', emp: '刘美玲', gender: '女', idCard: '430102199508224826', mob: '13590338846',
+    mch: '东莞市金铢人力资源服务有限公司', job: '装配工', settleNo: 'JS202612-0790',
     gross: 12400, tax: 744, net: 11656, rate: 6,
-    period: '2026-11', paidAt: '2026-11-25 15:40:07', year: '2026', remark: '' },
-  { id: 10, no: 'GS202611240010', emp: '王建国', gender: '男', idCard: '441900198711083735', mob: '13744885520',
-    mch: '深圳市辉煌达人力资源管理有限公司', job: '仓储分拣', settleNo: 'JS202611-0766',
+    period: '2026-12', paidAt: '2026-12-25 15:40:07', year: '2026', remark: '' },
+  { id: 10, no: 'GS202612240010', emp: '王建国', gender: '男', idCard: '441900198711083735', mob: '13744885520',
+    mch: '深圳市辉煌达人力资源管理有限公司', job: '仓储分拣', settleNo: 'JS202612-0766',
     gross: 9800, tax: 294, net: 9506, rate: 3,
-    period: '2026-11', paidAt: '2026-11-24 09:05:51', year: '2026', remark: '' },
-  { id: 9, no: 'GS202611200009', emp: '陈志强', gender: '男', idCard: '440301199003152718', mob: '13822162216',
-    mch: '深圳市辉煌达人力资源管理有限公司', job: '普工/操作工', settleNo: 'JS202611-0655',
+    period: '2026-12', paidAt: '2026-12-24 09:05:51', year: '2026', remark: '' },
+  { id: 9, no: 'GS202612200009', emp: '陈志强', gender: '男', idCard: '440301199003152718', mob: '13822162216',
+    mch: '深圳市辉煌达人力资源管理有限公司', job: '普工/操作工', settleNo: 'JS202612-0655',
     gross: 9200, tax: 276, net: 8924, rate: 3,
-    period: '2026-11', paidAt: '2026-11-20 11:33:20', year: '2026', remark: '' },
-  { id: 8, no: 'GS202611180008', emp: '赵小燕', gender: '女', idCard: '320505199902275621', mob: '13922766418',
-    mch: '苏州锦程企业服务有限公司', job: '客服专员', settleNo: 'JS202611-0601',
+    period: '2026-12', paidAt: '2026-12-20 11:33:20', year: '2026', remark: '' },
+  { id: 8, no: 'GS202612180008', emp: '赵小燕', gender: '女', idCard: '320505199902275621', mob: '13922766418',
+    mch: '苏州锦程企业服务有限公司', job: '客服专员', settleNo: 'JS202612-0601',
     gross: 7600, tax: 78, net: 7522, rate: 1,
-    period: '2026-11', paidAt: '2026-11-18 14:22:45', year: '2026', remark: '当月累计未超 3.6 万，按 1% 预扣' },
+    period: '2026-12', paidAt: '2026-12-18 14:22:45', year: '2026', remark: '当月累计未超 3.6 万，按 1% 预扣' },
   { id: 7, no: 'GS202610280007', emp: '陈志强', gender: '男', idCard: '440301199003152718', mob: '13822162216',
     mch: '深圳市辉煌达人力资源管理有限公司', job: '普工/操作工', settleNo: 'JS202610-0520',
     gross: 8800, tax: 264, net: 8536, rate: 3,
@@ -2394,14 +2688,25 @@ function curMonthStr() {
 // 总后台分销模块：示例数据使用独立数组，订单成交价与分销底价分别留存，差额用于结算核对。
 // 分销折扣为「底价占官方价的百分比」，底价 = 官方价 × 折扣 / 100。
 const DIST_AGENT_ROWS = [
-  { id: 2, name: '深圳弘远数字科技有限公司', subjectType: '企业', creditCode: '91440300MA5F000002', legalName: '王弘', contact: '王琳', mobile: '13800002681', email: 'sales@hongyuan.example', bankName: '招商银行深圳分行', accountName: '深圳弘远数字科技有限公司', bankAccount: '6225 **** **** 0188', contractNo: 'FX-2026-008', contractFrom: '2026-08-12', contractTo: '2027-08-11', contractFile: '分销合作协议-深圳弘远.pdf', on: true, discount: 80, customerCount: 2, orderCount: 2, created: '2026-08-12 10:20:00', remark: '华南区域合作伙伴' },
-  { id: 1, name: '武汉智联人力资源服务有限公司', subjectType: '企业', creditCode: '91420100MA4F000001', legalName: '周凯', contact: '周凯', mobile: '13900001825', email: 'channel@zhilian.example', bankName: '招商银行武汉分行', accountName: '武汉智联人力资源服务有限公司', bankAccount: '6225 **** **** 0256', contractNo: 'FX-2026-004', contractFrom: '2026-07-25', contractTo: '2027-07-24', contractFile: '分销合作协议-武汉智联.pdf', on: true, discount: 82, customerCount: 2, orderCount: 1, created: '2026-07-25 15:40:00', remark: '' },
+  { id: 2, name: '深圳弘远数字科技有限公司', subjectType: '企业', creditCode: '91440300MA5F000002', legalName: '王弘', contact: '王琳', mobile: '13800002681', loginPwd: 'fx888888', bankName: '招商银行深圳分行', accountName: '深圳弘远数字科技有限公司', bankAccount: '6225 **** **** 0188', contractNo: 'FX-2026-008', contractFrom: '2026-08-12', contractTo: '2027-08-11', contractFile: '分销合作协议-深圳弘远.pdf', on: true, discount: 80, customerCount: 2, orderCount: 2, salesAmount: 3600, created: '2026-08-12 10:20:00', remark: '华南区域合作伙伴' },
+  { id: 1, name: '武汉智联人力资源服务有限公司', subjectType: '企业', creditCode: '91420100MA4F000001', legalName: '周凯', contact: '周凯', mobile: '13900001825', loginPwd: 'fx666666', bankName: '招商银行武汉分行', accountName: '武汉智联人力资源服务有限公司', bankAccount: '6225 **** **** 0256', contractNo: 'FX-2026-004', contractFrom: '2026-07-25', contractTo: '2027-07-24', contractFile: '分销合作协议-武汉智联.pdf', on: true, discount: 82, customerCount: 2, orderCount: 1, salesAmount: 1200, created: '2026-07-25 15:40:00', remark: '' },
 ];
 const DIST_CUSTOMER_ROWS = [
-  { id: 4, name: '深圳市创科精密制造有限公司', agent: '深圳弘远数字科技有限公司', contact: '陈先生', mobile: '13600001842', status: '已成交', owner: '王琳', lastFollow: '2026-11-22', created: '2026-10-08', remark: '采购高级版' },
-  { id: 3, name: '深圳市安达物流有限公司', agent: '深圳弘远数字科技有限公司', contact: '李女士', mobile: '13700005391', status: '未成交', owner: '王琳', lastFollow: '2026-11-20', created: '2026-10-16', remark: '预计月底确认' },
-  { id: 2, name: '武汉市嘉禾餐饮管理有限公司', agent: '武汉智联人力资源服务有限公司', contact: '刘经理', mobile: '13800006470', status: '已成交', owner: '周凯', lastFollow: '2026-11-18', created: '2026-09-02', remark: '标准版续费客户' },
-  { id: 1, name: '武汉市诚达电子商务有限公司', agent: '武汉智联人力资源服务有限公司', contact: '赵女士', mobile: '13900007113', status: '未成交', owner: '周凯', lastFollow: '', created: '2026-10-30', remark: '' },
+  { id: 4, name: '深圳市创科精密制造有限公司', agent: '深圳弘远数字科技有限公司', contact: '陈先生', mobile: '13600001842', status: '已成交', created: '2026-10-08 09:32:18', remark: '采购高级版',
+    followLogs: [
+      { id: 2, by: '王琳', at: '2026-11-22 14:05:32', content: '客户确认采购高级版 1 年，走对公合同。' },
+      { id: 1, by: '王琳', at: '2026-10-12 10:18:04', content: '首次电话沟通，对高级版感兴趣，约下周demo。' },
+    ] },
+  { id: 3, name: '深圳市安达物流有限公司', agent: '深圳弘远数字科技有限公司', contact: '李女士', mobile: '13700005391', status: '未成交', created: '2026-10-16 16:20:41', remark: '预计月底确认',
+    followLogs: [
+      { id: 2, by: '王琳', at: '2026-11-20 11:08:27', content: '月底预算审批延后，预计下月初再跟。' },
+      { id: 1, by: '王琳', at: '2026-10-20 09:45:12', content: '已发报价单，客户在比价。' },
+    ] },
+  { id: 2, name: '武汉市嘉禾餐饮管理有限公司', agent: '武汉智联人力资源服务有限公司', contact: '刘经理', mobile: '13800006470', status: '已成交', created: '2026-09-02 10:11:36', remark: '标准版续费客户',
+    followLogs: [
+      { id: 1, by: '周凯', at: '2026-11-18 15:33:09', content: '标准版续费一年，已确认付款。' },
+    ] },
+  { id: 1, name: '武汉市诚达电子商务有限公司', agent: '武汉智联人力资源服务有限公司', contact: '赵女士', mobile: '13900007113', status: '未成交', created: '2026-10-30 14:02:55', remark: '', followLogs: [] },
 ];
 const DIST_ORDER_ROWS = [
   { id: 3, orderNo: 'FX202611220003', agent: '深圳弘远数字科技有限公司', customer: '深圳市创科精密制造有限公司', product: '高级版·1年', listPrice: 1999, retailPrice: 2500, discount: 80, basePrice: 1599.2, margin: 900.8, operator: '超级管理员', created: '2026-11-22 16:05:18', remark: '' },
@@ -3097,7 +3402,7 @@ const GEN_PAGES = {
       {
         live: 'flexTaxMonthly', rowKey: 'empPeriod', keyField: 'emp',
         export: '导出', statsCards: true, hideCountTip: true, statsScope: 'filtered',
-        statsPosition: 'belowFilters',
+        statsPosition: 'belowFilters', toolbarExtra: 'taxCertUpload',
         stats: [
           { l: '员工人数', tone: 'count', calc: function (rows) {
             return new Set(rows.map(function (r) { return r.emp; })).size + ' 人'; } },
@@ -3129,9 +3434,12 @@ const GEN_PAGES = {
           { l: '本月累计结算金额', p: 'monthGross', k: 'money', mw: 145 },
           { l: '个税预扣金额', p: 'monthTax', k: 'money', mw: 125 },
           { l: '累计实发金额', p: 'monthNet', k: 'money', mw: 135 },
+          // 完税凭证：只显示上传状态（文件在详情抽屉里回显）
+          { l: '完税凭证', p: 'certFile', k: 'tag', w: 110, fmt: function (row) { return certHas(row.emp, row.period) ? '已上传' : '待上传'; },
+            tagType: { '已上传': 'success', '待上传': 'info' } },
         ],
-        // 员工列表：操作列只放「详情」，打开员工个税抽屉
-        ops: ['详情'], opsW: 90,
+        // 员工列表：详情（员工个税抽屉）+ 上传凭证（当月弹框上传）
+        ops: ['详情', '上传凭证'], opsW: 130,
       },
       // ---------- 页签 2：个税明细（逐笔） ----------
       {
@@ -3169,21 +3477,18 @@ const GEN_PAGES = {
   // ---------- 分销管理：总后台维护分销员、客户、订单及差额结算 ----------
   'distribution/agents': {
     live: 'distAgents', keyField: 'name', idKey: 'id', createdKey: 'created', add: '新增分销员', export: '导出',
-    stats: [
-      { l: '合作中分销员', calc: function (rows) { return rows.filter(function (r) { return r.on; }).length + ' 家'; } },
-      { l: '累计客户', calc: function (rows, vm) { return vm.distCustomers.length + ' 家'; } },
-      { l: '累计成交订单', calc: function (rows, vm) { return vm.distOrders.length + ' 笔'; } },
-    ],
     filters: [ { l: '分销员名称', k: 'i', p: 'name' }, { l: '合作状态', k: 's', o: ['开启', '关闭'], p: 'on' }, { l: '创建时间', k: 'd', p: 'created' } ],
     cols: [ { l: '分销员名称', p: 'name', mw: 220 }, { l: '联系人', p: 'contact', w: 110 }, { l: '联系电话', p: 'mobile', w: 130 },
       { l: '分销折扣', p: 'discount', k: 'percent', w: 95, align: 'right' },
       { l: '客户数', p: 'customerCount', w: 80, align: 'right' },
-      { l: '成交订单', p: 'orderCount', w: 90, align: 'right' }, { l: '合作状态', p: 'on', k: 'sw', w: 95 },
+      { l: '成交订单', p: 'orderCount', w: 90, align: 'right' },
+      { l: '累计销售额', p: 'salesAmount', k: 'money', w: 120, align: 'right' },
+      { l: '合作状态', p: 'on', k: 'sw', w: 95 },
       { l: '创建时间', p: 'created', w: 160 }, { l: '备注', p: 'remark', mw: 150 } ],
     ops: ['编辑'], opsW: 72,
     dlg: { title: '新增分销员', w: '560px', items: [
-      { l: '合作主体名称', p: 'name', k: 'i', req: true }, { l: '联系人', p: 'contact', k: 'i', req: true },
-      { l: '联系电话', p: 'mobile', k: 'i', req: true }, { l: '联系邮箱', p: 'email', k: 'i' },
+      { l: '分销员名称', p: 'name', k: 'i', req: true }, { l: '联系人', p: 'contact', k: 'i' },
+      { l: '联系电话', p: 'mobile', k: 'i', req: true }, { l: '登录密码', p: 'loginPwd', k: 'i' },
       { l: '分销折扣（%）', p: 'discount', k: 'n' }, { l: '备注', p: 'remark', k: 'a' },
     ] },
     validate: function (vm, patch) {
@@ -3196,24 +3501,24 @@ const GEN_PAGES = {
       if (Number(patch.discount) <= 0 || Number(patch.discount) >= 100) return '分销折扣需大于 0 且小于 100';
       return '';
     },
-    onCreate: function () { return { on: true, customerCount: 0, orderCount: 0 }; },
+    onCreate: function () { return { on: true, customerCount: 0, orderCount: 0, salesAmount: 0 }; },
     afterSave: function (vm) { distRefreshCounts(vm); },
   },
   'distribution/customers': {
     live: 'distCustomers', keyField: 'name', idKey: 'id', createdKey: 'created', add: '新增客户', export: '导出',
     filters: [ { l: '客户名称', k: 'i', p: 'name' }, { l: '所属分销员', k: 's', oRef: 'distAgentOptions', p: 'agent' },
-      { l: '客户状态', k: 's', o: ['已成交', '未成交'], p: 'status' }, { l: '登记日期', k: 'd', p: 'created' } ],
+      { l: '客户状态', k: 's', o: ['已成交', '未成交'], p: 'status' }, { l: '创建时间', k: 'd', p: 'created' } ],
     cols: [ { l: '客户名称', p: 'name', mw: 240 }, { l: '所属分销员', p: 'agent', mw: 220 }, { l: '联系人', p: 'contact', w: 105 },
       { l: '联系电话', p: 'mobile', w: 130 }, { l: '客户状态', p: 'status', k: 'tag', w: 100, tagType: { '已成交': 'success', '未成交': 'info' } },
-      { l: '跟进负责人', p: 'owner', w: 110 }, { l: '最近跟进', p: 'lastFollow', w: 110 }, { l: '登记日期', p: 'created', w: 110 }, { l: '备注', p: 'remark', mw: 180 } ],
-    ops: ['编辑'], opsW: 72,
+      { l: '创建时间', p: 'created', w: 165 }, { l: '备注', p: 'remark', mw: 180 } ],
+    ops: ['跟进记录', '编辑'], opsW: 118,
     dlg: { title: '新增客户', w: '620px', items: [
       { l: '客户名称', p: 'name', k: 'i', req: true }, { l: '所属分销员', p: 'agent', k: 's', oRef: 'distAgentOptions', req: true },
       { l: '联系人', p: 'contact', k: 'i', req: true }, { l: '联系电话', p: 'mobile', k: 'i', req: true },
       { l: '客户状态', p: 'status', k: 's', o: ['已成交', '未成交'], def: 1 },
-      { l: '跟进负责人', p: 'owner', k: 'i' }, { l: '最近跟进日期', p: 'lastFollow', k: 'dt' }, { l: '备注', p: 'remark', k: 'a' },
+      { l: '备注', p: 'remark', k: 'a' },
     ] },
-    onCreate: function () { return { lastFollow: '' }; },
+    onCreate: function () { return { followLogs: [] }; },
     validate: function (vm, patch) {
       const previous = vm.genEditRow;
       const agent = vm.distAgents.find(function (r) { return r.name === patch.agent; });
@@ -3273,7 +3578,12 @@ const GEN_PAGES = {
     afterSave: function (vm, row) {
       row.margin = Math.round((Number(row.retailPrice) - Number(row.basePrice)) * 100) / 100;
       const customer = vm.distCustomers.find(function (r) { return r.name === row.customer; });
-      if (customer) { customer.status = '已成交'; customer.lastFollow = nowStr().slice(0, 10); }
+      if (customer) {
+        customer.status = '已成交';
+        customer.followLogs = customer.followLogs || [];
+        customer.followLogs.unshift({ id: Date.now(), by: '超级管理员', at: nowStr(),
+          content: '分销订单 ' + row.orderNo + ' 成交，成交价 ¥' + Number(row.retailPrice || 0).toFixed(2) + '。' });
+      }
       distRefreshCounts(vm);
     },
     onCreate: function (vm) {
@@ -3332,20 +3642,83 @@ const GEN_PAGES = {
   // ---------- 财务管理 ----------
   'finance/invoice': {
     tabs: ['全部记录', '待开票(4)'],
-    filters: [ { l: '商户名称', k: 's', o: GEN_MCH }, { l: '互联网平台', k: 'i' },
-               { l: '状态', k: 's', o: ['待审核', '已通过', '已驳回', '已开票'] }, { l: '审核人', k: 's', o: GEN_AUDITOR },
-               { l: '审核时间', k: 'd' }, { l: '申请时间', k: 'd' } ],
-    cols: [ { l: '商户名称', p: 'mch', mw: 220 }, { l: '互联网平台', p: 'plat', w: 120 }, { l: '抬头信息', p: 'title', mw: 200 },
-            { l: '开票类型', p: 'btype', w: 140 }, { l: '开票税目', p: 'tax', w: 180 }, { l: '开票金额', p: 'amt', w: 100 },
-            { l: '电子邮箱', p: 'email', w: 160 }, { l: '联系方式', p: 'mobile', w: 130 }, { l: '状态', p: 'st', k: 'tag', w: 100 },
-            { l: '驳回原因', p: 'reason', w: 150 }, { l: '发票文件', p: 'file', k: 'img', w: 100 }, { l: '审核人', p: 'auditor', w: 140 },
-            { l: '申请时间', p: 'at', w: 165 }, { l: '审核时间', p: 'rt', w: 165 } ],
-    ops: ['查看详情'], opsW: 90, total: 28,
-    rows: [
-      ['测-深圳市辉煌达人力资源管理有限公司', '天地人', '深圳市智灵工科技有限公司', '增值税普通发票', '*生活服务*植物养殖服务', '0.10', 'zlg@szrcjy.com', '0755-29986232', '已通过', '', '', '朱轩均', '2026-01-31 13:53:14', '2026-01-31 13:54:02'],
-      ['测-深圳市辉煌达人力资源管理有限公司', '哈哈测试', '武汉市创云智汇网络科技有限公司', '增值税普通发票', '哈哈哈111', '3.18', 'fp@szrcjy.com', '027-88858696', '已通过', '', '', '王琰婷', '2026-01-20 10:11:02', '2026-01-20 11:00:31'],
-      ['内蒙古西贝餐饮集团有限公司上海分公司', '辉煌达', '内蒙古西贝餐饮集团有限公司', '增值税专用发票', '*餐饮服务*餐饮服务', '1200.00', 'hw@xibei.com', '0471-6666666', '待审核', '', '', '', '2026-02-03 16:40:20', ''],
-      ['北京一览科技有限公司', '辉煌达', '北京一览科技有限公司', '增值税普通发票', '*信息技术服务*技术服务', '86.00', 'fin@yilankj.com', '010-88000000', '已驳回', '抬头与商户主体不一致', '', '冯国鲜', '2026-01-28 09:15:00', '2026-01-28 10:02:11'],
+    tabViews: [
+      // ---------- 页签 1：全部记录（含状态、审核人等审批视角字段） ----------
+      {
+        filters: [ { l: '商户名称', k: 's', o: GEN_MCH }, { l: '互联网平台', k: 'i' },
+                   { l: '状态', k: 's', o: ['已通过', '已驳回'] }, { l: '审核人', k: 's', o: GEN_AUDITOR },
+                   { l: '审核时间', k: 'd' }, { l: '申请时间', k: 'd' } ],
+        cols: [ { l: '商户名称', p: 'mch', mw: 200 }, { l: '互联网平台', p: 'plat', w: 110 }, { l: '抬头信息', p: 'title', mw: 190 },
+                { l: '开票类型', p: 'btype', w: 120 }, { l: '开票税目', p: 'tax', mw: 180 }, { l: '开票金额', p: 'amt', k: 'money', w: 100 },
+                { l: '电子邮箱', p: 'email', w: 150 }, { l: '联系方式', p: 'mobile', w: 130 },
+                { l: '状态', p: 'st', k: 'tag', w: 95, tagType: { '已通过': 'success', '已驳回': 'danger', '待审核': 'warning', '已开票': 'info' } },
+                { l: '驳回原因', p: 'reason', w: 130 }, { l: '发票文件', p: 'file', k: 'img', w: 100 }, { l: '审核人', p: 'auditor', w: 110 },
+                { l: '申请时间', p: 'at', w: 165 }, { l: '审核时间', p: 'rt', w: 165 } ],
+        detailTitle: '开票详情', detailHideKey: true,
+        detailCols: [
+          { l: '商户名称', p: 'mch', mw: 200 }, { l: '互联网平台', p: 'plat', w: 120 },
+          { l: '开票类型', p: 'btype', w: 140 }, { l: '开票金额', p: 'amtx', w: 100 },
+          { l: '抬头信息', p: 'title', mw: 200 }, { l: '项目名称', p: 'proj', w: 150 },
+          { l: '开票税目', p: 'tax', w: 180 }, { l: '税率', p: 'rateText', w: 100 }, { l: '服务费', p: 'svcText', w: 100 },
+          { l: '税号', p: 'creditCode', w: 190 }, { l: '单位地址', p: 'addr', mw: 260 },
+          { l: '开户银行', p: 'bankName', w: 180 }, { l: '银行账号', p: 'bankAccount', w: 180 },
+          { l: '电子邮箱', p: 'email', w: 160 }, { l: '联系方式', p: 'mobile', w: 130 },
+          { l: '审核状态', p: 'st', k: 'tag', w: 100, tagType: { '已通过': 'success', '已驳回': 'danger', '待审核': 'warning' } },
+          { l: '申请时间', p: 'at', w: 165 }, { l: '审核时间', p: 'rt', w: 165 },
+          { l: '发票文件', p: 'fileUrl', k: 'img', w: 100 }, { l: '审核人', p: 'auditor', w: 120 },
+          { l: '驳回理由', p: 'reason', w: 150 },
+        ],
+        ops: ['查看详情'], opsW: 90, total: 28,
+        rows: [
+          ['测-深圳市辉煌达人力资源管理有限公司', '天地人', '深圳市智灵工科技有限公司', '增值税普通发票', '*生活服务*植物养殖服务', '0.10', 'zlg@szrcjy.com', '0755-29986232', '已通过', '', 'DOC', '朱轩均', '2026-01-31 13:53:14', '2026-01-31 13:54:02'],
+          ['测-深圳市辉煌达人力资源管理有限公司', '哈哈测试', '武汉市创云智汇网络科技有限公司', '增值税普通发票', '哈哈哈111', '3.18', 'fp@szrcjy.com', '027-88858696', '已通过', '', 'DOC', '', '2026-01-05 09:31:37', '2026-01-05 09:31:48'],
+          ['测-深圳市辉煌达人力资源管理有限公司', '哈哈测试', '深圳市智灵工科技有限公司', '增值税普通发票', '哈哈哈111', '131.00', 'zlg@szrcjy.com', '0755-29986232', '已驳回', '2133', '', '', '2026-01-05 09:30:56', '2026-01-05 09:31:12'],
+          ['测-深圳市辉煌达人力资源管理有限公司', '哈哈测试', '深圳市智灵工科技有限公司', '增值税普通发票', '哈哈哈111', '2.18', 'zlg@szrcjy.com', '0755-29986232', '已驳回', '啊实打实', '', '', '2026-01-05 09:30:04', '2026-01-05 09:30:25'],
+          ['测-深圳市辉煌达人力资源管理有限公司', '哈哈测试', '深圳市智灵工科技有限公司', '增值税普通发票', '哈哈哈111', '550.00', 'zlg@szrcjy.com', '0755-29986232', '已驳回', '3w232', '', '', '2026-01-05 09:13:38', '2026-01-05 09:14:02'],
+          ['测-深圳市辉煌达人力资源管理有限公司', '哈哈测试', '武汉市创云智汇网络科技有限公司', '增值税普通发票', '哈哈哈111', '1380.00', 'fp@szrcjy.com', '027-88858696', '已驳回', '为', '', '', '2026-01-04 17:59:10', '2026-01-05 09:34:06'],
+          ['测-深圳市辉煌达人力资源管理有限公司', '哈哈测试', '深圳市智灵工科技有限公司', '增值税普通发票', '哈哈哈111', '1.00', 'zlg@szrcjy.com', '0755-29986232', '已驳回', '阿松大', '', '', '2026-01-04 17:58:15', '2026-01-05 09:34:12'],
+          ['测-深圳市辉煌达人力资源管理有限公司', '哈哈测试', '武汉市创云智汇网络科技有限公司', '增值税普通发票', '哈哈哈111', '6.00', 'fp@szrcjy.com', '027-88858696', '已驳回', '痘数', '', '', '2026-01-04 17:48:23', '2026-01-04 17:48:39'],
+          ['内蒙古西贝餐饮集团有限公司上海分公司', '辉煌达', '内蒙古西贝餐饮集团有限公司', '增值税专用发票', '*餐饮服务*餐饮服务', '1200.00', 'hw@xibei.com', '0471-6666666', '待审核', '', '', '', '2026-02-03 16:40:20', ''],
+          ['北京一览科技有限公司', '辉煌达', '北京一览科技有限公司', '增值税普通发票', '*信息技术服务*技术服务', '86.00', 'fin@yilankj.com', '010-88000000', '已驳回', '抬头与商户主体不一致', '', '冯国鲜', '2026-01-28 09:15:00', '2026-01-28 10:02:11'],
+        ],
+        detailExtra: function (row) { return invoiceDetailExtra(row); },
+      },
+      // ---------- 页签 2：待开票（待处理发票：展示开票所需抬头信息，可驳回/开票） ----------
+      {
+        filters: [ { l: '商户名称', k: 's', o: GEN_MCH }, { l: '互联网平台', k: 'i' }, { l: '申请时间', k: 'd' } ],
+        // 列按截图：比全部记录多了税号、单位地址、开户银行、银行账号，少了状态/审核人/驳回原因
+        cols: [ { l: '商户名称', p: 'mch', mw: 200 }, { l: '互联网平台', p: 'plat', w: 110 },
+                { l: '抬头信息', p: 'title', mw: 190 }, { l: '开票类型', p: 'btype', w: 120 },
+                { l: '开票税目', p: 'tax', mw: 170 }, { l: '开票金额', p: 'amt', k: 'money', w: 100 },
+                { l: '税号', p: 'creditCode', w: 175 }, { l: '单位地址', p: 'addr', mw: 230 },
+                { l: '开户银行', p: 'bankName', w: 170 }, { l: '银行账号', p: 'bankAccount', w: 165 },
+                { l: '电子邮箱', p: 'email', w: 150 }, { l: '联系方式', p: 'mobile', w: 125 },
+                { l: '申请时间', p: 'at', w: 165 } ],
+        // 详情：同字段，底部按钮「驳回 / 开票」
+        detailTitle: '开票详情', detailHideKey: true,
+        detailCols: [
+          { l: '商户名称', p: 'mch', mw: 200 }, { l: '互联网平台', p: 'plat', w: 120 },
+          { l: '开票类型', p: 'btype', w: 140 }, { l: '开票金额', p: 'amtx', w: 100 },
+          { l: '抬头信息', p: 'title', mw: 200 }, { l: '项目名称', p: 'proj', w: 150 },
+          { l: '开票税目', p: 'tax', w: 180 }, { l: '税率', p: 'rateText', w: 100 }, { l: '服务费', p: 'svcText', w: 100 },
+          { l: '税号', p: 'creditCode', w: 190 }, { l: '单位地址', p: 'addr', mw: 260 },
+          { l: '开户银行', p: 'bankName', w: 180 }, { l: '银行账号', p: 'bankAccount', w: 180 },
+          { l: '电子邮箱', p: 'email', w: 160 }, { l: '联系方式', p: 'mobile', w: 130 },
+          { l: '申请时间', p: 'at', w: 165 },
+        ],
+        detailOps: [
+          { label: '驳回', handler: function (vm, row) { invoiceReject(row); } },
+          { label: '开票', type: 'primary', handler: function (vm, row) { invoiceIssue(row); } },
+        ],
+        ops: ['审核'], opsW: 90, total: 4,
+        rows: [
+          ['测-深圳市辉煌达人力资源管理有限公司', '哈哈测试', '深圳市智灵工科技有限公司', '增值税普通发票', '哈哈哈111', '1.00', '91440300MA0ECNR9X', '深圳市宝安区沙井街道沙一社区新沙路与新民南路交界处京基御景珑庭7栋101', '招商银行深圳沙井分行', '755976002510001', 'zlg@szrcjy.com', '0755-29986232', '2026-01-04 17:36:39'],
+          ['测-深圳市辉煌达人力资源管理有限公司', '哈哈测试', '深圳市智灵工科技有限公司', '增值税普通发票', '哈哈哈111', '1249.00', '91440300MA0ECNR9X', '深圳市宝安区沙井街道沙一社区新沙路与新民南路交界处京基御景珑庭7栋101', '招商银行深圳沙井分行', '755976002510001', 'zlg@szrcjy.com', '0755-29986232', '2026-01-04 16:44:46'],
+          ['测-深圳市辉煌达人力资源管理有限公司', '测试44444', '深圳市智灵工科技有限公司', '增值税普通发票', '测试税目-吉萨大爱睡觉的痘痘数', '16.46', '91440300MA0ECNR9X', '深圳市宝安区沙井街道沙一社区新沙路与新民南路交界处京基御景珑庭7栋101', '招商银行深圳沙井分行', '755976002510001', 'zlg@szrcjy.com', '0755-29986232', '2026-01-04 14:55:55'],
+          ['测-深圳市辉煌达人力资源管理有限公司', '哈哈测试', '武汉市创云智汇网络科技有限公司', '增值税普通发票', '哈哈哈111', '1.00', '91420106MA4P4AN55C', '湖北省武汉市武昌区张之洞路与解放路交汇处168号地铁复兴城10栋8层806室-1', '招商银行股份有限公司武汉首义支行', '127919958110001', 'fp@szrcjy.com', '027-88858696', '2026-01-04 14:52:04'],
+        ],
+        detailExtra: function (row) { return invoiceDetailExtra(row); },
+      },
     ],
   },
   'finance/internet': {
@@ -3486,8 +3859,11 @@ function genBuildRows(cols, rows) {
 // ---------- 分销管理：实时重算客户数 / 订单数，订单底价与差额 ----------
 function distRefreshCounts(vm) {
   (vm.distAgents || []).forEach(function (agent) {
+    const orders = (vm.distOrders || []).filter(function (r) { return r.agent === agent.name; });
     agent.customerCount = (vm.distCustomers || []).filter(function (r) { return r.agent === agent.name; }).length;
-    agent.orderCount = (vm.distOrders || []).filter(function (r) { return r.agent === agent.name; }).length;
+    agent.orderCount = orders.length;
+    // 累计销售额 = 该分销员全部分销订单的客户成交价合计
+    agent.salesAmount = Math.round(orders.reduce(function (n, r) { return n + Number(r.retailPrice || 0); }, 0) * 100) / 100;
   });
 }
 function distFillOrderBase(vm) {
@@ -3636,7 +4012,7 @@ function svcQtyText(l) {
   return '× ' + (l.qty || 0);
 }
 function genTagType(col, row) {
-  const v = row[col.p];
+  const v = col.fmt ? col.fmt(row) : row[col.p];
   if (col.tagType && col.tagType[v] !== undefined) return col.tagType[v];
   return v === '开启' || v === true ? 'success' : 'info';
 }
@@ -3681,8 +4057,53 @@ function orderCreate(vm, patch) {
   }
   return extra;
 }
+// ---------- 开票管理：详情补充字段 + 待开票的驳回/开票 ----------
+function invoiceDetailExtra(row) {
+  if (!row) return {};
+  return {
+    proj: row.plat,
+    amtx: row.amt,
+    rateText: row.rateText || '6.50%',
+    svcText: row.svcText || '1.00%',
+    fileUrl: row.file ? DOC_THUMB : '',
+  };
+}
+function invoiceReject(row) {
+  if (!row) return;
+  VM.$prompt('请填写驳回原因', '驳回发票', { confirmButtonText: '确认驳回', cancelButtonText: '取消', inputType: 'textarea' })
+    .then(function (res) {
+      row.st = '已驳回';
+      row.reason = String((res && res.value) || '').trim() || '未填写原因';
+      row.rt = nowStr();
+      VM.genDetail.visible = false;
+      showToast('已驳回，可在「全部记录」查看');
+    }).catch(function () {});
+}
+function invoiceIssue(row) {
+  if (!row) return;
+  VM.$confirm('确认为「' + row.mch + '」开具发票（金额 ¥' + Number(row.amt || 0).toFixed(2) + '）？',
+    '开具发票', { type: 'info', confirmButtonText: '确认开票', cancelButtonText: '取消' })
+    .then(function () {
+      row.st = '已开票';
+      row.rt = nowStr();
+      VM.genDetail.visible = false;
+      showToast('已开票，可在「全部记录」查看');
+    }).catch(function () {});
+}
 function genOpenDetail(row) {
+  // detailExtra：列表接口未返回、但详情页需要的字段，打开详情时按行补齐（不污染列表数据）
+  const c = VM.genView || {};
+  if (row && typeof c.detailExtra === 'function') {
+    Object.assign(row, c.detailExtra(row) || {});
+  }
   VM.genDetail = { visible: true, row: row };
+}
+// 详情页底部按钮：优先执行页面配置的 handler，未配置则按普通操作走 genOp
+function genDetailOp(op) {
+  const row = VM.genDetail.row;
+  if (!row || !op) return;
+  if (typeof op.handler === 'function') { op.handler(VM, row); return; }
+  genOp(op.label, row);
 }
 // 个税记录：打开员工个税抽屉，默认定位到该员工有记录的最新月份
 function openEmpTax(taxRow) {
@@ -3703,6 +4124,259 @@ function closeEmpTax() {
   VM.empDlg = { visible: false, emp: '' };
   VM.empMonth = '';
   VM.empPage = 1;
+}
+// ---------- 客户跟进记录：抽屉查看 + 新增 ----------
+function openFollowLog(row) {
+  if (!row) return;
+  row.followLogs = row.followLogs || [];
+  VM.followDlg = { visible: true, customer: row, by: '', content: '' };
+}
+function closeFollowLog() {
+  VM.followDlg = { visible: false, customer: null, by: '', content: '' };
+}
+function saveFollowLog() {
+  const d = VM.followDlg;
+  if (!d.customer) return;
+  const content = String(d.content || '').trim();
+  if (!content) { VM.$message.warning('请填写跟进内容'); return; }
+  const by = String(d.by || '').trim() || '超级管理员';
+  d.customer.followLogs = d.customer.followLogs || [];
+  d.customer.followLogs.unshift({ id: Date.now(), by: by, at: nowStr(), content: content });
+  d.content = '';
+  showToast('跟进记录已添加');
+}
+// ---------- 完税凭证：独立数据源（emp + period 唯一），批量上传与单个上传都写这里 ----------
+// 独立存放的原因：月度汇总行是计算属性每次重建的，凭证挂上面会丢；明细行又是按笔的，会一证多行。
+function certOf(emp, period) {
+  return (VM.flexTaxCerts || []).find(function (r) { return r.emp === emp && r.period === period; }) || null;
+}
+function certSet(emp, period, name, kind, url) {
+  const exist = certOf(emp, period);
+  if (exist) {
+    exist.certFile = name; exist.certKind = kind; exist.certUrl = url; exist.certAt = nowStr();
+    return exist;
+  }
+  const row = { id: Date.now(), emp: emp, period: period, certFile: name, certKind: kind, certUrl: url, certAt: nowStr() };
+  VM.flexTaxCerts.push(row);
+  return row;
+}
+function certHas(emp, period) { return !!certOf(emp, period); }
+// 凭证写入后同步列表数据源：genAll 持有的是旧的月度行数组，须重新取
+function certRefreshList() {
+  if (VM.genSlug !== 'flex/tax-record' || +VM.genTab !== 0) return;
+  const c = GEN_PAGES['flex/tax-record'];
+  VM.genAll = genSrcFor(c, 0);
+}
+// ---------- 完税凭证：批量上传（勾选员工 + 按文件选择顺序对应）与单个上传 ----------
+// 月份归属跟随员工列表当前筛选月份；已上传过的月份跳过不覆盖。
+const CERT_TYPE_RE = /\.(png|jpe?g|gif|webp|bmp|pdf)$/i;
+function openTaxCertUpload() {
+  // 候选 = 当前筛选月份的所有行；没有筛选月份就取全部
+  const period = taxCertPeriod();
+  const list = VM.flexTaxMonthly.filter(function (r) {
+    return !period || r.period === period;
+  });
+  if (!list.length) { VM.$message.warning('当前筛选月份下没有可上传的员工'); return; }
+  VM.certDlg = { visible: true, files: [] };
+  VM.certDlgPeriod = period;
+  VM.certDlgCandidates = list.slice();
+  // 默认勾选所有还没有凭证的员工
+  VM.certChecked = list.filter(function (r) { return !certHas(r.emp, r.period); }).map(function (r) { return r.emp; });
+}
+function taxCertPeriod() {
+  const filters = (VM.genView && VM.genView.filters) || [];
+  let fi = -1;
+  filters.forEach(function (f, i) { if (f.p === 'period') fi = i; });
+  return fi >= 0 ? VM.genQuery[fi] || VM.genForm[fi] || '' : '';
+}
+// 选择文件后：按文件顺序与勾选的员工一一对应；勾选不足的文件标记「待分配」
+function onCertFilesPick(fileList) {
+  const files = Array.from(fileList || []);
+  const valid = [];
+  files.forEach(function (f) {
+    const name = (f && (f.name || (f.raw && f.raw.name))) || '';
+    if (!CERT_TYPE_RE.test(name)) return;
+    const raw = f && f.raw;
+    const isImg = /\.(png|jpe?g|gif|webp|bmp)$/i.test(name);
+    valid.push({
+      name: name,
+      kind: isImg ? 'img' : 'pdf',
+      url: isImg && raw ? URL.createObjectURL(raw) : '',
+      emp: '',          // 对应的员工姓名（默认按勾选顺序填，可手动改）
+      status: '',
+    });
+  });
+  if (!valid.length) { VM.$message.error('未识别到支持的文件（PNG / JPG / GIF / WebP / PDF）'); return; }
+  const cands = VM.certDlgCandidates.filter(function (r) {
+    return (VM.certChecked || []).indexOf(r.emp) >= 0 && !certHas(r.emp, r.period);
+  });
+  valid.forEach(function (f, i) { f.emp = cands[i] ? cands[i].emp : ''; });
+  VM.certDlg.files = valid;
+}
+function confirmTaxCertUpload() {
+  const files = (VM.certDlg.files || []).filter(function (f) { return f.emp; });
+  if (!files.length) { VM.$message.warning('请先为文件选择员工'); return; }
+  const period = VM.certDlgPeriod || '';
+  const month = period || curMonthStr();
+  let done = 0, skipped = 0;
+  files.forEach(function (f) {
+    const row = VM.flexTaxMonthly.find(function (r) { return r.emp === f.emp && (!month || r.period === month); });
+    if (!row) return;
+    if (certHas(f.emp, row.period)) { skipped += 1; return; }   // 已上传的跳过不覆盖
+    certSet(f.emp, row.period, f.name, f.kind, f.url);
+    done += 1;
+  });
+  certRefreshList();
+  const left = (VM.certDlg.files || []).length - files.length;
+  let msg = '已上传 ' + done + ' 份凭证';
+  if (skipped) msg += '，跳过 ' + skipped + ' 份（已有凭证）';
+  if (left) msg += '，' + left + ' 份未分配员工';
+  showToast(msg);
+  if (!left) closeTaxCertUpload();
+}
+function closeTaxCertUpload() {
+  VM.certDlg = { visible: false, files: [] };
+  VM.certDlgPeriod = '';
+  VM.certDlgCandidates = [];
+  VM.certChecked = [];
+}
+// 抽屉内单个上传当月凭证
+function onDrawerCertPick(file) {
+  const d = VM.empDlg || {};
+  const emp = d.emp;
+  const month = d.empMonth || curMonthStr();
+  if (!emp) return;
+  const name = (file && (file.name || (file.raw && file.raw.name))) || '';
+  if (!CERT_TYPE_RE.test(name)) { VM.$message.error('仅支持 PNG / JPG / GIF / WebP / PDF'); return; }
+  const row = VM.flexTaxMonthly.find(function (r) { return r.emp === emp && r.period === month; });
+  if (!row) { VM.$message.warning('该员工当月没有个税记录，无法挂凭证'); return; }
+  if (certHas(emp, month)) { VM.$message.warning('该员工当月已有凭证，跳过不覆盖'); return; }
+  const raw = file && file.raw;
+  const isImg = /\.(png|jpe?g|gif|webp|bmp)$/i.test(name);
+  certSet(emp, month, name, isImg ? 'img' : 'pdf', isImg && raw ? URL.createObjectURL(raw) : '');
+  certRefreshList();
+  showToast('完税凭证已上传');
+}
+// 列表「上传凭证」操作：弹框上传该员工当月凭证（月份跟随该行）
+function openCertUploadOne(row) {
+  if (!row) return;
+  if (certHas(row.emp, row.period)) { VM.$message.warning('该员工该月份已有凭证，跳过不覆盖'); return; }
+  VM.certOneDlg = { visible: true, emp: row.emp, period: row.period,
+    monthGross: row.monthGross || 0, monthTax: row.monthTax || 0, monthNet: row.monthNet || 0 };
+}
+function closeCertUploadOne() {
+  VM.certOneDlg = { visible: false, emp: '', period: '', monthGross: 0, monthTax: 0, monthNet: 0 };
+}
+function onCertOnePick(file) {
+  const d = VM.certOneDlg || {};
+  if (!d.emp) return;
+  const name = (file && (file.name || (file.raw && file.raw.name))) || '';
+  if (!CERT_TYPE_RE.test(name)) { VM.$message.error('仅支持 PNG / JPG / GIF / WebP / PDF'); return; }
+  const raw = file && file.raw;
+  const isImg = /\.(png|jpe?g|gif|webp|bmp)$/i.test(name);
+  certSet(d.emp, d.period, name, isImg ? 'img' : 'pdf', isImg && raw ? URL.createObjectURL(raw) : '');
+  certRefreshList();
+  showToast('完税凭证已上传');
+  closeCertUploadOne();
+}
+// ---------- 批量清单导入：CSV 清单（姓名,身份证号,月份,文件名）+ 多文件 ----------
+function openCertBatchDlg() {
+  VM.certBatchDlg = { visible: true, rows: [], fileNameMap: {}, templateText: '员工姓名,身份证号,月份,文件名\n陈志强,440301199003152718,2026-12,chen.pdf', rawCsv: '' };
+}
+function closeCertBatchDlg() {
+  VM.certBatchDlg = { visible: false, rows: [], fileNameMap: {}, templateText: '', rawCsv: '' };
+}
+// CSV 简单解析：支持表头、逗号/制表符分隔、去除引号与 BOM
+function parseCertCsv(text) {
+  const lines = String(text || '').replace(/^\uFEFF/, '').split(/\r?\n/).filter(function (l) { return l.trim(); });
+  if (!lines.length) return [];
+  const split = function (line) {
+    return line.split(/[,\t]/).map(function (x) { return x.replace(/^["']|["']$/g, '').trim(); });
+  };
+  const head = split(lines[0]);
+  let start = 0;
+  // 识别表头：包含「姓名」「文件名」等字样则跳过
+  if (head.some(function (h) { return /姓名|name|文件|file|月份|period/i.test(h); })) start = 1;
+  return lines.slice(start).map(function (line) {
+    const c = split(line);
+    return { emp: c[0] || '', idCard: c[1] || '', period: c[2] || '', fileName: c[3] || '' };
+  }).filter(function (r) { return r.emp && r.fileName; });
+}
+// 上传清单 CSV：FileReader 读取并解析，建立「文件名 -> 映射」表
+function onCertCsvPick(file) {
+  const raw = file && (file.raw || file);
+  if (!raw) return;
+  const reader = new FileReader();
+  reader.onload = function (e) {
+    const text = String(e.target.result || '');
+    const rows = parseCertCsv(text);
+    if (!rows.length) { VM.$message.error('清单未解析到有效数据，请检查格式：员工姓名,身份证号,月份,文件名'); return; }
+    const map = {};
+    rows.forEach(function (r) { map[r.fileName] = r; });
+    VM.certBatchDlg.rawCsv = text;
+    VM.certBatchDlg.fileNameMap = map;
+    VM.certBatchDlg.rows = rows.map(function (r) {
+      const m = VM.flexTaxMonthly.find(function (x) {
+        return x.emp === r.emp && (!r.period || x.period === r.period);
+      });
+      return {
+        fileName: r.fileName, emp: r.emp, period: r.period, idCard: r.idCard,
+        monthGross: m ? m.monthGross : 0, monthTax: m ? m.monthTax : 0, monthNet: m ? m.monthNet : 0,
+        status: !m ? '未找到记录' : (certHas(m.emp, m.period) ? '已有凭证，跳过' : '可上传'),
+        file: null,
+      };
+    });
+    showToast('清单已解析：' + rows.length + ' 条，请继续上传凭证文件');
+  };
+  reader.readAsText(raw, 'UTF-8');
+}
+// 上传凭证文件：按清单里的文件名匹配，未匹配的留在池里可手动处理
+function onCertBatchFilesPick(fileList) {
+  const files = Array.from(fileList || []);
+  if (!files.length) return;
+  if (!Object.keys(VM.certBatchDlg.fileNameMap || {}).length) {
+    VM.$message.warning('请先上传清单 CSV'); return;
+  }
+  files.forEach(function (f) {
+    const name = (f && (f.name || (f.raw && f.raw.name))) || '';
+    if (!CERT_TYPE_RE.test(name)) return;
+    const mapped = VM.certBatchDlg.fileNameMap[name];
+    if (!mapped) return;   // 不在清单里的文件忽略
+    const row = VM.certBatchDlg.rows.find(function (r) { return r.fileName === name; });
+    if (!row) return;
+    const raw = f && f.raw;
+    const isImg = /\.(png|jpe?g|gif|webp|bmp)$/i.test(name);
+    row.file = { name: name, kind: isImg ? 'img' : 'pdf', url: isImg && raw ? URL.createObjectURL(raw) : '' };
+    if (row.status === '可上传') row.status = '待确认';
+  });
+  const matched = VM.certBatchDlg.rows.filter(function (r) { return r.file; }).length;
+  showToast('已匹配 ' + matched + ' 个文件');
+}
+// 手动改员工时刷新该行的金额与状态
+function onCertBatchEmpChange(row) {
+  const m = VM.flexTaxMonthly.find(function (x) {
+    return x.emp === row.emp && (!row.period || x.period === row.period);
+  });
+  row.monthGross = m ? m.monthGross : 0;
+  row.monthTax = m ? m.monthTax : 0;
+  row.monthNet = m ? m.monthNet : 0;
+  row.status = !m ? '未找到记录' : (certHas(m.emp, m.period) ? '已有凭证，跳过' : (row.file ? '待确认' : '缺文件'));
+}
+function confirmCertBatch() {
+  const rows = (VM.certBatchDlg.rows || []).filter(function (r) { return r.file; });
+  if (!rows.length) { VM.$message.warning('没有可上传的文件'); return; }
+  let done = 0, skipped = 0;
+  rows.forEach(function (r) {
+    const m = VM.flexTaxMonthly.find(function (x) { return x.emp === r.emp && (!r.period || x.period === r.period); });
+    if (!m || certHas(r.emp, m.period)) { skipped += 1; return; }
+    certSet(r.emp, m.period, r.file.name, r.file.kind, r.file.url);
+    done += 1;
+  });
+  certRefreshList();
+  let msg = '已上传 ' + done + ' 份凭证';
+  if (skipped) msg += '，跳过 ' + skipped + ' 份（已有凭证或无匹配）';
+  showToast(msg);
+  closeCertBatchDlg();
 }
 // link 列的点击分发：按当前页 + 列字段决定打开哪个抽屉，新页面无需改模板
 function onLinkClick(col, row) {
@@ -3763,6 +4437,12 @@ function genOp(o, row) {
   const c = VM.genView || {};
   const key = c.keyField || ((c.cols || [])[0] || {}).p;
   const label = row[key] === undefined || row[key] === null ? '' : String(row[key]);
+  // 客户管理：查看/新增跟进记录
+  if (o === '跟进记录') { openFollowLog(row); return; }
+  // 个税记录：单行上传完税凭证（弹框）
+  if (o === '上传凭证') { openCertUploadOne(row); return; }
+  // 开票管理「待开票」：审核即打开开票详情（底部可驳回/开票）
+  if (o === '审核') { genOpenDetail(row); return; }
   if (o === '签署') {
     // 平台签署：仅当商户已签、平台待签时可执行
     if (row.mchSign !== '已签署' || row.pltSign !== '待签署') {
@@ -3993,6 +4673,11 @@ const FN_BRIDGE = {
   mchUsed, mchQuota, mchQuotaText, mchUsageCls, mchExpireText, mchExpireSoon, verSvcCount,
   genSearch, genReset, genTabClick, genOp, genOpenDlg, genSaveDlg, genSwitch, genSaveTabs, genOpDisabled, genOpShow,
   genFilterOpts, distGenerateSettlements, openEmpTax, closeEmpTax, onLinkClick,
+  openFollowLog, closeFollowLog, saveFollowLog, genDetailOp,
+  invoiceDetailExtra, invoiceReject, invoiceIssue,
+  openTaxCertUpload, onCertFilesPick, confirmTaxCertUpload, closeTaxCertUpload, onDrawerCertPick, taxCertPeriod, certRefreshList,
+  openCertUploadOne, closeCertUploadOne, onCertOnePick,
+  openCertBatchDlg, closeCertBatchDlg, onCertCsvPick, onCertBatchFilesPick, onCertBatchEmpChange, confirmCertBatch, parseCertCsv,
   moneyText, svcQtyText, joinText, genTagType, genShow, genDlgOpts, genSvcLineAdd, genSvcLineDel, genUploadPick, genClearUpload,
   genDlgChange, genFileDownload,
 };
@@ -4263,10 +4948,23 @@ const VM = new Vue({
     paymentList: PAYMENT_ROWS.map(r => Object.assign({}, r)),
     // 灵活用工 · 个税记录（逐笔留痕，独立数据源）
     flexTaxList: FLEX_TAX_ROWS.map(r => Object.assign({}, r)),
+    // 完税凭证（员工 + 月份 一份，独立存放，批量/单个上传都写这里）
+    flexTaxCerts: [],
     // 员工列表页签默认月份：当前月份（月份下拉优先选它）
     flexTaxMonth: curMonthStr(),
     // 员工个税抽屉：emp 当前查看的员工，empMonth 抽屉内的年月筛选（yyyy-MM）
     empDlg: { visible: false, emp: '' },
+    // 客户跟进记录抽屉
+    followDlg: { visible: false, customer: null, by: '', content: '' },
+    // 批量上传完税凭证：按上传顺序把文件分给勾选的员工，可手动调整
+    certDlg: { visible: false, files: [] },
+    certOneDlg: { visible: false, emp: '', period: '', monthGross: 0, monthTax: 0, monthNet: 0 },
+    // 批量清单导入：CSV 清单 + 多文件，按清单的「文件名」列匹配员工
+    certBatchDlg: { visible: false, rows: [], fileNameMap: {}, templateText: '' },
+    certChecked: [],
+    // 批量上传弹框：候选员工与归属月份（须在 data 内才能被模板响应式引用）
+    certDlgPeriod: '',
+    certDlgCandidates: [],
     empMonth: '', empPage: 1, empPageSize: 5,
     // 分销管理（总后台维护）：分销员 / 客户 / 订单 / 结算各存一份，切页回来数据仍在
     distAgents: DIST_AGENT_ROWS.map(r => Object.assign({}, r)),
@@ -4397,6 +5095,11 @@ const VM = new Vue({
       const c = this.genView;
       return (c && (c.keyField || ((c.cols || [])[0] || {}).p)) || 'id';
     },
+    // 详情抽屉的字段：页面配 detailCols 用它（列表只显示部分列时详情要更全）
+    genDetailCols() {
+      const c = this.genView || {};
+      return c.detailCols || c.cols || [];
+    },
     genDetailCanRefundDel() {
       const c = this.genView, r = this.genDetail.row;
       return !!(c && r && (c.ops || []).indexOf('删除') >= 0);
@@ -4410,11 +5113,18 @@ const VM = new Vue({
     distAgentOptions() { return this.distAgents.map(function (r) { return r.name; }); },
     distCustomerOptions() { return this.distCustomers.map(function (r) { return r.name; }); },
     // ---------- 个税记录 · 员工列表页签 ----------
-    // 一人一月一行；明细增删会带动这里重算
+    // 一人一月一行；明细增删会带动这里重算；完税凭证从独立数据源合入
     flexTaxMonthly() {
       const rows = buildFlexTaxMonthly(this.flexTaxList);
-      // empPeriod 作为行 key（同一员工跨月多行）
-      rows.forEach(function (r) { r.empPeriod = r.emp + '|' + r.period; });
+      const certs = this.flexTaxCerts || [];
+      rows.forEach(function (r) {
+        r.empPeriod = r.emp + '|' + r.period;
+        const c = certs.find(function (x) { return x.emp === r.emp && x.period === r.period; });
+        r.certFile = c ? c.certFile : '';
+        r.certKind = c ? c.certKind : '';
+        r.certUrl = c ? c.certUrl : '';
+        r.certAt = c ? c.certAt : '';
+      });
       return rows;
     },
     // 月份下拉选项：明细里出现过的月份 + 当前月，倒序
@@ -4426,6 +5136,14 @@ const VM = new Vue({
       });
       set[curMonthStr()] = true;
       return Object.keys(set).sort().reverse();
+    },
+    flexTaxEmps() {
+      const set = {};
+      (this.flexTaxMonthly || []).forEach(function (r) { set[r.emp] = true; });
+      return Object.keys(set);
+    },
+    rowCert(emp) {
+      return (this.flexTaxMonthly || []).find(function (r) { return r.emp === emp; }) || null;
     },
     // ---------- 个税记录 · 员工抽屉 ----------
     // 该员工的全部个税记录（按发放时间倒序），抽屉里的表格与汇总都基于这份
@@ -4477,6 +5195,14 @@ const VM = new Vue({
     empProfile() {
       const r = this.empTaxRows[0];
       return r ? { emp: r.emp, idCard: r.idCard || '', mob: r.mob || '' } : { emp: this.empDlg.emp, idCard: '', mob: '' };
+    },
+    // 当前抽屉月份对应的员工月度行（挂完税凭证用）
+    empCertRow() {
+      const emp = this.empDlg.emp, month = this.empMonth;
+      if (!emp || !month) return null;
+      return (this.flexTaxMonthly || []).find(function (r) {
+        return r.emp === emp && r.period === month;
+      }) || null;
     },
     genSvcTypes() { return ORDER_SVC_TYPES; },
     genChrome() {
