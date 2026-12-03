@@ -31,64 +31,59 @@
 
         .page { max-width: 480px; margin: 0 auto; background: var(--bg); position: relative; min-height: 100vh; padding-bottom: 76px; }
 
-        /* ===== 顶部蓝色头部 ===== */
-        .header { background: linear-gradient(135deg, #2E6BFF 0%, #4E86FF 55%, #6BA0FF 100%); padding: calc(12px + env(safe-area-inset-top)) 14px 18px; position: relative; overflow: hidden; }
-        .header::before { content: ""; position: absolute; right: -40px; top: -60px; width: 200px; height: 200px; background: rgba(255, 255, 255, .08); border-radius: 50%; }
-        .header::after { content: ""; position: absolute; right: 60px; bottom: -90px; width: 170px; height: 170px; background: rgba(255, 255, 255, .06); border-radius: 50%; }
-        .top-row { display: flex; align-items: center; justify-content: space-between; position: relative; z-index: 2; }
-        .loc { display: flex; align-items: center; gap: 4px; color: #fff; font-size: 15px; font-weight: 700; cursor: pointer; }
-        .loc svg { width: 17px; height: 17px; fill: #fff; }
-        .loc .arrow { font-size: 11px; margin-left: 1px; }
-        .brand { color: #fff; font-size: 17px; font-weight: 800; letter-spacing: 1px; }
-        .top-actions { display: flex; align-items: center; gap: 14px; }
-        .top-actions .ic { position: relative; width: 26px; height: 26px; display: flex; align-items: center; justify-content: center; cursor: pointer; }
-        .top-actions .ic svg { width: 21px; height: 21px; fill: #fff; }
-        .top-actions .ic .dot { position: absolute; top: -2px; right: -2px; width: 9px; height: 9px; background: #FF5722; border: 2px solid #3C78FF; border-radius: 50%; }
+        /* ===== 首页顶部：推荐 / 抢单 切换 + 搜索（吸顶） ===== */
+        .hp-top { background: #fff; padding: calc(8px + env(safe-area-inset-top)) 14px 10px; position: sticky; top: 0; z-index: 45; border-bottom: 1px solid #F4F5F7; }
+        .hp-switch { display: flex; align-items: center; gap: 24px; }
+        .hp-sw { position: relative; font-size: 16px; font-weight: 600; color: #4A4F58; padding-bottom: 7px; cursor: pointer; transition: color .2s; }
+        .hp-sw.on { font-size: 17px; font-weight: 800; color: var(--text); }
+        .hp-sw.on::after { content: ''; position: absolute; left: 50%; transform: translateX(-50%); bottom: 0; width: 20px; height: 3px; border-radius: 2px; background: var(--blue); }
+        .hp-search { display: flex; align-items: center; gap: 7px; background: #F4F5F7; border-radius: 18px; padding: 9px 13px; margin-top: 9px; }
+        .hp-search svg { width: 16px; height: 16px; fill: #A6ABB5; flex: none; }
+        .hp-search input { flex: 1; min-width: 0; border: none; outline: none; background: transparent; font-size: 13px; color: var(--text); }
+        .hp-search input::placeholder { color: #A6ABB5; }
 
-        /* 搜索框 */
-        .search-wrap { position: relative; z-index: 2; margin-top: 12px; }
-        .search { display: flex; align-items: center; gap: 8px; background: #fff; border-radius: 20px; padding: 10px 14px; box-shadow: 0 6px 16px rgba(30, 90, 255, .18); cursor: pointer; }
-        .search svg { width: 16px; height: 16px; fill: #A6ABB5; flex: none; }
-        .search input { flex: 1; border: none; outline: none; font-size: 13px; color: var(--text); background: transparent; }
-        .search input::placeholder { color: #A6ABB5; }
-        .search .btn { flex: none; background: var(--grad-orange); color: #fff; font-size: 12px; font-weight: 700; padding: 5px 14px; border-radius: 20px; cursor: pointer; }
+        /* ===== 四宫格快捷入口 ===== */
+        .hp-grid { display: flex; align-items: flex-start; gap: 4px; background: #fff; padding: 12px 8px 14px; }
+        .hp-g { flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: center; gap: 6px; cursor: pointer; }
+        .hp-g-ico { width: 44px; height: 44px; border-radius: 13px; display: flex; align-items: center; justify-content: center; font-size: 21px; transition: transform .15s; }
+        .hp-g:active .hp-g-ico { transform: scale(.94); }
+        .hp-g span { font-size: 12px; font-weight: 600; color: #3A3F47; white-space: nowrap; }
+        .hp-g.on span { color: var(--blue); font-weight: 800; }
 
-        /* 信任条 */
-        .trust { position: relative; z-index: 2; margin-top: 12px; display: flex; align-items: center; justify-content: space-around; background: rgba(255, 255, 255, .16); backdrop-filter: blur(6px); border-radius: 12px; padding: 8px 6px; }
-        .trust span { color: #fff; font-size: 12px; font-weight: 600; display: flex; align-items: center; gap: 3px; }
+        /* ===== 推荐岗位：标题 + 筛选 ===== */
+        .hp-rowA { display: flex; align-items: center; padding: 14px 14px 0; background: #fff; }
+        .hp-tab { position: relative; font-size: 15.5px; font-weight: 800; padding-bottom: 8px; }
+        .hp-tab::after { content: ''; position: absolute; left: 0; bottom: 0; width: 100%; height: 3px; border-radius: 2px; background: var(--blue); }
+        .hp-rowA .hp-ic { margin-left: auto; width: 22px; height: 22px; display: flex; align-items: center; justify-content: center; cursor: pointer; }
+        .hp-rowA .hp-ic svg { width: 17px; height: 17px; fill: #8A8F99; }
+        .hp-rowB { display: flex; align-items: center; gap: 18px; padding: 11px 14px 9px; background: #fff; }
+        .hp-f { display: flex; align-items: center; gap: 3px; font-size: 13px; font-weight: 600; color: #3A3F47; cursor: pointer; }
+        .hp-f .ar { font-size: 9px; color: #A6ABB5; }
+        .hp-f.on { color: var(--blue); }
+        .hp-f-share { margin-left: auto; display: flex; align-items: center; gap: 3px; font-size: 12.5px; font-weight: 700; color: var(--blue); cursor: pointer; }
+        .hp-f-share svg { width: 14px; height: 14px; fill: var(--blue); }
 
-        /* ===== 分类吸顶 ===== */
-        .cats { position: sticky; top: 0; z-index: 40; background: var(--bg); display: flex; gap: 8px; padding: 12px 12px 10px; overflow-x: auto; -webkit-overflow-scrolling: touch; scrollbar-width: none; }
-        .cats::-webkit-scrollbar { display: none; }
-        .cat-pill { flex: none; font-size: 12.5px; color: #4A4F58; background: #fff; border: 1px solid var(--line); padding: 5px 13px; border-radius: 20px; cursor: pointer; font-weight: 600; transition: all .2s; }
-        .cat-pill.active { background: var(--blue); border-color: var(--blue); color: #fff; box-shadow: 0 3px 8px rgba(46, 107, 255, .3); }
-
-        /* ===== 列表标题 ===== */
-        .list-head { display: flex; align-items: center; justify-content: space-between; margin: 2px 14px 10px; font-size: 13px; }
-        .list-head .lh-title { font-size: 15px; font-weight: 800; }
-        .list-head .lh-count { color: var(--sub); font-size: 11.5px; }
-        .list-head .lh-count b { color: var(--blue); }
-
-        /* ===== 工资大卡片 ===== */
-        .job-list { padding: 0 12px 12px; display: flex; flex-direction: column; gap: 11px; }
-        .job-big-card { position: relative; display: flex; flex-direction: column; gap: 7px; background: #fff; border-radius: 14px; padding: 14px; border: 1px solid var(--line); box-shadow: 0 3px 12px rgba(31, 35, 41, .05); cursor: pointer; overflow: hidden; transition: transform .15s; animation: cardIn .4s ease both; }
+        /* ===== 岗位卡片 ===== */
+        .job-list { padding: 10px 12px 12px; display: flex; flex-direction: column; gap: 10px; }
         @keyframes cardIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
-        .job-big-card:active { transform: scale(.985); }
-        .badge-hot { position: absolute; top: 0; right: 0; background: var(--grad-orange); color: #fff; font-size: 10px; font-weight: 700; padding: 3px 10px 4px; border-radius: 0 0 0 10px; letter-spacing: .2px; }
-        .co-loc { font-size: 11.5px; color: var(--sub); line-height: 1.4; }
-        .co-loc .dist { color: var(--blue); font-weight: 600; }
-        .job-title { font-size: 15.5px; font-weight: 700; line-height: 1.35; color: var(--text); padding-right: 8px; }
-        .job-big-card.has-badge .job-title { padding-right: 52px; }
-        .salary { font-size: 25px; font-weight: 800; color: var(--red); line-height: 1.15; letter-spacing: -.3px; }
-        .salary small { font-size: 11.5px; font-weight: 600; margin-left: 1px; }
-        .perks { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 1px; }
-        .perk { background: var(--fill); border-radius: 6px; padding: 3px 8px; font-size: 11px; color: #4A4F58; font-weight: 600; max-width: 100%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-        .card-bottom { display: flex; align-items: center; justify-content: space-between; padding-top: 10px; margin-top: 3px; border-top: 1px dashed var(--line); }
-        .apply { font-size: 11.5px; color: var(--sub); }
-        .apply b { color: var(--blue); font-weight: 700; }
-        .apply .flame { color: var(--orange); }
-        .apply-btn { flex: none; background: var(--blue); color: #fff; border: none; font-size: 13px; font-weight: 700; padding: 7px 22px; border-radius: 18px; cursor: pointer; box-shadow: 0 3px 10px rgba(46, 107, 255, .26); }
-        .apply-btn.hot { background: var(--grad-orange); box-shadow: 0 4px 12px rgba(255, 87, 34, .32); }
+        .hp-card { background: #fff; border-radius: 12px; padding: 13px 14px 0; box-shadow: 0 3px 12px rgba(31,35,41,.05); cursor: pointer; transition: transform .15s; animation: cardIn .4s ease both; }
+        .hp-card:active { transform: scale(.985); }
+        .hp-c-head { display: flex; align-items: flex-start; gap: 10px; }
+        .hp-c-title { flex: 1; min-width: 0; font-size: 16px; font-weight: 800; line-height: 1.35; }
+        .hp-c-salary { flex: none; font-size: 15px; font-weight: 800; color: var(--red); white-space: nowrap; letter-spacing: -.2px; }
+        .hp-c-loc { font-size: 12px; color: #8A8F99; margin-top: 5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .hp-c-tags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 9px; }
+        .hp-c-tag { font-size: 11px; color: #5A6170; background: #F4F5F7; border-radius: 4px; padding: 2px 7px; white-space: nowrap; }
+        .hp-c-tag.hot { color: #F4382C; background: #FFECEB; font-weight: 700; }
+        .hp-c-foot { display: flex; align-items: center; gap: 8px; margin-top: 11px; padding: 9px 0 11px; border-top: 1px solid var(--line); }
+        .hp-c-applied { flex: 1; min-width: 0; font-size: 12px; color: #8A8F99; }
+        .hp-c-applied b { color: var(--text); font-weight: 700; }
+        .hp-btn-ghost { flex: none; height: 30px; padding: 0 15px; border-radius: 15px; border: 1px solid var(--blue); background: #fff; color: var(--blue); font-size: 13px; font-weight: 700; cursor: pointer; }
+        .hp-btn-main { flex: none; height: 30px; padding: 0 15px; border-radius: 15px; border: none; background: var(--blue); color: #fff; font-size: 13px; font-weight: 700; cursor: pointer; box-shadow: 0 3px 10px rgba(46,107,255,.26); }
+        .hp-empty { text-align: center; padding: 44px 0; font-size: 13px; color: #A6ABB5; }
+
+        /* 灵工日结卡片内「投递数」 */
+        .apply { flex: none; font-size: 11.5px; color: var(--sub); }
 
         /* ===== 加载更多 ===== */
         .load-more { text-align: center; padding: 14px 0 6px; font-size: 12px; color: #A6ABB5; }
@@ -401,42 +396,38 @@
         #view-history .h-empty { text-align: center; padding: 48px 0; font-size: 13px; color: #A6ABB5; }
 
         /* ============================================================
-           灵工日结：岗位列表（#view-daily）
+           首页「抢单」面板（原灵工日结列表）
            ============================================================ */
-        #view-daily .dl-top { background: linear-gradient(180deg,#E8F1FE 0%, #F2F6FC 55%, var(--bg) 100%); padding: calc(10px + env(safe-area-inset-top)) 12px 4px; }
-        #view-daily .dl-search { display: flex; align-items: center; gap: 8px; background: #fff; border-radius: 20px; padding: 10px 14px; box-shadow: 0 4px 14px rgba(46,107,255,.10); }
-        #view-daily .dl-search svg { width: 16px; height: 16px; fill: #A6ABB5; flex: none; }
-        #view-daily .dl-search input { flex: 1; min-width: 0; border: none; outline: none; background: transparent; font-size: 13px; color: var(--text); }
-        #view-daily .dl-search input::placeholder { color: #A6ABB5; }
-        #view-daily .dl-cards { display: flex; gap: 8px; margin-top: 10px; }
-        #view-daily .dl-card { flex: 1; min-width: 0; background: #fff; border-radius: 12px; padding: 11px 10px; box-shadow: 0 3px 12px rgba(31,35,41,.06); cursor: pointer; }
-        #view-daily .dl-card b { display: block; font-size: 13px; font-weight: 800; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-        #view-daily .dl-card span { display: block; font-size: 10.5px; color: var(--sub); margin-top: 3px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-        #view-daily .dl-card.hot b { color: var(--blue); }
+        #home-grab { padding-top: 2px; }
+        #home-grab .dl-cards { display: flex; gap: 8px; margin: 10px 12px 0; }
+        #home-grab .dl-card { flex: 1; min-width: 0; background: #fff; border-radius: 12px; padding: 11px 10px; box-shadow: 0 3px 12px rgba(31,35,41,.06); cursor: pointer; }
+        #home-grab .dl-card b { display: block; font-size: 13px; font-weight: 800; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        #home-grab .dl-card span { display: block; font-size: 10.5px; color: var(--sub); margin-top: 3px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        #home-grab .dl-card.hot b { color: var(--blue); }
         /* 筛选栏 */
-        #view-daily .dl-filter { display: flex; align-items: center; gap: 16px; padding: 12px 14px 2px; }
-        #view-daily .dl-f { font-size: 13px; font-weight: 600; color: #5A6170; cursor: pointer; position: relative; }
-        #view-daily .dl-f.on { color: var(--blue); font-weight: 800; }
-        #view-daily .dl-f.on::after { content: ''; position: absolute; left: 50%; transform: translateX(-50%); bottom: -7px; width: 16px; height: 3px; border-radius: 2px; background: var(--blue); }
-        #view-daily .dl-city { margin-left: auto; display: flex; align-items: center; gap: 2px; font-size: 12.5px; font-weight: 600; color: var(--text); cursor: pointer; }
+        #home-grab .dl-filter { display: flex; align-items: center; gap: 16px; padding: 12px 14px 2px; }
+        #home-grab .dl-f { font-size: 13px; font-weight: 600; color: #5A6170; cursor: pointer; position: relative; }
+        #home-grab .dl-f.on { color: var(--blue); font-weight: 800; }
+        #home-grab .dl-f.on::after { content: ''; position: absolute; left: 50%; transform: translateX(-50%); bottom: -7px; width: 16px; height: 3px; border-radius: 2px; background: var(--blue); }
+        #home-grab .dl-city { margin-left: auto; display: flex; align-items: center; gap: 2px; font-size: 12.5px; font-weight: 600; color: var(--text); cursor: pointer; }
         /* 岗位卡 */
-        #view-daily .dlist { padding: 10px 12px 4px; }
-        #view-daily .dcard { background: #fff; border-radius: 14px; padding: 13px 13px 0; margin-bottom: 10px; box-shadow: 0 3px 12px rgba(31,35,41,.06); cursor: pointer; }
-        #view-daily .dc-head { display: flex; align-items: flex-start; gap: 8px; }
-        #view-daily .dc-title { flex: 1; min-width: 0; font-size: 15px; font-weight: 800; line-height: 1.35; }
-        #view-daily .dc-price { flex: none; font-size: 15px; font-weight: 800; color: var(--blue); white-space: nowrap; }
-        #view-daily .dc-tags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
-        #view-daily .dc-tag { font-size: 10.5px; color: #5A6170; background: #F4F5F7; border-radius: 5px; padding: 2px 6px; }
-        #view-daily .dc-shifts { display: flex; gap: 8px; margin-top: 10px; }
-        #view-daily .shift { flex: 1 1 0; max-width: calc((100% - 24px) / 4); min-width: 0; background: #F7F8FA; border-radius: 10px; padding: 8px 3px; text-align: center; }
-        #view-daily .shift i { display: block; font-style: normal; font-size: 12px; font-weight: 700; color: #2A2F36; }
-        #view-daily .shift s { display: block; text-decoration: none; font-size: 11.5px; color: #5A6170; margin-top: 2px; }
-        #view-daily .shift em { display: block; font-style: normal; font-size: 10.5px; color: var(--sub); margin-top: 2px; }
-        #view-daily .shift u { display: block; text-decoration: none; font-size: 12.5px; font-weight: 800; color: #1F2329; margin: 3px -3px -8px; padding: 6px 0; border-top: 1px dashed #E6E8EC; border-radius: 0 0 10px 10px; background: #F1F3F6; }
-        #view-daily .dc-time { font-size: 11.5px; color: #5A6170; margin-top: 10px; line-height: 1.5; }
-        #view-daily .dc-foot { display: flex; align-items: center; gap: 8px; font-size: 11px; color: #9AA0AA; margin-top: 9px; padding: 9px 0 10px; border-top: 1px solid var(--line); }
-        #view-daily .dc-foot .addr { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-        #view-daily .dc-foot .apply { flex: none; }
+        #home-grab .dlist { padding: 10px 12px 4px; }
+        #home-grab .dcard { background: #fff; border-radius: 14px; padding: 13px 13px 0; margin-bottom: 10px; box-shadow: 0 3px 12px rgba(31,35,41,.06); cursor: pointer; }
+        #home-grab .dc-head { display: flex; align-items: flex-start; gap: 8px; }
+        #home-grab .dc-title { flex: 1; min-width: 0; font-size: 15px; font-weight: 800; line-height: 1.35; }
+        #home-grab .dc-price { flex: none; font-size: 15px; font-weight: 800; color: var(--blue); white-space: nowrap; }
+        #home-grab .dc-tags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+        #home-grab .dc-tag { font-size: 10.5px; color: #5A6170; background: #F4F5F7; border-radius: 5px; padding: 2px 6px; }
+        #home-grab .dc-shifts { display: flex; gap: 8px; margin-top: 10px; }
+        #home-grab .shift { flex: 1 1 0; max-width: calc((100% - 24px) / 4); min-width: 0; background: #F7F8FA; border-radius: 10px; padding: 8px 3px; text-align: center; }
+        #home-grab .shift i { display: block; font-style: normal; font-size: 12px; font-weight: 700; color: #2A2F36; }
+        #home-grab .shift s { display: block; text-decoration: none; font-size: 11.5px; color: #5A6170; margin-top: 2px; }
+        #home-grab .shift em { display: block; font-style: normal; font-size: 10.5px; color: var(--sub); margin-top: 2px; }
+        #home-grab .shift u { display: block; text-decoration: none; font-size: 12.5px; font-weight: 800; color: #1F2329; margin: 3px -3px -8px; padding: 6px 0; border-top: 1px dashed #E6E8EC; border-radius: 0 0 10px 10px; background: #F1F3F6; }
+        #home-grab .dc-time { font-size: 11.5px; color: #5A6170; margin-top: 10px; line-height: 1.5; }
+        #home-grab .dc-foot { display: flex; align-items: center; gap: 8px; font-size: 11px; color: #9AA0AA; margin-top: 9px; padding: 9px 0 10px; border-top: 1px solid var(--line); }
+        #home-grab .dc-foot .addr { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        #home-grab .dc-foot .apply { flex: none; }
 
         /* ============================================================
            灵工日结：岗位详情（#view-ddetail）
@@ -638,7 +629,8 @@
         #view-rdetail .rd-empty { text-align: center; padding: 22px 0; font-size: 12px; color: #A6ABB5; }
         #view-rdetail .rd-day-st { margin-left: auto; font-size: 10.5px; }
         #view-rdetail .rd-day-h .rd-day-st + span { margin-left: 6px; }
-        #view-rdetail .rd-lock-hint { font-size: 11px; color: #A6ABB5; }        #view-rdetail .rd-note { margin-top: 10px; padding: 10px 11px; border-radius: 10px; background: #FFF7EC; color: #8A5A16; font-size: 11.5px; line-height: 1.6; }
+        #view-rdetail .rd-lock-hint { font-size: 11px; color: #A6ABB5; }
+        #view-rdetail .rd-note { margin-top: 10px; padding: 10px 11px; border-radius: 10px; background: #FFF7EC; color: #8A5A16; font-size: 11.5px; line-height: 1.6; }
         #view-rdetail .rd-note.ok { background: #E8F8EE; color: #167C46; }
         #view-rdetail .rd-note.fail { background: #FEEAEA; color: #C0322A; }
         .rd-file { display: none; }
@@ -815,52 +807,175 @@
     <!-- ============ 视图：首页 ============ -->
     <div class="view" id="view-home">
         <div class="page">
-            <!-- 顶部蓝色头部 -->
-            <div class="header">
-                <div class="top-row">
-                    <div class="loc" onclick="toast('切换城市')">
-                        <svg viewBox="0 0 24 24"><path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5c-1.38 0-2.5-1.12-2.5-2.5s1.12-2.5 2.5-2.5 2.5 1.12 2.5 2.5-1.12 2.5-2.5 2.5z"/></svg>
-                        深圳·宝安
-                        <span class="arrow">▾</span>
-                    </div>
-                    <div class="brand">智灵工</div>
-                    <div class="top-actions">
-                        <div class="ic" onclick="toast('客服服务')">
-                            <svg viewBox="0 0 24 24"><path d="M12 1c-4.97 0-9 4.03-9 9v7c0 1.66 1.34 3 3 3h3v-8H5v-2c0-3.87 3.13-7 7-7s7 3.13 7 7v2h-4v8h3c1.66 0 3-1.34 3-3v-7c0-4.97-4.03-9-9-9z"/></svg>
-                        </div>
-                        <div class="ic" onclick="toast('消息中心')">
-                            <svg viewBox="0 0 24 24"><path d="M20 2H4c-1.1 0-2 .9-2 2v18l4-4h14c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2z"/></svg>
-                            <span class="dot"></span>
-                        </div>
-                    </div>
+            <!-- 吸顶：推荐 / 抢单 切换 + 搜索 -->
+            <div class="hp-top">
+                <div class="hp-switch">
+                    <div class="hp-sw on" data-hp="rec" onclick="setHomePane('rec')">推荐</div>
+                    <div class="hp-sw" data-hp="grab" onclick="setHomePane('grab')">抢单</div>
                 </div>
-                <div class="search-wrap">
-                    <div class="search">
-                        <svg viewBox="0 0 24 24"><path d="M15.5 14h-.79l-.28-.27C15.41 12.59 16 11.11 16 9.5 16 5.91 13.09 3 9.5 3S3 5.91 3 9.5 5.91 16 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z"/></svg>
-                        <input type="text" placeholder="搜索岗位 / 企业 / 地区" onkeydown="if(event.key==='Enter') search()">
-                        <span class="btn" onclick="search()">搜索</span>
-                    </div>
-                </div>
-                <div class="trust">
-                    <span>✅ 全程不收费</span>
-                    <span>💰 工资足额发</span>
-                    <span>🚌 免费接送</span>
-                    <span>🏠 当天入职</span>
+                <div class="hp-search">
+                    <svg viewBox="0 0 24 24"><path d="M15.5 14h-.79l-.28-.27C15.41 12.59 16 11.11 16 9.5 16 5.91 13.09 3 9.5 3S3 5.91 3 9.5 5.91 16 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z"/></svg>
+                    <input type="text" id="hp-kw" placeholder="搜索职位" onkeydown="if(event.key==='Enter') search()">
                 </div>
             </div>
 
-            <!-- 分类（吸顶） -->
-            <div class="cats" id="cats"></div>
+            <!-- ===== 推荐面板 ===== -->
+            <div id="home-rec">
+                <!-- 四宫格 -->
+                <div class="hp-grid">
+                    <div class="hp-g on" data-cat="全部" onclick="setHomeCat('全部', this)">
+                        <div class="hp-g-ico" style="background:#EAF0FF">🏢</div>
+                        <span>企业直招</span>
+                    </div>
+                    <div class="hp-g" data-cat="技工" onclick="setHomeCat('技工', this)">
+                        <div class="hp-g-ico" style="background:#FFF1E6">🔧</div>
+                        <span>技工</span>
+                    </div>
+                    <div class="hp-g" data-cat="普工" onclick="setHomeCat('普工', this)">
+                        <div class="hp-g-ico" style="background:#EAF0FF">🧰</div>
+                        <span>普工</span>
+                    </div>
+                    <div class="hp-g" data-cat="物流仓储" onclick="setHomeCat('物流仓储', this)">
+                        <div class="hp-g-ico" style="background:#FFF1E6">🏭</div>
+                        <span>物流仓储</span>
+                    </div>
+                </div>
 
-            <!-- 列表标题 -->
-            <div class="list-head">
-                <div class="lh-title" id="list-title">为你推荐</div>
-                <div class="lh-count" id="list-count"></div>
+                <!-- 推荐岗位 + 筛选 -->
+                <div class="hp-rowA">
+                    <div class="hp-tab">推荐岗位</div>
+                    <div class="hp-ic" onclick="toast('分享链接已复制')">
+                        <svg viewBox="0 0 24 24"><path d="M18 16.08c-.76 0-1.44.3-1.96.77L8.91 12.7c.05-.23.09-.46.09-.7s-.04-.47-.09-.7l7.05-4.11c.54.5 1.25.81 2.04.81 1.66 0 3-1.34 3-3s-1.34-3-3-3-3 1.34-3 3c0 .24.04.47.09.7L8.04 9.81C7.5 9.31 6.79 9 6 9c-1.66 0-3 1.34-3 3s1.34 3 3 3c.79 0 1.5-.31 2.04-.81l7.12 4.16c-.05.21-.08.43-.08.65 0 1.61 1.31 2.92 2.92 2.92s2.92-1.31 2.92-2.92-1.31-2.92-2.92-2.92z"/></svg>
+                    </div>
+                </div>
+                <div class="hp-rowB">
+                    <div class="hp-f on" onclick="setHpSort(this)">智能排序 <span class="ar">▾</span></div>
+                    <div class="hp-f" onclick="setHpSort(this)">地区 <span class="ar">▾</span></div>
+                    <div class="hp-f-share" onclick="toast('分享链接已复制')">
+                        <svg viewBox="0 0 24 24"><path d="M7.41 8.59L12 13.17l4.59-4.58L18 10l-6 6-6-6 1.41-1.41z"/></svg>
+                        分享岗位
+                    </div>
+                </div>
+
+                <!-- 岗位卡片流 -->
+                <div class="job-list" id="job-list"></div>
+                <div class="load-more">— 已经到底啦 —</div>
             </div>
 
-            <!-- 工资大卡片流 -->
-            <div class="job-list" id="job-list"></div>
-            <div class="load-more">— 已经到底啦 —</div>
+            <!-- ===== 抢单面板（灵工日结） ===== -->
+            <div id="home-grab" hidden>
+                <div class="dl-cards">
+                    <div class="dl-card hot" onclick="toast('智灵工日结：招工找活 快人一步')"><b>智灵工日结</b><span>招工找活 快人一步</span></div>
+                    <div class="dl-card" onclick="toast('规则大全')"><b>规则大全</b></div>
+                    <div class="dl-card" onclick="toast('接单必看')"><b>接单必看</b></div>
+                </div>
+
+                <div class="dl-filter">
+                    <div class="dl-f on" onclick="setDlFilter(this)">智能</div>
+                    <div class="dl-f" onclick="setDlFilter(this)">附近</div>
+                    <div class="dl-f" onclick="setDlFilter(this)">投递数</div>
+                    <div class="dl-city" onclick="toast('切换城市：武汉')">武汉 <span style="font-size:9px;color:#8A8F99">▾</span></div>
+                </div>
+
+                <div class="dlist" id="grab-list">
+                    <div class="dcard" onclick="goDailyDetail('武汉得物客服')">
+                        <div class="dc-head">
+                            <div class="dc-title">武汉得物客服</div>
+                            <div class="dc-price">100元/天</div>
+                        </div>
+                        <div class="dc-tags">
+                            <span class="dc-tag">五险一金</span>
+                            <span class="dc-tag">包吃住</span>
+                            <span class="dc-tag">法定假日</span>
+                            <span class="dc-tag">双休</span>
+                            <span class="dc-tag">不限经验</span>
+                        </div>
+                        <div class="dc-shifts">
+                            <div class="shift"><i>周四</i><s>08:00</s><em>30人</em><u>¥100</u></div>
+                            <div class="shift"><i>周四</i><s>08:00</s><em>30人</em><u>¥100</u></div>
+                            <div class="shift"><i>周四</i><s>08:00</s><em>30人</em><u>¥100</u></div>
+                            <div class="shift"><i>周四</i><s>08:00</s><em>30人</em><u>¥100</u></div>
+                        </div>
+                        <div class="dc-time">每天 8:00~12:00；13:00~18:00；13:00~18:00</div>
+                        <div class="dc-foot">
+                            <span class="addr">湖北省武汉市武昌区紫阳复兴路12****</span>
+                            <span>199km</span>
+                            <span class="apply">99+人投递</span>
+                        </div>
+                    </div>
+
+                    <div class="dcard" onclick="goDailyDetail('武汉得物客服')">
+                        <div class="dc-head">
+                            <div class="dc-title">武汉得物客服</div>
+                            <div class="dc-price">100元/天</div>
+                        </div>
+                        <div class="dc-tags">
+                            <span class="dc-tag">五险一金</span>
+                            <span class="dc-tag">包吃住</span>
+                            <span class="dc-tag">法定假日</span>
+                            <span class="dc-tag">双休</span>
+                            <span class="dc-tag">不限经验</span>
+                        </div>
+                        <div class="dc-shifts">
+                            <div class="shift"><i>周四</i><s>30天</s><u>¥100</u></div>
+                        </div>
+                        <div class="dc-time">每天 8:00~12:00；13:00~18:00；13:00~18:00</div>
+                        <div class="dc-foot">
+                            <span class="addr">湖北省武汉市武昌区紫阳复兴路12****</span>
+                            <span>199km</span>
+                            <span class="apply">99+人投递</span>
+                        </div>
+                    </div>
+
+                    <div class="dcard" onclick="goDailyDetail('立讯精密·组装线普工')">
+                        <div class="dc-head">
+                            <div class="dc-title">立讯精密·组装线普工</div>
+                            <div class="dc-price">250元/天</div>
+                        </div>
+                        <div class="dc-tags">
+                            <span class="dc-tag">包吃住</span>
+                            <span class="dc-tag">日结</span>
+                            <span class="dc-tag">空调车间</span>
+                            <span class="dc-tag">不限经验</span>
+                        </div>
+                        <div class="dc-shifts">
+                            <div class="shift"><i>周五</i><s>08:00</s><em>20人</em><u>¥250</u></div>
+                            <div class="shift"><i>周六</i><s>08:00</s><em>20人</em><u>¥250</u></div>
+                            <div class="shift"><i>周日</i><s>08:00</s><em>15人</em><u>¥250</u></div>
+                        </div>
+                        <div class="dc-time">每天 8:00~20:00（含 1 小时午休）</div>
+                        <div class="dc-foot">
+                            <span class="addr">湖北省武汉市江夏区高新六路****</span>
+                            <span>26km</span>
+                            <span class="apply">86人投递</span>
+                        </div>
+                    </div>
+
+                    <div class="dcard" onclick="goDailyDetail('中通快递·分拣装卸')">
+                        <div class="dc-head">
+                            <div class="dc-title">中通快递·分拣装卸</div>
+                            <div class="dc-price">200元/天</div>
+                        </div>
+                        <div class="dc-tags">
+                            <span class="dc-tag">日结</span>
+                            <span class="dc-tag">夜班</span>
+                            <span class="dc-tag">免费班车</span>
+                        </div>
+                        <div class="dc-shifts">
+                            <div class="shift"><i>今晚</i><s>20:00</s><em>40人</em><u>¥200</u></div>
+                            <div class="shift"><i>明晚</i><s>20:00</s><em>40人</em><u>¥200</u></div>
+                        </div>
+                        <div class="dc-time">每天 20:00~02:00（6 小时）</div>
+                        <div class="dc-foot">
+                            <span class="addr">湖北省武汉市东西湖区吴家山****</span>
+                            <span>18km</span>
+                            <span class="apply">43人投递</span>
+                        </div>
+                    </div>
+
+                    <div class="load-more">— 已经到底啦 —</div>
+                </div>
+            </div>
         </div>
     </div>
 
@@ -1278,129 +1393,6 @@
         </div>
     </div>
 
-    <!-- ============ 视图：灵工日结岗位列表 ============ -->
-    <div class="view" id="view-daily">
-        <div class="page">
-            <div class="dl-top">
-                <div class="dl-search">
-                    <svg viewBox="0 0 24 24"><path d="M15.5 14h-.79l-.28-.27A6.47 6.47 0 0 0 16 9.5 6.5 6.5 0 1 0 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z"/></svg>
-                    <input id="dl-kw" placeholder="请输入岗位搜索" onkeydown="if(event.key==='Enter'){toast('搜索：'+(this.value||'全部日结岗位'))}">
-                </div>
-                <div class="dl-cards">
-                    <div class="dl-card hot" onclick="toast('智灵工日结：招工找活 快人一步')"><b>智灵工日结</b><span>招工找活 快人一步</span></div>
-                    <div class="dl-card" onclick="toast('规则大全')"><b>规则大全</b></div>
-                    <div class="dl-card" onclick="toast('接单必看')"><b>接单必看</b></div>
-                </div>
-            </div>
-
-            <div class="dl-filter">
-                <div class="dl-f on" onclick="setDlFilter(this)">智能</div>
-                <div class="dl-f" onclick="setDlFilter(this)">附近</div>
-                <div class="dl-f" onclick="setDlFilter(this)">投递数</div>
-                <div class="dl-city" onclick="toast('切换城市：武汉')">武汉 <span style="font-size:9px;color:#8A8F99">▾</span></div>
-            </div>
-
-            <div class="dlist">
-                <div class="dcard" onclick="goDailyDetail('武汉得物客服')">
-                    <div class="dc-head">
-                        <div class="dc-title">武汉得物客服</div>
-                        <div class="dc-price">100元/天</div>
-                    </div>
-                    <div class="dc-tags">
-                        <span class="dc-tag">五险一金</span>
-                        <span class="dc-tag">包吃住</span>
-                        <span class="dc-tag">法定假日</span>
-                        <span class="dc-tag">双休</span>
-                        <span class="dc-tag">不限经验</span>
-                    </div>
-                    <div class="dc-shifts">
-                        <div class="shift"><i>周四</i><s>08:00</s><em>30人</em><u>¥100</u></div>
-                        <div class="shift"><i>周四</i><s>08:00</s><em>30人</em><u>¥100</u></div>
-                        <div class="shift"><i>周四</i><s>08:00</s><em>30人</em><u>¥100</u></div>
-                        <div class="shift"><i>周四</i><s>08:00</s><em>30人</em><u>¥100</u></div>
-                    </div>
-                    <div class="dc-time">每天 8:00~12:00；13:00~18:00；13:00~18:00</div>
-                    <div class="dc-foot">
-                        <span class="addr">湖北省武汉市武昌区紫阳复兴路12****</span>
-                        <span>199km</span>
-                        <span class="apply">99+人投递</span>
-                    </div>
-                </div>
-
-                <div class="dcard" onclick="goDailyDetail('武汉得物客服')">
-                    <div class="dc-head">
-                        <div class="dc-title">武汉得物客服</div>
-                        <div class="dc-price">100元/天</div>
-                    </div>
-                    <div class="dc-tags">
-                        <span class="dc-tag">五险一金</span>
-                        <span class="dc-tag">包吃住</span>
-                        <span class="dc-tag">法定假日</span>
-                        <span class="dc-tag">双休</span>
-                        <span class="dc-tag">不限经验</span>
-                    </div>
-                    <div class="dc-shifts">
-                        <div class="shift"><i>周四</i><s>30天</s><u>¥100</u></div>
-                    </div>
-                    <div class="dc-time">每天 8:00~12:00；13:00~18:00；13:00~18:00</div>
-                    <div class="dc-foot">
-                        <span class="addr">湖北省武汉市武昌区紫阳复兴路12****</span>
-                        <span>199km</span>
-                        <span class="apply">99+人投递</span>
-                    </div>
-                </div>
-
-                <div class="dcard" onclick="goDailyDetail('立讯精密·组装线普工')">
-                    <div class="dc-head">
-                        <div class="dc-title">立讯精密·组装线普工</div>
-                        <div class="dc-price">250元/天</div>
-                    </div>
-                    <div class="dc-tags">
-                        <span class="dc-tag">包吃住</span>
-                        <span class="dc-tag">日结</span>
-                        <span class="dc-tag">空调车间</span>
-                        <span class="dc-tag">不限经验</span>
-                    </div>
-                    <div class="dc-shifts">
-                        <div class="shift"><i>周五</i><s>08:00</s><em>20人</em><u>¥250</u></div>
-                        <div class="shift"><i>周六</i><s>08:00</s><em>20人</em><u>¥250</u></div>
-                        <div class="shift"><i>周日</i><s>08:00</s><em>15人</em><u>¥250</u></div>
-                    </div>
-                    <div class="dc-time">每天 8:00~20:00（含 1 小时午休）</div>
-                    <div class="dc-foot">
-                        <span class="addr">湖北省武汉市江夏区高新六路****</span>
-                        <span>26km</span>
-                        <span class="apply">86人投递</span>
-                    </div>
-                </div>
-
-                <div class="dcard" onclick="goDailyDetail('中通快递·分拣装卸')">
-                    <div class="dc-head">
-                        <div class="dc-title">中通快递·分拣装卸</div>
-                        <div class="dc-price">200元/天</div>
-                    </div>
-                    <div class="dc-tags">
-                        <span class="dc-tag">日结</span>
-                        <span class="dc-tag">夜班</span>
-                        <span class="dc-tag">免费班车</span>
-                    </div>
-                    <div class="dc-shifts">
-                        <div class="shift"><i>今晚</i><s>20:00</s><em>40人</em><u>¥200</u></div>
-                        <div class="shift"><i>明晚</i><s>20:00</s><em>40人</em><u>¥200</u></div>
-                    </div>
-                    <div class="dc-time">每天 20:00~02:00（6 小时）</div>
-                    <div class="dc-foot">
-                        <span class="addr">湖北省武汉市东西湖区吴家山****</span>
-                        <span>18km</span>
-                        <span class="apply">43人投递</span>
-                    </div>
-                </div>
-
-                <div class="load-more">— 已经到底啦 —</div>
-            </div>
-        </div>
-    </div>
-
     <!-- ============ 视图：灵工日结岗位详情 ============ -->
     <div class="view" id="view-ddetail">
         <div class="page">
@@ -1656,16 +1648,12 @@
 
 
     <!-- ============ 页面级底栏（不随视图滚动，路由切换显隐） ============ -->
-    <!-- TabBar：全职 / 灵工日结 / 工作台 / 我的 -->
+    <!-- TabBar：招聘 / 工作台 / 我的 -->
     <div class="dock show" id="dock-tab">
         <div class="tabbar">
             <div class="tb-item active" data-tab="home" onclick="goTab('home')">
                 <svg viewBox="0 0 24 24"><path d="M20 6h-4V4c0-1.11-.89-2-2-2h-4c-1.11 0-2 .89-2 2v2H4c-1.11 0-1.99.89-1.99 2L2 19c0 1.11.89 2 2 2h16c1.11 0 2-.89 2-2V8c0-1.11-.89-2-2-2zm-6 0h-4V4h4v2z"/></svg>
-                <span>全职</span>
-            </div>
-            <div class="tb-item" data-tab="daily" onclick="goTab('daily')">
-                <svg viewBox="0 0 24 24"><path d="M19 3h-1V1h-2v2H8V1H6v2H5c-1.11 0-2 .9-2 2v14c0 1.1.89 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm0 16H5V8h14v11zM8 10h5v5H8v-5z"/></svg>
-                <span>灵工日结</span>
+                <span>招聘</span>
             </div>
             <div class="tb-item" data-tab="work" onclick="goTab('work')">
                 <svg viewBox="0 0 24 24"><path d="M3 13h8V3H3v10zm0 8h8v-6H3v6zm10 0h8V11h-8v10zm0-18v6h8V3h-8z"/></svg>
@@ -1906,7 +1894,8 @@ const jobs = Object.keys(JOB_MAP).map(k => {
     const o = JOB_MAP[k];
     return {
         name: o.name, co: o.co, logo: o.logo,
-        loc: (o.areaLoc || o.loc || '').split(' · ')[0],
+        loc: '广东-' + (o.areaLoc || o.loc || '').replace(/\s*·\s*/g, '-'),
+        areaLoc: o.areaLoc || '',
         dist: o.dist || '', salary: o.salary, unit: o.unit,
         hoursLabel: o.hoursLabel || '月工时', hours: o.hours || '',
         apply: o.apply || 0, hot: !!o.hot, cat: o.cat || '普工',
@@ -1914,64 +1903,95 @@ const jobs = Object.keys(JOB_MAP).map(k => {
     };
 });
 
-const cats = [
-    { key: '全部', icon: '🌟' },
-    { key: '普工', icon: '🔥' },
-    { key: '技工', icon: '🛠️' },
-    { key: '文员', icon: '📋' },
-    { key: '包装', icon: '📦' },
-    { key: '小时工', icon: '⏰' },
-    { key: '包吃住', icon: '🏠' },
-    { key: '日结', icon: '⚡' },
-];
 let curCat = '全部';
+let hpPane = 'rec';          // 首页面板：rec 推荐 / grab 抢单
+let hpSort = 'smart';        // 推荐面板排序：smart 智能 / area 地区
 
 function matchCat(j) {
     if (curCat === '全部') return true;
     if (curCat === '包吃住') return j.perks.some(p => /包吃|包住宿|包吃住/.test(p.t));
     if (curCat === '日结') return j.perks.some(p => /日结/.test(p.t));
+    if (curCat === '物流仓储') return /快递|分拣|物流|仓储|装卸/.test(j.name + j.co);
     return j.cat === curCat;
 }
 
-function renderCats() {
-    const el = document.getElementById('cats');
-    el.innerHTML = cats.map(c =>
-        `<div class="cat-pill ${c.key === curCat ? 'active' : ''}" data-cat="${c.key}">${c.icon} ${c.key}</div>`
-    ).join('');
-    el.querySelectorAll('.cat-pill').forEach(p => {
-        p.onclick = () => { curCat = p.dataset.cat; renderCats(); renderJobs(); };
-    });
+/* ---- 首页：推荐 / 抢单 切换 ---- */
+function setHomePane(pane) {
+    if (hpPane === pane) return;
+    hpPane = pane;
+    document.querySelectorAll('#view-home .hp-sw').forEach(s => s.classList.toggle('on', s.dataset.hp === pane));
+    document.getElementById('home-rec').hidden = pane !== 'rec';
+    document.getElementById('home-grab').hidden = pane !== 'grab';
+    // 切换面板时清掉上一次搜索的隐藏态
+    document.querySelectorAll('#job-list .hp-card, #grab-list .dcard').forEach(c => { c.hidden = false; });
+    const kw = document.getElementById('hp-kw');
+    if (kw) kw.value = '';
+    viewHomeEl.scrollTop = 0;
 }
 
-function renderJobs() {
+function setHomeCat(cat, el) {
+    curCat = cat;
+    document.querySelectorAll('#view-home .hp-g').forEach(g => g.classList.toggle('on', g === el));
+    renderHomeJobs();
+}
+
+function setHpSort(el) {
+    hpSort = el.textContent.indexOf('智能') === 0 ? 'smart' : 'area';
+    document.querySelectorAll('#view-home .hp-f').forEach(f => f.classList.toggle('on', f === el));
+    renderHomeJobs();
+}
+
+function hpCardTags(j) {
+    const tags = (j.perks || []).map(p => `<span class="hp-c-tag">${p.t}</span>`);
+    if (j.hot && tags.length < 5) tags.unshift('<span class="hp-c-tag hot">急招</span>');
+    return tags.slice(0, 5).join('');
+}
+
+function renderHomeJobs() {
     const list = document.getElementById('job-list');
-    const filtered = jobs.filter(matchCat);
-    document.getElementById('list-title').textContent =
-        curCat === '全部' ? '为你推荐' : curCat + '岗位';
-    document.getElementById('list-count').innerHTML =
-        `共 <b>${filtered.length}</b> 个岗位`;
+    if (!list) return;
+    let filtered = jobs.filter(matchCat);
+    if (hpSort === 'area') filtered = filtered.slice().sort((a, b) => String(a.loc).localeCompare(String(b.loc), 'zh'));
     list.innerHTML = filtered.map((j, i) => {
-        const perks = (j.perks && j.perks.length) ? j.perks.slice(0, 4).map(p =>
-            `<div class="perk">${p.t}</div>`
-        ).join('') : '';
         const appN = Number(j.apply) || 0;
         return `
-        <div class="job-big-card${j.hot ? ' has-badge' : ''}" style="animation-delay:${i * 60}ms" onclick="goDetail('${j.name}')">
-            ${j.hot ? '<div class="badge-hot">🔥 急招</div>' : ''}
-            <div class="job-title">${j.name}</div>
-            <div class="salary">${j.salary}<small> ${j.unit}</small></div>
-            <div class="co-loc">${j.loc} · <span class="dist">${j.dist}</span></div>
-            ${perks ? `<div class="perks">${perks}</div>` : ''}
-            <div class="card-bottom">
-                <div class="apply">${appN > 0 ? `<span class="flame">🔥</span> 已投递 <b>${appN}人</b>` : '🔥 今日新发 · 速投'}</div>
-                <button class="apply-btn ${j.hot ? 'hot' : ''}" onclick="event.stopPropagation(); toast('报名成功，顾问将尽快与您联系')">立即报名</button>
+        <div class="hp-card" style="animation-delay:${i * 55}ms" onclick="goDetail('${j.name}')">
+            <div class="hp-c-head">
+                <div class="hp-c-title">${j.name}</div>
+                <div class="hp-c-salary">${j.salary}${j.unit}</div>
+            </div>
+            <div class="hp-c-loc">${j.loc}</div>
+            <div class="hp-c-tags">${hpCardTags(j)}</div>
+            <div class="hp-c-foot">
+                <div class="hp-c-applied">累计入职 <b>${appN}人</b></div>
+                <button class="hp-btn-ghost" onclick="event.stopPropagation(); toast('分享链接已复制')">去分享</button>
+                <button class="hp-btn-main" onclick="event.stopPropagation(); toast('报名成功，顾问将尽快与您联系')">去报名</button>
             </div>
         </div>`;
     }).join('');
+    if (!filtered.length) list.innerHTML = '<div class="hp-empty">暂无匹配岗位</div>';
 }
 
 function search() {
-    toast('搜索功能开发中');
+    const kw = ((document.getElementById('hp-kw') || {}).value || '').trim();
+    if (hpPane === 'grab') {
+        let n = 0;
+        document.querySelectorAll('#grab-list .dcard').forEach(c => {
+            const hit = !kw || c.textContent.indexOf(kw) >= 0;
+            c.hidden = !hit;
+            if (hit) n++;
+        });
+        toast(kw ? (n ? '找到 ' + n + ' 个抢单岗位' : '没有匹配的抢单岗位') : '已显示全部抢单岗位');
+        return;
+    }
+    if (!kw) { toast('请输入搜索关键词'); return; }
+    let n = 0;
+    document.querySelectorAll('#job-list .hp-card').forEach(c => {
+        const hit = c.textContent.indexOf(kw) >= 0;
+        c.hidden = !hit;
+        if (hit) n++;
+    });
+    toast(n ? '找到 ' + n + ' 个岗位' : '没有匹配的岗位');
 }
 
 /* ============================================================
@@ -2133,7 +2153,6 @@ const viewHomeEl = document.getElementById('view-home');
 const viewDetailEl = document.getElementById('view-detail');
 const viewWorkEl = document.getElementById('view-workbench');
 const viewHistoryEl = document.getElementById('view-history');
-const viewDailyEl = document.getElementById('view-daily');
 const viewDDetailEl = document.getElementById('view-ddetail');
 const viewOrderEl = document.getElementById('view-order');
 const viewRDetailEl = document.getElementById('view-rdetail');
@@ -2145,10 +2164,10 @@ const dockDetailEl = document.getElementById('dock-detail');
 const dockDDetailEl = document.getElementById('dock-ddetail');
 const dockRDetailEl = document.getElementById('dock-rdetail');
 const dockWalletEl = document.getElementById('dock-wallet');
-const ALL_VIEWS = [viewHomeEl, viewDetailEl, viewWorkEl, viewHistoryEl, viewDailyEl, viewDDetailEl, viewOrderEl, viewRDetailEl, viewWalletEl, viewWithdrawEl, viewFlowEl];
-const VIEW_MAP = { home: viewHomeEl, work: viewWorkEl, detail: viewDetailEl, history: viewHistoryEl, daily: viewDailyEl, ddetail: viewDDetailEl, order: viewOrderEl, rdetail: viewRDetailEl, wallet: viewWalletEl, withdraw: viewWithdrawEl, flow: viewFlowEl };
+const ALL_VIEWS = [viewHomeEl, viewDetailEl, viewWorkEl, viewHistoryEl, viewDDetailEl, viewOrderEl, viewRDetailEl, viewWalletEl, viewWithdrawEl, viewFlowEl];
+const VIEW_MAP = { home: viewHomeEl, work: viewWorkEl, detail: viewDetailEl, history: viewHistoryEl, ddetail: viewDDetailEl, order: viewOrderEl, rdetail: viewRDetailEl, wallet: viewWalletEl, withdraw: viewWithdrawEl, flow: viewFlowEl };
 let curView = '';
-const scrollMap = { home: 0, work: 0, daily: 0, wallet: 0, withdraw: 0, flow: 0 };   // 各 Tab 离开时的滚动位置
+const scrollMap = { home: 0, work: 0, wallet: 0, withdraw: 0, flow: 0 };   // 各 Tab 离开时的滚动位置
 let directDetail = false; // 是否直接通过 hash/参数进入详情（无首页历史）
 
 function parseHash() {
@@ -2159,7 +2178,7 @@ function parseHash() {
     if (h === 'order') return { view: 'order' };
     if (h.indexOf('job-') === 0) return { view: 'detail', key: decodeURIComponent(h.slice(4)) };
     if (h === 'work') return { view: 'work' };
-    if (h === 'daily') return { view: 'daily' };
+    if (h === 'daily') return { view: 'home', pane: 'grab' };
     if (h === 'history') return { view: 'history' };
     if (h === 'wallet') return { view: 'wallet' };
     if (h === 'withdraw') return { view: 'withdraw' };
@@ -2181,20 +2200,20 @@ function backFromDetail() {
 }
 // 底部 Tab 切换（replace 不堆历史记录）
 function goTab(name) {
-    const map = { home: '#home', daily: '#daily', work: '#work' };
+    const map = { home: '#home', work: '#work' };
     const target = map[name];
     if (!target || location.hash === target) return;
     location.hash = target;
 }
 
-/* ---- 灵工日结：列表 → 详情 ---- */
+/* ---- 灵工日结：抢单列表 → 详情 ---- */
 function goDailyDetail(name) { location.hash = '#djob-' + encodeURIComponent(name); }
 function backFromDaily() {
     if (history.length > 1) history.back();
     else location.hash = '#daily';
 }
 function setDlFilter(el) {
-    document.querySelectorAll('#view-daily .dl-f').forEach(f => f.classList.toggle('on', f === el));
+    document.querySelectorAll('#home-grab .dl-f').forEach(f => f.classList.toggle('on', f === el));
 }
 
 /* ---- 工作台类型切换：全职 / 灵工日结 ---- */
@@ -4257,7 +4276,6 @@ function switchView(name, anim) {
     closeCs();
     if (curView === 'home') scrollMap.home = viewHomeEl.scrollTop;
     if (curView === 'work') scrollMap.work = viewWorkEl.scrollTop;
-    if (curView === 'daily') scrollMap.daily = viewDailyEl.scrollTop;
     if (curView === 'wallet') scrollMap.wallet = viewWalletEl.scrollTop;
     if (curView === 'withdraw') scrollMap.withdraw = viewWithdrawEl.scrollTop;
     if (curView === 'flow') scrollMap.flow = viewFlowEl.scrollTop;
@@ -4266,7 +4284,7 @@ function switchView(name, anim) {
     el.classList.add('active');
     if (anim && curView) el.classList.add(anim);   // 首屏不加过场动画
     el.scrollTop = scrollMap[name] || 0;
-    dockTabEl.classList.toggle('show', name === 'home' || name === 'work' || name === 'daily');
+    dockTabEl.classList.toggle('show', name === 'home' || name === 'work');
     dockDetailEl.classList.toggle('show', name === 'detail');
     dockDDetailEl.classList.toggle('show', name === 'ddetail');
     dockRDetailEl.classList.toggle('show', false);   // 接单详情底栏由 renderRdDock 按状态决定
@@ -4286,9 +4304,6 @@ function route() {
     } else if (t.view === 'work') {
         if (curView === 'work') return;
         switchView('work');       // Tab 之间切换不加滑动动画
-    } else if (t.view === 'daily') {
-        if (curView === 'daily') return;
-        switchView('daily');
     } else if (t.view === 'ddetail') {
         if (curView === 'ddetail') { viewDDetailEl.scrollTop = 0; }
         else switchView('ddetail', 'anim-push');
@@ -4317,7 +4332,8 @@ function route() {
         else switchView('rdetail', 'anim-push');
         renderRecDetail(t.key);
     } else {
-        if (curView === 'home') return;
+        if (curView === 'home') { if (t.pane) setHomePane(t.pane); return; }
+        if (t.pane) setHomePane(t.pane);
         switchView('home', curView === 'detail' ? 'anim-pop' : '');
     }
 }
@@ -4343,8 +4359,7 @@ document.getElementById('nav-back').onclick = backFromDetail;
    初始化
    ============================================================ */
 normalizeAll();
-renderCats();
-renderJobs();
+renderHomeJobs();
 /* 工作台 / 历史列表统一由 recCardHtml 渲染 */
 renderRecCards();
 renderWbCal();
