@@ -371,28 +371,6 @@
       padding: 8px 14px; border: 1px dashed var(--ad-border); border-radius: var(--ad-radius);
       font-size: 12px; color: var(--ad-text-3); cursor: pointer; }
     .emp-tax-drawer .cert-upload-mini:hover { border-color: var(--ad-primary); color: var(--ad-primary); }
-    /* 单行上传凭证弹框 */
-    .cert-one-dlg .cert-one-info { display: flex; gap: 28px; padding: 10px 14px; border: 1px solid var(--ad-border-2);
-      border-radius: var(--ad-radius); background: var(--ad-fill-2); margin-bottom: 12px; }
-    .cert-one-dlg .cert-one-row { display: flex; gap: 10px; font-size: 13px; }
-    .cert-one-dlg .cert-one-row .fl-k { color: var(--ad-text-3); }
-    .cert-one-dlg .cert-one-row b { color: var(--ad-text-1); }
-    .cert-one-dlg .cert-one-cards { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin-bottom: 16px; }
-    .cert-one-dlg .co-card { position: relative; padding: 12px 12px 11px; border: 1px solid var(--ad-border-2);
-      border-radius: var(--ad-radius); background: var(--ad-fill-2); }
-    .cert-one-dlg .co-card::before { content: ''; position: absolute; left: 0; top: 12px; bottom: 12px; width: 3px;
-      border-radius: 2px; background: var(--ad-primary); }
-    .cert-one-dlg .co-card.tax::before { background: #e6a23c; }
-    .cert-one-dlg .co-card.net::before { background: #67c23a; }
-    .cert-one-dlg .co-card span { display: block; font-size: 11px; color: var(--ad-text-3); }
-    .cert-one-dlg .co-card b { display: block; margin: 6px 0 4px; font-size: 16px; font-weight: 600;
-      color: var(--ad-text-1); font-variant-numeric: tabular-nums; }
-    .cert-one-dlg .co-card small { display: block; font-size: 10px; color: var(--ad-text-4); }
-    .cert-one-dlg .cert-one-upload-title { font-size: 13px; font-weight: 600; color: var(--ad-text-1); margin-bottom: 8px; }
-    .cert-one-dlg .cert-upload-box { display: flex; flex-direction: column; align-items: center; justify-content: center;
-      gap: 4px; width: 100%; height: 88px; border: 1px dashed var(--ad-border); border-radius: var(--ad-radius);
-      font-size: 13px; color: var(--ad-text-3); cursor: pointer; }
-    .cert-one-dlg .cert-upload-box:hover { border-color: var(--ad-primary); color: var(--ad-primary); }
     /* 批量清单导入弹框 */
     .cert-batch-dlg .cert-tip { margin-bottom: 14px; }
     .cert-batch-dlg .cert-batch-steps { display: flex; gap: 16px; margin-bottom: 16px; }
@@ -408,6 +386,14 @@
     .cert-batch-dlg .cert-table th { background: var(--ad-fill-2); color: var(--ad-text-2); font-weight: 600; position: sticky; top: 0; }
     .cert-batch-dlg .cert-fname { max-width: 200px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
     .cert-batch-dlg .cert-ok { margin-left: 6px; font-size: 11px; color: #67c23a; }
+    .cert-batch-dlg .cert-import-month { display: flex; align-items: center; gap: 10px; padding: 10px 12px;
+      margin-bottom: 14px; background: var(--ad-fill-2); border: 1px solid var(--ad-border-2); border-radius: var(--ad-radius); }
+    .cert-batch-dlg .cert-import-month .cim-label { font-size: 13px; font-weight: 600; color: var(--ad-text-1); white-space: nowrap; }
+    .cert-batch-dlg .cert-import-month .cim-hint { font-size: 11px; color: var(--ad-text-3); }
+    .cert-batch-dlg .cert-attach-wrap { padding: 14px; border: 1px solid var(--ad-border-2);
+      border-radius: var(--ad-radius); background: var(--ad-fill-2); }
+    .cert-batch-dlg .cert-attach-file { margin-top: 10px; font-size: 12px; color: var(--ad-text-1); }
+    .cert-batch-dlg .cert-attach-file i { margin-right: 4px; color: var(--ad-primary); }
     #genPage .gen-stats { display: flex; flex-wrap: wrap; gap: 28px; padding: 10px 14px; margin-bottom: 12px;
       background: var(--ad-fill-2); border-radius: var(--ad-radius); font-size: 12px; color: var(--ad-text-2); }
     #genPage .gen-stats b { margin-left: 6px; font-size: 15px; color: var(--ad-text-1); font-variant-numeric: tabular-nums; }
@@ -1028,7 +1014,7 @@
         <el-button v-if="genView.toolbarExtra === 'distGenerateSettlements'" size="small" type="primary" plain
                    icon="el-icon-tickets" @click="distGenerateSettlements">生成结算单</el-button>
         <el-button v-if="genView.toolbarExtra === 'taxCertUpload'" size="small" type="primary" plain
-                   icon="el-icon-upload2" @click="openCertBatchDlg">批量上传完税凭证</el-button>
+                   icon="el-icon-upload2" @click="openCertBatchDlg">导入完税凭证</el-button>
         <span class="tag-count-tip" v-if="!genView.hideCountTip">共 {{ genFiltered.length }} 条</span>
       </div>
 
@@ -1242,17 +1228,6 @@
           </div>
         </div>
 
-        <!-- 当月完税凭证：只读回显，上传走列表「上传凭证」操作 -->
-        <div class="gd-sec" v-if="empCertRow">
-          <div class="gd-sec-title">完税凭证（{{ empCertRow.period }}）</div>
-          <div class="cert-box" v-if="empCertRow.certFile">
-            <i :class="empCertRow.certKind === 'img' ? 'el-icon-picture-outline' : 'el-icon-document'"></i>
-            <span class="cert-file">{{ empCertRow.certFile }}</span>
-            <span style="font-size:11px;color:var(--ad-text-4);">{{ empCertRow.certAt }}</span>
-          </div>
-          <div class="cert-box" v-else style="color:var(--ad-text-4);">未上传凭证，可在列表「上传凭证」操作中上传</div>
-        </div>
-
         <!-- 当月个税记录 -->
         <div class="gd-sec">
           <div class="gd-sec-title">个税记录（{{ empSummary.year }}）</div>
@@ -1329,151 +1304,35 @@
     </div>
   </el-drawer>
 
-  <!-- 批量上传完税凭证：勾选员工（跟随当前筛选月份）+ 一次多选文件，按顺序一一对应 -->
-  <el-dialog title="批量上传完税凭证" :visible.sync="certDlg.visible" width="720px"
-             :close-on-click-modal="false" append-to-body custom-class="gen-dlg cert-dlg">
-    <div class="cert-step">
-      <div class="cert-step-title">1. 选择员工（当前月份：{{ certDlgPeriod || '全部' }}）</div>
-      <el-alert type="info" :closable="false" show-icon class="cert-tip"
-                title="按文件选择顺序与员工一一对应；已上传过凭证的员工会跳过不覆盖。"></el-alert>
-      <div class="cert-emp-list">
-        <el-checkbox-group v-model="certChecked">
-          <el-checkbox v-for="(r, ri) in certDlgCandidates" :key="r.empPeriod" :label="r.emp"
-                       class="cert-emp-item" :disabled="!!r.certFile">
-            <span class="cert-emp-name">{{ r.emp }}</span>
-            <span class="cert-emp-meta">{{ r.period }} · 结算 {{ moneyText(r.monthGross) }}{{ r.certFile ? ' · 已有凭证' : '' }}</span>
-          </el-checkbox>
-        </el-checkbox-group>
-      </div>
-    </div>
-    <div class="cert-step">
-      <div class="cert-step-title">2. 选择文件（可多选，PNG / JPG / PDF）</div>
-      <el-upload action="#" :auto-upload="false" :show-file-list="false" multiple
-                 accept=".png,.jpg,.jpeg,.gif,.webp,.bmp,.pdf"
-                 :on-change="(f, fl) => onCertFilesPick(fl)">
-        <div class="cert-upload-box"><i class="el-icon-upload2"></i><span>点击选择文件（可一次多选）</span></div>
-      </el-upload>
-    </div>
-    <div class="cert-step" v-if="certDlg.files.length">
-      <div class="cert-step-title">3. 文件与员工对照（可调整）</div>
-      <table class="cert-table">
-        <thead><tr><th>文件</th><th style="width:240px">分配员工</th><th style="width:90px">状态</th></tr></thead>
-        <tbody>
-          <tr v-for="(f, fi) in certDlg.files" :key="fi">
-            <td class="cert-fname"><i :class="f.kind === 'img' ? 'el-icon-picture-outline' : 'el-icon-document'"></i> {{ f.name }}</td>
-            <td>
-              <el-select v-model="f.emp" size="small" clearable placeholder="选择员工" style="width:100%">
-                <el-option v-for="r in certDlgCandidates" :key="r.empPeriod" :label="r.emp" :value="r.emp"
-                           :disabled="!!r.certFile"></el-option>
-              </el-select>
-            </td>
-            <td>
-              <el-tag v-if="!f.emp" size="mini" type="info">待分配</el-tag>
-              <el-tag v-else-if="rowCert(f.emp) && rowCert(f.emp).certFile" size="mini" type="warning">已上传，跳过</el-tag>
-              <el-tag v-else size="mini" type="success">可上传</el-tag>
-            </td>
-          </tr>
-        </tbody>
-      </table>
-    </div>
-    <span slot="footer">
-      <el-button size="small" @click="closeTaxCertUpload">取消</el-button>
-      <el-button type="primary" size="small" @click="confirmTaxCertUpload">确认上传</el-button>
-    </span>
-  </el-dialog>
-
-  <!-- 单行上传完税凭证：员工列表「上传凭证」操作 -->
-  <el-dialog title="上传完税凭证" :visible.sync="certOneDlg.visible" width="560px"
-             :close-on-click-modal="false" append-to-body custom-class="gen-dlg cert-one-dlg">
-    <!-- 基本信息 -->
-    <div class="cert-one-info">
-      <div class="cert-one-row"><span class="fl-k">员工姓名</span><b>{{ certOneDlg.emp }}</b></div>
-      <div class="cert-one-row"><span class="fl-k">结算月份</span><b>{{ certOneDlg.period }}</b></div>
-    </div>
-    <!-- 金额卡片：结算 / 预扣个税 / 实发 -->
-    <div class="cert-one-cards">
-      <div class="co-card">
-        <span>本月结算金额</span>
-        <b>{{ moneyText(certOneDlg.monthGross) }}</b>
-      </div>
-      <div class="co-card tax">
-        <span>个税预扣金额</span>
-        <b>{{ moneyText(certOneDlg.monthTax) }}</b>
-      </div>
-      <div class="co-card net">
-        <span>实发金额</span>
-        <b>{{ moneyText(certOneDlg.monthNet) }}</b>
-      </div>
-    </div>
-    <!-- 上传 -->
-    <div class="cert-one-upload-title">上传完税凭证</div>
-    <el-upload action="#" :auto-upload="false" :show-file-list="false"
-               accept=".png,.jpg,.jpeg,.gif,.webp,.bmp,.pdf"
-               :on-change="(f) => onCertOnePick(f)">
-      <div class="cert-upload-box"><i class="el-icon-upload2"></i><span>点击选择文件（PNG / JPG / PDF）</span></div>
-    </el-upload>
-    <span slot="footer">
-      <el-button size="small" @click="closeCertUploadOne">关闭</el-button>
-    </span>
-  </el-dialog>
-
-  <!-- 批量上传完税凭证：CSV 清单（姓名,身份证号,月份,文件名）+ 多文件 -->
-  <el-dialog title="批量上传完税凭证" :visible.sync="certBatchDlg.visible" width="860px"
+  <!-- 导入完税凭证：选择月份 + 单个表格附件（仅附件，无需其他内容） -->
+  <el-dialog title="导入完税凭证" :visible.sync="certBatchDlg.visible" width="560px"
              :close-on-click-modal="false" append-to-body custom-class="gen-dlg cert-batch-dlg">
     <el-alert type="info" :closable="false" show-icon class="cert-tip"
-              title="清单为 CSV 文件，四列：员工姓名、身份证号、月份（yyyy-MM）、文件名；系统按文件名把凭证匹配到员工，原始文件名无需包含员工信息。"></el-alert>
-    <div class="cert-batch-steps">
-      <div class="cbs">
-        <div class="cbs-title">1. 上传清单 CSV</div>
-        <el-upload action="#" :auto-upload="false" :show-file-list="false" accept=".csv,.txt"
-                   :on-change="(f) => onCertCsvPick(f)">
-          <el-button size="small" type="primary" plain icon="el-icon-document">选择清单文件</el-button>
-        </el-upload>
-        <div class="cbs-tpl">格式示例：<code>{{ certBatchDlg.templateText }}</code></div>
-      </div>
-      <div class="cbs">
-        <div class="cbs-title">2. 上传凭证文件（可多选）</div>
-        <el-upload action="#" :auto-upload="false" :show-file-list="false" multiple
-                   accept=".png,.jpg,.jpeg,.gif,.webp,.bmp,.pdf"
-                   :on-change="(f, fl) => onCertBatchFilesPick(fl)">
-          <el-button size="small" type="primary" plain icon="el-icon-upload2">选择凭证文件</el-button>
-        </el-upload>
-      </div>
+              title="请先选择所属月份，再上传表格附件；附件将作为该月完税凭证导入。"></el-alert>
+    <div class="cert-import-month">
+      <span class="cim-label"><i class="el-icon-date"></i> 所属月份 <b style="color:#f56c6c">*</b></span>
+      <el-select v-model="certBatchDlg.period" size="small" filterable clearable placeholder="请选择月份（必选）"
+                 style="width:180px">
+        <el-option v-for="m in flexTaxMonths" :key="m" :label="m" :value="m"></el-option>
+      </el-select>
+      <span class="cim-hint">导入的凭证将统一归属到所选月份</span>
     </div>
-    <!-- 预览表 -->
-    <div class="cert-batch-preview" v-if="certBatchDlg.rows.length">
-      <div class="cbs-title">3. 匹配预览（{{ certBatchDlg.rows.length }} 条，可手动调整员工）</div>
-      <table class="cert-table">
-        <thead><tr><th>文件名</th><th style="width:150px">员工姓名</th><th style="width:105px">月份</th>
-          <th style="width:100px">结算金额</th><th style="width:100px">个税预扣</th><th style="width:100px">实发</th>
-          <th style="width:110px">状态</th></tr></thead>
-        <tbody>
-          <tr v-for="(r, ri) in certBatchDlg.rows" :key="ri">
-            <td class="cert-fname"><i :class="r.file && r.file.kind === 'img' ? 'el-icon-picture-outline' : 'el-icon-document'"></i>
-              {{ r.fileName }}<span v-if="r.file" class="cert-ok">✓已选文件</span></td>
-            <td>
-              <el-select v-model="r.emp" size="small" filterable clearable placeholder="选择员工" style="width:100%"
-                         @change="onCertBatchEmpChange(r)">
-                <el-option v-for="m in flexTaxEmps" :key="m" :label="m" :value="m"></el-option>
-              </el-select>
-            </td>
-            <td>{{ r.period }}</td>
-            <td class="gen-money">{{ moneyText(r.monthGross) }}</td>
-            <td class="gen-money">{{ moneyText(r.monthTax) }}</td>
-            <td class="gen-money">{{ moneyText(r.monthNet) }}</td>
-            <td>
-              <el-tag v-if="!r.file" size="mini" type="info">缺文件</el-tag>
-              <el-tag v-else-if="r.status === '已有凭证，跳过'" size="mini" type="warning">已有，跳过</el-tag>
-              <el-tag v-else-if="r.status === '未找到记录'" size="mini" type="danger">未匹配</el-tag>
-              <el-tag v-else size="mini" type="success">待确认</el-tag>
-            </td>
-          </tr>
-        </tbody>
-      </table>
+    <div class="cert-attach-wrap">
+      <div class="cbs-title">表格附件</div>
+      <el-upload action="#" :auto-upload="false" :show-file-list="false"
+                 accept=".xlsx,.xls,.csv,.txt"
+                 :on-change="(f) => onCertCsvPick(f)">
+        <el-button size="small" type="primary" plain icon="el-icon-upload2">选择表格附件</el-button>
+      </el-upload>
+      <div v-if="certBatchDlg.attachName" class="cert-attach-file">
+        <i class="el-icon-document"></i> {{ certBatchDlg.attachName }}
+        <span class="cert-ok">✓已选择</span>
+      </div>
+      <div class="cbs-tpl">支持 Excel / CSV 表格；确认后将按表格中的员工与文件名批量登记凭证。</div>
     </div>
     <span slot="footer">
       <el-button size="small" @click="closeCertBatchDlg">取消</el-button>
-      <el-button type="primary" size="small" @click="confirmCertBatch">确认上传</el-button>
+      <el-button type="primary" size="small" @click="confirmCertBatch">确认导入</el-button>
     </span>
   </el-dialog>
 </div>
@@ -2612,6 +2471,21 @@ const FLEX_TAX_ROWS = [
     gross: 7200, tax: 72, net: 7128, rate: 1,
     period: '2025-11', paidAt: '2025-11-28 10:14:03', year: '2025', remark: '' },
 ];
+// 个税明细四个税额字段（演示数据，按劳务报酬 20% 费用扣除口径推算）：
+// 应纳税所得额 = 结算金额 × 80%；应纳税额 = 本笔个税预扣金额（tax）；
+// 已缴税额 = 前期已预缴（演示取部分，个别记录多缴）；应补/退税额 = 应纳税额 − 已缴税额（为负即退税）。
+function fillTaxCalc(r) {
+  const gross = Number(r.gross || 0);
+  const payable = Number(r.tax || 0);
+  const taxable = Math.round(gross * 0.8 * 100) / 100;
+  const factor = (Number(r.id) % 3 === 0) ? 1.2 : 0.4;   // 演示：部分记录已多缴，形成退税
+  const paid = Math.round(payable * factor * 100) / 100;
+  r.taxableIncome = taxable;
+  r.taxPayable = payable;
+  r.taxPaid = paid;
+  r.taxDue = Math.round((payable - paid) * 100) / 100;
+  return r;
+}
 // 员工列表页签：把个税明细按「员工 + 月份」汇总，一人一月一行。
 // 月份取自明细的 period（账期）；月内三项金额为该月合计（monthGross 等），
 // gross / tax / net 则是该员工「年初至该月」的累计，便于按个税累进口径核对。
@@ -2625,12 +2499,18 @@ function buildFlexTaxMonthly(taxRows) {
       emp: r.emp, period: period, year: period.slice(0, 4),
       gender: r.gender || '', idCard: r.idCard || '', mob: r.mob || '',
       count: 0, monthGross: 0, monthTax: 0, monthNet: 0,
+      monthTaxableIncome: 0, monthTaxPayable: 0, monthTaxPaid: 0, monthTaxDue: 0,
       gross: 0, tax: 0, net: 0, continuousGross: 0,
     });
+    fillTaxCalc(r);
     g.count += 1;
     g.monthGross += Number(r.gross || 0);
     g.monthTax += Number(r.tax || 0);
     g.monthNet += Number(r.net || 0);
+    g.monthTaxableIncome += Number(r.taxableIncome || 0);
+    g.monthTaxPayable += Number(r.taxPayable || 0);
+    g.monthTaxPaid += Number(r.taxPaid || 0);
+    g.monthTaxDue += Number(r.taxDue || 0);
     // 明细里可能补录了更全的证件信息，取到非空值就用
     if (!g.gender && r.gender) g.gender = r.gender;
     if (!g.idCard && r.idCard) g.idCard = r.idCard;
@@ -3434,12 +3314,14 @@ const GEN_PAGES = {
           { l: '本月累计结算金额', p: 'monthGross', k: 'money', mw: 145 },
           { l: '个税预扣金额', p: 'monthTax', k: 'money', mw: 125 },
           { l: '累计实发金额', p: 'monthNet', k: 'money', mw: 135 },
-          // 完税凭证：只显示上传状态（文件在详情抽屉里回显）
-          { l: '完税凭证', p: 'certFile', k: 'tag', w: 110, fmt: function (row) { return certHas(row.emp, row.period) ? '已上传' : '待上传'; },
-            tagType: { '已上传': 'success', '待上传': 'info' } },
+          // 个税计算口径（按该员工该月合计）：应纳税所得额 / 应纳税额 / 已缴税额 / 应补退税额
+          { l: '应纳税所得额', p: 'monthTaxableIncome', k: 'money', mw: 135 },
+          { l: '应纳税额', p: 'monthTaxPayable', k: 'money', mw: 120 },
+          { l: '已缴税额', p: 'monthTaxPaid', k: 'money', mw: 120 },
+          { l: '应补/退税额', p: 'monthTaxDue', k: 'money', mw: 125 },
         ],
-        // 员工列表：详情（员工个税抽屉）+ 上传凭证（当月弹框上传）
-        ops: ['详情', '上传凭证'], opsW: 130,
+        // 员工列表：详情（员工个税抽屉）
+        ops: ['详情'], opsW: 90,
       },
       // ---------- 页签 2：个税明细（逐笔） ----------
       {
@@ -3468,6 +3350,10 @@ const GEN_PAGES = {
           { l: '个税税率', p: 'rate', k: 'percent', mw: 95, align: 'right' },
           { l: '个税预扣金额', p: 'tax', k: 'money', mw: 125 },
           { l: '实发金额', p: 'net', k: 'money', mw: 115 },
+          { l: '应纳税所得额', p: 'taxableIncome', k: 'money', mw: 135 },
+          { l: '应纳税额', p: 'taxPayable', k: 'money', mw: 120 },
+          { l: '已缴税额', p: 'taxPaid', k: 'money', mw: 120 },
+          { l: '应补/退税额', p: 'taxDue', k: 'money', mw: 125 },
           { l: '发放时间', p: 'paidAt', mw: 160 },
         ],
       },
@@ -4167,126 +4053,14 @@ function certRefreshList() {
   const c = GEN_PAGES['flex/tax-record'];
   VM.genAll = genSrcFor(c, 0);
 }
-// ---------- 完税凭证：批量上传（勾选员工 + 按文件选择顺序对应）与单个上传 ----------
-// 月份归属跟随员工列表当前筛选月份；已上传过的月份跳过不覆盖。
-const CERT_TYPE_RE = /\.(png|jpe?g|gif|webp|bmp|pdf)$/i;
-function openTaxCertUpload() {
-  // 候选 = 当前筛选月份的所有行；没有筛选月份就取全部
-  const period = taxCertPeriod();
-  const list = VM.flexTaxMonthly.filter(function (r) {
-    return !period || r.period === period;
-  });
-  if (!list.length) { VM.$message.warning('当前筛选月份下没有可上传的员工'); return; }
-  VM.certDlg = { visible: true, files: [] };
-  VM.certDlgPeriod = period;
-  VM.certDlgCandidates = list.slice();
-  // 默认勾选所有还没有凭证的员工
-  VM.certChecked = list.filter(function (r) { return !certHas(r.emp, r.period); }).map(function (r) { return r.emp; });
-}
-function taxCertPeriod() {
-  const filters = (VM.genView && VM.genView.filters) || [];
-  let fi = -1;
-  filters.forEach(function (f, i) { if (f.p === 'period') fi = i; });
-  return fi >= 0 ? VM.genQuery[fi] || VM.genForm[fi] || '' : '';
-}
-// 选择文件后：按文件顺序与勾选的员工一一对应；勾选不足的文件标记「待分配」
-function onCertFilesPick(fileList) {
-  const files = Array.from(fileList || []);
-  const valid = [];
-  files.forEach(function (f) {
-    const name = (f && (f.name || (f.raw && f.raw.name))) || '';
-    if (!CERT_TYPE_RE.test(name)) return;
-    const raw = f && f.raw;
-    const isImg = /\.(png|jpe?g|gif|webp|bmp)$/i.test(name);
-    valid.push({
-      name: name,
-      kind: isImg ? 'img' : 'pdf',
-      url: isImg && raw ? URL.createObjectURL(raw) : '',
-      emp: '',          // 对应的员工姓名（默认按勾选顺序填，可手动改）
-      status: '',
-    });
-  });
-  if (!valid.length) { VM.$message.error('未识别到支持的文件（PNG / JPG / GIF / WebP / PDF）'); return; }
-  const cands = VM.certDlgCandidates.filter(function (r) {
-    return (VM.certChecked || []).indexOf(r.emp) >= 0 && !certHas(r.emp, r.period);
-  });
-  valid.forEach(function (f, i) { f.emp = cands[i] ? cands[i].emp : ''; });
-  VM.certDlg.files = valid;
-}
-function confirmTaxCertUpload() {
-  const files = (VM.certDlg.files || []).filter(function (f) { return f.emp; });
-  if (!files.length) { VM.$message.warning('请先为文件选择员工'); return; }
-  const period = VM.certDlgPeriod || '';
-  const month = period || curMonthStr();
-  let done = 0, skipped = 0;
-  files.forEach(function (f) {
-    const row = VM.flexTaxMonthly.find(function (r) { return r.emp === f.emp && (!month || r.period === month); });
-    if (!row) return;
-    if (certHas(f.emp, row.period)) { skipped += 1; return; }   // 已上传的跳过不覆盖
-    certSet(f.emp, row.period, f.name, f.kind, f.url);
-    done += 1;
-  });
-  certRefreshList();
-  const left = (VM.certDlg.files || []).length - files.length;
-  let msg = '已上传 ' + done + ' 份凭证';
-  if (skipped) msg += '，跳过 ' + skipped + ' 份（已有凭证）';
-  if (left) msg += '，' + left + ' 份未分配员工';
-  showToast(msg);
-  if (!left) closeTaxCertUpload();
-}
-function closeTaxCertUpload() {
-  VM.certDlg = { visible: false, files: [] };
-  VM.certDlgPeriod = '';
-  VM.certDlgCandidates = [];
-  VM.certChecked = [];
-}
-// 抽屉内单个上传当月凭证
-function onDrawerCertPick(file) {
-  const d = VM.empDlg || {};
-  const emp = d.emp;
-  const month = d.empMonth || curMonthStr();
-  if (!emp) return;
-  const name = (file && (file.name || (file.raw && file.raw.name))) || '';
-  if (!CERT_TYPE_RE.test(name)) { VM.$message.error('仅支持 PNG / JPG / GIF / WebP / PDF'); return; }
-  const row = VM.flexTaxMonthly.find(function (r) { return r.emp === emp && r.period === month; });
-  if (!row) { VM.$message.warning('该员工当月没有个税记录，无法挂凭证'); return; }
-  if (certHas(emp, month)) { VM.$message.warning('该员工当月已有凭证，跳过不覆盖'); return; }
-  const raw = file && file.raw;
-  const isImg = /\.(png|jpe?g|gif|webp|bmp)$/i.test(name);
-  certSet(emp, month, name, isImg ? 'img' : 'pdf', isImg && raw ? URL.createObjectURL(raw) : '');
-  certRefreshList();
-  showToast('完税凭证已上传');
-}
-// 列表「上传凭证」操作：弹框上传该员工当月凭证（月份跟随该行）
-function openCertUploadOne(row) {
-  if (!row) return;
-  if (certHas(row.emp, row.period)) { VM.$message.warning('该员工该月份已有凭证，跳过不覆盖'); return; }
-  VM.certOneDlg = { visible: true, emp: row.emp, period: row.period,
-    monthGross: row.monthGross || 0, monthTax: row.monthTax || 0, monthNet: row.monthNet || 0 };
-}
-function closeCertUploadOne() {
-  VM.certOneDlg = { visible: false, emp: '', period: '', monthGross: 0, monthTax: 0, monthNet: 0 };
-}
-function onCertOnePick(file) {
-  const d = VM.certOneDlg || {};
-  if (!d.emp) return;
-  const name = (file && (file.name || (file.raw && file.raw.name))) || '';
-  if (!CERT_TYPE_RE.test(name)) { VM.$message.error('仅支持 PNG / JPG / GIF / WebP / PDF'); return; }
-  const raw = file && file.raw;
-  const isImg = /\.(png|jpe?g|gif|webp|bmp)$/i.test(name);
-  certSet(d.emp, d.period, name, isImg ? 'img' : 'pdf', isImg && raw ? URL.createObjectURL(raw) : '');
-  certRefreshList();
-  showToast('完税凭证已上传');
-  closeCertUploadOne();
-}
-// ---------- 批量清单导入：CSV 清单（姓名,身份证号,月份,文件名）+ 多文件 ----------
+// ---------- 导入完税凭证：选月份 + 单个表格附件；按附件内容批量登记凭证 ----------
 function openCertBatchDlg() {
-  VM.certBatchDlg = { visible: true, rows: [], fileNameMap: {}, templateText: '员工姓名,身份证号,月份,文件名\n陈志强,440301199003152718,2026-12,chen.pdf', rawCsv: '' };
+  VM.certBatchDlg = { visible: true, rows: [], rawCsv: '', attachName: '', period: '' };
 }
 function closeCertBatchDlg() {
-  VM.certBatchDlg = { visible: false, rows: [], fileNameMap: {}, templateText: '', rawCsv: '' };
+  VM.certBatchDlg = { visible: false, rows: [], rawCsv: '', attachName: '', period: '' };
 }
-// CSV 简单解析：支持表头、逗号/制表符分隔、去除引号与 BOM
+// 表格解析：支持 CSV / TSV 文本（Excel csv 导出），表头含「姓名/文件」自动跳过；格式：员工姓名,文件名
 function parseCertCsv(text) {
   const lines = String(text || '').replace(/^\uFEFF/, '').split(/\r?\n/).filter(function (l) { return l.trim(); });
   if (!lines.length) return [];
@@ -4295,85 +4069,45 @@ function parseCertCsv(text) {
   };
   const head = split(lines[0]);
   let start = 0;
-  // 识别表头：包含「姓名」「文件名」等字样则跳过
-  if (head.some(function (h) { return /姓名|name|文件|file|月份|period/i.test(h); })) start = 1;
+  if (head.some(function (h) { return /姓名|name|文件|file/i.test(h); })) start = 1;
   return lines.slice(start).map(function (line) {
     const c = split(line);
-    return { emp: c[0] || '', idCard: c[1] || '', period: c[2] || '', fileName: c[3] || '' };
-  }).filter(function (r) { return r.emp && r.fileName; });
+    return { emp: c[0] || '', fileName: c[1] || '' };
+  }).filter(function (r) { return r.emp; });
 }
-// 上传清单 CSV：FileReader 读取并解析，建立「文件名 -> 映射」表
+// 选择表格附件：先选月份，再读取文本并解析；不再需要额外上传凭证文件
 function onCertCsvPick(file) {
   const raw = file && (file.raw || file);
   if (!raw) return;
+  if (!VM.certBatchDlg.period) { VM.$message.warning('请先选择所属月份，再上传表格附件'); return; }
+  const name = file.name || (raw && raw.name) || '表格附件';
   const reader = new FileReader();
   reader.onload = function (e) {
     const text = String(e.target.result || '');
     const rows = parseCertCsv(text);
-    if (!rows.length) { VM.$message.error('清单未解析到有效数据，请检查格式：员工姓名,身份证号,月份,文件名'); return; }
-    const map = {};
-    rows.forEach(function (r) { map[r.fileName] = r; });
+    if (!rows.length) { VM.$message.error('表格未解析到有效数据，请检查是否包含员工姓名'); return; }
     VM.certBatchDlg.rawCsv = text;
-    VM.certBatchDlg.fileNameMap = map;
-    VM.certBatchDlg.rows = rows.map(function (r) {
-      const m = VM.flexTaxMonthly.find(function (x) {
-        return x.emp === r.emp && (!r.period || x.period === r.period);
-      });
-      return {
-        fileName: r.fileName, emp: r.emp, period: r.period, idCard: r.idCard,
-        monthGross: m ? m.monthGross : 0, monthTax: m ? m.monthTax : 0, monthNet: m ? m.monthNet : 0,
-        status: !m ? '未找到记录' : (certHas(m.emp, m.period) ? '已有凭证，跳过' : '可上传'),
-        file: null,
-      };
-    });
-    showToast('清单已解析：' + rows.length + ' 条，请继续上传凭证文件');
+    VM.certBatchDlg.rows = rows;
+    VM.certBatchDlg.attachName = name;
+    showToast('表格已读取：' + rows.length + ' 条员工记录');
   };
   reader.readAsText(raw, 'UTF-8');
 }
-// 上传凭证文件：按清单里的文件名匹配，未匹配的留在池里可手动处理
-function onCertBatchFilesPick(fileList) {
-  const files = Array.from(fileList || []);
-  if (!files.length) return;
-  if (!Object.keys(VM.certBatchDlg.fileNameMap || {}).length) {
-    VM.$message.warning('请先上传清单 CSV'); return;
-  }
-  files.forEach(function (f) {
-    const name = (f && (f.name || (f.raw && f.raw.name))) || '';
-    if (!CERT_TYPE_RE.test(name)) return;
-    const mapped = VM.certBatchDlg.fileNameMap[name];
-    if (!mapped) return;   // 不在清单里的文件忽略
-    const row = VM.certBatchDlg.rows.find(function (r) { return r.fileName === name; });
-    if (!row) return;
-    const raw = f && f.raw;
-    const isImg = /\.(png|jpe?g|gif|webp|bmp)$/i.test(name);
-    row.file = { name: name, kind: isImg ? 'img' : 'pdf', url: isImg && raw ? URL.createObjectURL(raw) : '' };
-    if (row.status === '可上传') row.status = '待确认';
-  });
-  const matched = VM.certBatchDlg.rows.filter(function (r) { return r.file; }).length;
-  showToast('已匹配 ' + matched + ' 个文件');
-}
-// 手动改员工时刷新该行的金额与状态
-function onCertBatchEmpChange(row) {
-  const m = VM.flexTaxMonthly.find(function (x) {
-    return x.emp === row.emp && (!row.period || x.period === row.period);
-  });
-  row.monthGross = m ? m.monthGross : 0;
-  row.monthTax = m ? m.monthTax : 0;
-  row.monthNet = m ? m.monthNet : 0;
-  row.status = !m ? '未找到记录' : (certHas(m.emp, m.period) ? '已有凭证，跳过' : (row.file ? '待确认' : '缺文件'));
-}
 function confirmCertBatch() {
-  const rows = (VM.certBatchDlg.rows || []).filter(function (r) { return r.file; });
-  if (!rows.length) { VM.$message.warning('没有可上传的文件'); return; }
+  if (!VM.certBatchDlg.period) { VM.$message.warning('请先选择所属月份'); return; }
+  const rows = (VM.certBatchDlg.rows || []).slice();
+  if (!rows.length) { VM.$message.warning('请先上传表格附件'); return; }
   let done = 0, skipped = 0;
   rows.forEach(function (r) {
-    const m = VM.flexTaxMonthly.find(function (x) { return x.emp === r.emp && (!r.period || x.period === r.period); });
+    const m = VM.flexTaxMonthly.find(function (x) { return x.emp === r.emp && x.period === VM.certBatchDlg.period; });
     if (!m || certHas(r.emp, m.period)) { skipped += 1; return; }
-    certSet(r.emp, m.period, r.file.name, r.file.kind, r.file.url);
+    const fName = r.fileName || VM.certBatchDlg.attachName;
+    const isImg = /\.(png|jpe?g|gif|webp|bmp)$/i.test(fName);
+    certSet(r.emp, m.period, fName, isImg ? 'img' : 'pdf', '');
     done += 1;
   });
   certRefreshList();
-  let msg = '已上传 ' + done + ' 份凭证';
+  let msg = '已导入 ' + done + ' 份凭证';
   if (skipped) msg += '，跳过 ' + skipped + ' 份（已有凭证或无匹配）';
   showToast(msg);
   closeCertBatchDlg();
@@ -4439,8 +4173,6 @@ function genOp(o, row) {
   const label = row[key] === undefined || row[key] === null ? '' : String(row[key]);
   // 客户管理：查看/新增跟进记录
   if (o === '跟进记录') { openFollowLog(row); return; }
-  // 个税记录：单行上传完税凭证（弹框）
-  if (o === '上传凭证') { openCertUploadOne(row); return; }
   // 开票管理「待开票」：审核即打开开票详情（底部可驳回/开票）
   if (o === '审核') { genOpenDetail(row); return; }
   if (o === '签署') {
@@ -4675,9 +4407,8 @@ const FN_BRIDGE = {
   genFilterOpts, distGenerateSettlements, openEmpTax, closeEmpTax, onLinkClick,
   openFollowLog, closeFollowLog, saveFollowLog, genDetailOp,
   invoiceDetailExtra, invoiceReject, invoiceIssue,
-  openTaxCertUpload, onCertFilesPick, confirmTaxCertUpload, closeTaxCertUpload, onDrawerCertPick, taxCertPeriod, certRefreshList,
-  openCertUploadOne, closeCertUploadOne, onCertOnePick,
-  openCertBatchDlg, closeCertBatchDlg, onCertCsvPick, onCertBatchFilesPick, onCertBatchEmpChange, confirmCertBatch, parseCertCsv,
+  certRefreshList,
+  openCertBatchDlg, closeCertBatchDlg, onCertCsvPick, confirmCertBatch, parseCertCsv,
   moneyText, svcQtyText, joinText, genTagType, genShow, genDlgOpts, genSvcLineAdd, genSvcLineDel, genUploadPick, genClearUpload,
   genDlgChange, genFileDownload,
 };
@@ -4947,8 +4678,8 @@ const VM = new Vue({
     // 系统管理 · 收款管理（可新增/编辑/删除，独立数据源，切页不丢）
     paymentList: PAYMENT_ROWS.map(r => Object.assign({}, r)),
     // 灵活用工 · 个税记录（逐笔留痕，独立数据源）
-    flexTaxList: FLEX_TAX_ROWS.map(r => Object.assign({}, r)),
-    // 完税凭证（员工 + 月份 一份，独立存放，批量/单个上传都写这里）
+    flexTaxList: FLEX_TAX_ROWS.map(r => fillTaxCalc(Object.assign({}, r))),
+    // 完税凭证（员工 + 月份 一份，独立存放，导入写这里）
     flexTaxCerts: [],
     // 员工列表页签默认月份：当前月份（月份下拉优先选它）
     flexTaxMonth: curMonthStr(),
@@ -4956,15 +4687,8 @@ const VM = new Vue({
     empDlg: { visible: false, emp: '' },
     // 客户跟进记录抽屉
     followDlg: { visible: false, customer: null, by: '', content: '' },
-    // 批量上传完税凭证：按上传顺序把文件分给勾选的员工，可手动调整
-    certDlg: { visible: false, files: [] },
-    certOneDlg: { visible: false, emp: '', period: '', monthGross: 0, monthTax: 0, monthNet: 0 },
-    // 批量清单导入：CSV 清单 + 多文件，按清单的「文件名」列匹配员工
-    certBatchDlg: { visible: false, rows: [], fileNameMap: {}, templateText: '' },
-    certChecked: [],
-    // 批量上传弹框：候选员工与归属月份（须在 data 内才能被模板响应式引用）
-    certDlgPeriod: '',
-    certDlgCandidates: [],
+    // 导入完税凭证：选月份 + 单个表格附件，按附件内容批量登记
+    certBatchDlg: { visible: false, rows: [], rawCsv: '', attachName: '', period: '' },
     empMonth: '', empPage: 1, empPageSize: 5,
     // 分销管理（总后台维护）：分销员 / 客户 / 订单 / 结算各存一份，切页回来数据仍在
     distAgents: DIST_AGENT_ROWS.map(r => Object.assign({}, r)),
@@ -5142,9 +4866,6 @@ const VM = new Vue({
       (this.flexTaxMonthly || []).forEach(function (r) { set[r.emp] = true; });
       return Object.keys(set);
     },
-    rowCert(emp) {
-      return (this.flexTaxMonthly || []).find(function (r) { return r.emp === emp; }) || null;
-    },
     // ---------- 个税记录 · 员工抽屉 ----------
     // 该员工的全部个税记录（按发放时间倒序），抽屉里的表格与汇总都基于这份
     empTaxRows() {
@@ -5195,14 +4916,6 @@ const VM = new Vue({
     empProfile() {
       const r = this.empTaxRows[0];
       return r ? { emp: r.emp, idCard: r.idCard || '', mob: r.mob || '' } : { emp: this.empDlg.emp, idCard: '', mob: '' };
-    },
-    // 当前抽屉月份对应的员工月度行（挂完税凭证用）
-    empCertRow() {
-      const emp = this.empDlg.emp, month = this.empMonth;
-      if (!emp || !month) return null;
-      return (this.flexTaxMonthly || []).find(function (r) {
-        return r.emp === emp && r.period === month;
-      }) || null;
     },
     genSvcTypes() { return ORDER_SVC_TYPES; },
     genChrome() {
