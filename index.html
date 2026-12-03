@@ -1641,6 +1641,7 @@
     /* 结算弹窗：可结算日期多选 */
     .wr-settle-dates { display: flex; flex-wrap: wrap; gap: 4px 14px; max-height: 132px; overflow-y: auto; padding: 8px 10px; margin-bottom: 12px; border: 1px solid var(--ad-border-secondary); border-radius: 8px; }
     .wr-settle-dates .el-checkbox { margin-right: 0; }
+    .wr-settle-dlg .el-dialog__body { padding-top: 16px; padding-bottom: 12px; }
     /* 结算 / 延长工期弹窗：分区布局 */
     .wr-st-list { display: flex; flex-direction: column; gap: 10px; }
     .wr-st-item { padding: 10px 12px; border: 1px solid var(--ad-border-secondary); border-radius: 8px; background: #fff; }
@@ -1715,10 +1716,9 @@
     .st-kv .k { margin-bottom: 3px; font-size: 11px; color: var(--ad-text-3); }
     .st-kv .v { font-size: 13px; color: var(--ad-text-1); word-break: break-all; }
     .st-kv .v.num { font-variant-numeric: tabular-nums; }
-    /* 完税记录：批量下载按钮的禁用态更明显（灰底灰字，不再高亮） */
-    .tax-export-btn.el-button.is-disabled,
-    .tax-export-btn.el-button.is-disabled:hover,
-    .tax-export-btn.el-button.is-disabled:focus { opacity: 1; color: var(--ad-text-4); background: var(--ad-fill); border-color: var(--ad-border-secondary); }
+    /* 完税记录：应补 / 退税额三态配色（补缴红、退税绿、0 灰） */
+    .fund-money.zero { color: var(--ad-text-4); }
+    .fund-money.back { color: var(--ad-success-text); }
     /* ===== 申请开票 ===== */
     .inv-stats { display: flex; gap: 14px; margin-bottom: 12px; flex-wrap: wrap; }
     .inv-stat { flex: 1 1 0; min-width: 220px; display: flex; align-items: center; gap: 14px; padding: 14px 18px; background: #fff; border: 1px solid var(--ad-border-secondary); border-radius: var(--ad-radius); }
@@ -2953,7 +2953,7 @@
           <template slot-scope="{ row }"><span class="fj-req">{{ fjGenderText(row) }} · {{ fjAgeText(row) }}</span></template>
         </el-table-column>
         <el-table-column label="员工单价" min-width="112">
-          <template slot-scope="{ row }"><span class="fj-price">{{ fjPriceText(row) }}</span></template>
+          <template slot-scope="{ row }"><span class="fj-price">{{ fjPriceText(row) }}</span><el-tag v-if="fjSettleTag(row)" class="dd-tag" :class="fjSettleTag(row).cls" size="mini" disable-transitions style="margin-left:4px">{{ fjSettleTag(row).text }}</el-tag></template>
         </el-table-column>
         <el-table-column label="上下架" width="66" align="center">
           <template slot-scope="{ row }">
@@ -3002,7 +3002,7 @@
           <template slot-scope="{ row }">{{ fjHeadcountText(row) }}</template>
         </el-table-column>
         <el-table-column label="员工单价" width="132">
-          <template slot-scope="{ row }"><span class="fj-price">{{ fjPriceText(row) }}</span></template>
+          <template slot-scope="{ row }"><span class="fj-price">{{ fjPriceText(row) }}</span><el-tag v-if="fjSettleTag(row)" class="dd-tag" :class="fjSettleTag(row).cls" size="mini" disable-transitions style="margin-left:4px">{{ fjSettleTag(row).text }}</el-tag></template>
         </el-table-column>
         <el-table-column label="提交时间" width="160" align="center">
           <template slot-scope="{ row }"><span class="fj-sub">{{ row.created || '—' }}</span></template>
@@ -3030,7 +3030,7 @@
       <div><div class="k">招聘人数</div><div class="v">{{ fjHeadcountText(fjDetailDlg.row) }}</div></div>
       <div><div class="k">性别要求</div><div class="v">{{ fjGenderText(fjDetailDlg.row) }}</div></div>
       <div><div class="k">年龄要求</div><div class="v">{{ fjAgeText(fjDetailDlg.row) }}</div></div>
-      <div><div class="k">员工单价</div><div class="v">{{ fjPriceText(fjDetailDlg.row) }}</div></div>
+      <div><div class="k">员工单价</div><div class="v">{{ fjPriceText(fjDetailDlg.row) }}<el-tag v-if="fjSettleTag(fjDetailDlg.row)" class="dd-tag" :class="fjSettleTag(fjDetailDlg.row).cls" size="mini" disable-transitions style="margin-left:6px">{{ fjSettleTag(fjDetailDlg.row).text }}</el-tag></div></div>
       <div><div class="k">工作时间</div><div class="v">{{ fjWorkTimeText(fjDetailDlg.row) }}</div></div>
       <div><div class="k">商业险</div><div class="v">{{ fjDetailDlg.row.insurance ? fjDetailDlg.row.insurance + ' 元/天' : '—' }}</div></div>
       <div><div class="k">打卡范围</div><div class="v">{{ fjDetailDlg.row.clockRange || '—' }}</div></div>
@@ -3192,16 +3192,27 @@
     </div>
 
     <div class="ep-card">
-      <div class="es-title">单价信息<span class="es-tip">发布时不预扣，接单审核通过时按员工工资冻结</span></div>
+      <div class="es-title">结算与单价<span class="es-tip">结算类型在发布时确定，审核与结算自动跟随，不可中途更改</span></div>
+      <el-form-item label="结算类型" required>
+        <div class="fj-seg">
+          <button type="button" :class="{ on: fjForm.settleType === 'daily' }" @click="fjSettleTypeChange('daily')">日结</button>
+          <button type="button" :class="{ on: fjForm.settleType === 'monthly' }" @click="fjSettleTypeChange('monthly')">月结</button>
+          <button type="button" :class="{ on: fjForm.settleType === 'project' }" @click="fjSettleTypeChange('project')">项目一次性结算</button>
+        </div>
+        <div class="pc-tip" style="margin-top:6px">日结：按用工日期逐日结算，须设时薪或日薪；月结：按自然月整月结算，须设月薪；项目一次性结算：整期一口价，须设项目总包价。</div>
+      </el-form-item>
       <el-row :gutter="16">
-        <el-col :span="12"><el-form-item label="员工单价" required>
-          <div class="fj-seg">
+        <el-col :span="12"><el-form-item :label="fjForm.settleType === 'project' ? '项目总包价' : '员工单价'" required>
+          <div class="fj-seg" v-if="fjForm.settleType === 'daily'">
             <button type="button" :class="{ on: fjForm.priceType === '时薪' }" @click="fjForm.priceType = '时薪'">时薪</button>
             <button type="button" :class="{ on: fjForm.priceType === '日薪' }" @click="fjForm.priceType = '日薪'">日薪</button>
           </div>
           <div class="fj-field-line">
-            <el-input v-model="fjForm.price" placeholder="请输入员工单价" style="max-width:220px">
-              <span slot="append">{{ fjForm.priceType === '时薪' ? '元/小时' : '元/天' }}</span>
+            <el-input v-if="fjForm.settleType !== 'project'" v-model="fjForm.price" placeholder="请输入员工单价" style="max-width:220px">
+              <span slot="append">{{ fjForm.priceType === '时薪' ? '元/小时' : (fjForm.priceType === '日薪' ? '元/天' : '元/月') }}</span>
+            </el-input>
+            <el-input v-else v-model="fjForm.projectPrice" placeholder="请输入项目总包价" style="max-width:220px">
+              <span slot="append">元/整期</span>
             </el-input>
           </div>
         </el-form-item></el-col>
@@ -3213,7 +3224,9 @@
         </el-form-item></el-col>
       </el-row>
 
-      <div class="pc-tip" style="margin-top:12px">接单审核通过时按「员工单价 × 应做工时」冻结资金（不含商业险），可用余额不足将无法通过审核。</div>
+      <div v-if="fjForm.settleType === 'monthly'" class="pc-tip" style="margin-top:12px">月薪作为员工单价展示；员工接单审核通过后，商家不能修改该金额。审核通过时按「月薪 × 跨月数 − 商业险」整期冻结。</div>
+      <div v-else-if="fjForm.settleType === 'project'" class="pc-tip" style="margin-top:12px">项目总包价为整期一口价；审核通过时按「总包价 − 商业险」一次性冻结，结算时整期一张结算单。</div>
+      <div v-else class="pc-tip" style="margin-top:12px">接单审核通过时按「员工单价 × 应做工时 − 商业险」冻结资金，可用余额不足将无法通过审核；结算时按用工日期逐日结算。</div>
     </div>
 
     <div class="ef-footer">
@@ -3351,13 +3364,14 @@
       <template v-if="wrTab === 'apply'">
         <el-button size="small" type="primary" icon="el-icon-edit-outline" :disabled="!wrSelectedApply.length" @click="wrOpenAudit(wrSelectedApply)">批量审核<span v-if="wrSelectedApply.length">（{{ wrSelectedApply.length }}）</span></el-button>
       </template>
+      <el-button v-if="wrTab === 'settle'" size="small" type="primary" icon="el-icon-date" :disabled="!wrSelectedMonthSettle.length" @click="wrOpenBatchMonthlySettle">批量结算<span v-if="wrSelectedMonthSettle.length">（{{ wrSelectedMonthSettle.length }}）</span></el-button>
       <el-button v-if="wrTab === 'pay'" size="small" type="primary" icon="el-icon-wallet" :disabled="!wrSelectedPay.length" @click="wrOpenBatchPay">批量打款<span v-if="wrSelectedPay.length">（{{ wrSelectedPay.length }}）</span></el-button>
     </div>
 
     <el-table ref="wrTable" :key="wrTab" :data="wrPageRows" border stripe size="mini" row-key="id"
               style="width:100%" class="wr-table" @selection-change="wrOnSelect">
       <template slot="empty"><el-empty description="没有符合条件的用工记录" :image-size="72"></el-empty></template>
-      <el-table-column v-if="wrTab === 'apply' || wrTab === 'pay'" type="selection" width="38" align="center"></el-table-column>
+      <el-table-column v-if="wrTab === 'apply' || wrTab === 'pay' || wrTab === 'settle'" type="selection" width="38" align="center" :selectable="wrTab === 'settle' ? wrCanBatchSettle : undefined"></el-table-column>
       <el-table-column label="员工姓名" width="76" fixed="left" show-overflow-tooltip>
         <template slot-scope="{ row }"><span class="wr-name">{{ row.name }}</span></template>
       </el-table-column>
@@ -3385,7 +3399,7 @@
         </template>
       </el-table-column>
       <el-table-column label="员工单价" width="76" align="right">
-        <template slot-scope="{ row }"><span class="wr-price">{{ row.price }}</span><span class="wr-sub" style="margin:0"> 元/{{ row.priceType === '日薪' ? '天' : '时' }}</span></template>
+        <template slot-scope="{ row }"><span class="wr-price">{{ row.price }}</span><span class="wr-sub" style="margin:0"> 元/{{ row.priceType === '日薪' ? '天' : (row.priceType === '月薪' ? '月' : '时') }}</span></template>
       </el-table-column>
       <el-table-column v-if="wrTab === 'settle'" label="预计结算总金额" width="124" align="right">
         <template slot-scope="{ row }"><span class="wr-price">{{ fjMoney(wrEstimatedTotal(row)) }}</span></template>
@@ -3456,7 +3470,7 @@
     </el-table>
 
     <div class="bottom-bar">
-      <template v-if="wrTab === 'apply' || wrTab === 'pay'">
+      <template v-if="wrTab === 'apply' || wrTab === 'pay' || wrTab === 'settle'">
         <span class="selected-info">已选 <span class="num">{{ wrSelected.length }}</span> 条</span>
         <el-button type="text" size="mini" @click="wrClearSelect">清空选择</el-button>
       </template>
@@ -3480,7 +3494,7 @@
         <div class="l2">{{ wrCur.job }} · {{ wrCur.client }}</div>
         <div class="l3">
           <span>用工 {{ wrCur.days }} 天 · 每天 {{ wrCur.hours }} 小时</span>
-          <span>{{ wrCur.price }} 元/{{ wrCur.priceType === '日薪' ? '天' : '时' }}</span>
+          <span>{{ wrCur.price }} 元/{{ wrCur.priceType === '日薪' ? '天' : (wrCur.priceType === '月薪' ? '月' : '时') }}</span>
         </div>
       </div>
 
@@ -3520,7 +3534,7 @@
           <div><div class="k">用工日期</div><div class="v num">{{ wrDateFullList(wrCur) }}（{{ wrCur.days }} 天<span v-if="wrCur.gapped">，其中含间隔</span>）</div></div>
           <div><div class="k">工作时间</div><div class="v"><span class="wr-shift"><span v-for="s in wrShiftTags(wrCur)" :key="s">{{ s }}</span></span></div></div>
           <div><div class="k">每天工时</div><div class="v num">{{ wrCur.hours }} 小时</div></div>
-          <div><div class="k">用工单价</div><div class="v num">{{ wrCur.price }} 元/{{ wrCur.priceType === '日薪' ? '天' : '小时' }}</div></div>
+          <div><div class="k">用工单价</div><div class="v num">{{ wrCur.priceType === '项目价' ? '项目总包价 ' + wrCur.projectPrice + ' 元/整期' : (wrCur.price + ' 元/' + (wrCur.priceType === '日薪' ? '天' : (wrCur.priceType === '月薪' ? '月' : '小时'))) }}<el-tag v-if="wrSettleTagOf(wrCur)" class="dd-tag" :class="wrSettleTagOf(wrCur).cls" size="mini" disable-transitions style="margin-left:6px">{{ wrSettleTagOf(wrCur).text }}</el-tag></div></div>
           <div><div class="k">商业险</div><div class="v num">{{ wrCur.ins }} 元/天 × {{ wrCur.days }} 天 = {{ fjMoney(wrCur.ins * wrCur.days) }}</div></div>
         </div>
       </div>
@@ -3557,6 +3571,7 @@
                       <span class="net"><i class="k">员工实收金额</i><b>{{ fjMoney(stNetOf(s)) }}</b></span>
                     </div>
                     <span class="wr-tag st-tag" :class="stDisplayStatus(s).cls">{{ stDisplayStatus(s).label }}</span>
+                    <span v-if="stModeTag(s)" class="wr-tag st-tag" :class="stModeTag(s).cls">{{ stModeTag(s).text }}</span>
                   </div>
                   <div class="ln"><span>结算人：{{ s.auditedBy || '—' }}</span><span>结算时间：{{ wrFullTime(s.auditedAt) }}</span></div>
                   <div class="ln"><span>打款人：{{ s.paidBy || '—' }}</span><span>打款时间：{{ wrFullTime(s.paidAt) }}</span></div>
@@ -3607,7 +3622,7 @@
     <div v-if="wrAudit.mode === 'pass' && wrAudit.rows.length" class="wr-freeze">
       <div class="ln"><span class="k">{{ wrAudit.batch ? '本次冻结合计（' + wrAudit.rows.length + ' 条）' : '本次冻结金额' }}</span><b>{{ fjMoney(wrFreezeNeed) }}</b></div>
       <div class="ln"><span class="k">账户可用余额</span><b :class="{ 'is-short': wrFreezeShort > 0 }">{{ fjMoney(fjBalance) }}</b><el-button type="text" size="mini" @click="openFjRechargeDlg()">充值</el-button></div>
-      <div class="ln sub">冻结口径：员工单价 × 应做工时 − 商业险（3 元/天 × 天数），冻结后不随取消 / 驳回释放。</div>
+      <div class="ln sub">{{ wrFreezeRuleText(wrAudit.rows) }}，冻结后不随取消 / 驳回释放。</div>
       <div class="ln warn" v-if="wrFreezeShort > 0">余额不足，还差 {{ fjMoney(wrFreezeShort) }}，请先充值后再审核通过。</div>
     </div>
     <el-input v-if="wrAudit.mode === 'reject'" v-model="wrAudit.reason" type="textarea" :rows="3" maxlength="100" show-word-limit placeholder="请填写驳回理由，会显示在员工端接单记录中"></el-input>
@@ -3679,6 +3694,7 @@
               <span class="net"><i class="k">员工实收金额</i><b>{{ fjMoney(stNetOf(s)) }}</b></span>
             </div>
             <span class="wr-tag st-tag" :class="stDisplayStatus(s).cls">{{ stDisplayStatus(s).label }}</span>
+            <span v-if="stModeTag(s)" class="wr-tag st-tag" :class="stModeTag(s).cls">{{ stModeTag(s).text }}</span>
           </div>
           <div class="ln"><span>结算人：{{ s.auditedBy || '—' }}</span><span>结算时间：{{ wrFullTime(s.auditedAt) }}</span></div>
           <div class="ln"><span>打款人：{{ s.paidBy || '—' }}</span><span>打款时间：{{ wrFullTime(s.paidAt) }}</span></div>
@@ -3694,20 +3710,29 @@
 </div>
 
   <!-- 结算弹窗：选择要结算的日期（支持提前结算部分日期） -->
-  <el-dialog title="结算" :visible.sync="wrSettle.visible" width="640px" append-to-body :close-on-click-modal="false" custom-class="wr-settle-dlg">
+  <el-dialog title="提交结算" :visible.sync="wrSettle.visible" width="620px" append-to-body :close-on-click-modal="false" custom-class="wr-settle-dlg">
     <template v-if="wrSettle.row.id">
       <div class="wr-info-card">
         <div class="ic-main"><span class="ic-name">{{ wrSettle.row.name }}</span><span class="wr-tag doing">做工中</span></div>
         <div class="ic-sub">{{ wrSettle.row.job }} · {{ wrSettle.row.client }}</div>
         <div class="ic-grid">
           <div><span class="k">员工单价</span><b>{{ wrPriceText(wrSettle.row) }}</b></div>
-          <div><span class="k">用工工期</span><b>{{ wrSettle.row.days }} 天 · 每天 {{ wrSettle.row.hours }} 小时</b></div>
-          <div><span class="k">用工日期</span><b>{{ wrDateText(wrSettle.row) }}</b></div>
+          <template v-if="wrSettle.row.priceType !== '月薪'"><div><span class="k">用工工期</span><b>{{ wrSettle.row.days }} 天 · 每天 {{ wrSettle.row.hours }} 小时</b></div>
+          <div><span class="k">用工日期</span><b>{{ wrDateText(wrSettle.row) }}</b></div></template>
         </div>
       </div>
 
-      <div class="wr-form-sec">
-        <div class="wr-form-sec-t"><span class="idx">1</span>选择结算日期<span class="ex">可只勾选部分日期提前结算</span>
+      <div v-if="wrSettle.mode === 'monthly'" class="wr-form-sec">
+        <div class="wr-form-sec-t">月度结算</div>
+        <el-date-picker v-model="wrSettle.period" type="month" value-format="yyyy-MM" placeholder="选择结算月份" style="width:220px" @change="wrMonthlyPeriodChange"></el-date-picker>
+        <div class="wr-sub" style="margin-top:8px">默认按员工月薪 {{ fjMoney(wrSettle.row.price) }} 元结算，可根据实际情况调整。</div>
+      </div>
+      <div v-else-if="wrSettle.mode === 'project'" class="wr-form-sec">
+        <div class="wr-form-sec-t">项目一次性结算</div>
+        <div class="wr-sub">该岗位为项目一次性结算（总包价 {{ fjMoney(wrSettle.row.projectPrice) }}），将员工（{{ wrSettle.row.job }} · {{ wrSettle.row.client }}）剩余全部 {{ wrSettle.dates.length }} 天用工一次性结算，无需选择日期。</div>
+      </div>
+      <div v-else class="wr-form-sec">
+        <div class="wr-form-sec-t">选择结算日期<span class="ex">可只勾选部分日期提前结算</span>
           <span class="ops">
             <el-button type="text" size="mini" @click="wrSettlePickAll">全选</el-button>
             <el-button type="text" size="mini" @click="wrSettlePickNone">清空</el-button>
@@ -3719,24 +3744,55 @@
       </div>
 
       <div class="wr-form-sec">
-        <div class="wr-form-sec-t"><span class="idx">2</span>确认结算金额</div>
+        <div class="wr-form-sec-t">{{ wrSettle.mode === 'monthly' ? '月度结算金额' : (wrSettle.mode === 'project' ? '项目结算金额' : '工时结算金额') }}</div>
         <div class="wr-money-grid">
-          <div><span class="k">本次冻结金额</span><b>{{ fjMoney(wrSettleCap) }}</b></div>
+          <div><span class="k">{{ wrSettle.mode === 'monthly' && wrSettle.row.priceType === '月薪' ? '员工月薪' : '本次冻结金额' }}</span><b>{{ fjMoney(wrSettle.mode === 'monthly' && wrSettle.row.priceType === '月薪' ? wrSettle.row.price : wrSettleCap) }}</b></div>
           <div><span class="k">结算金额（可调整）</span>
-            <el-input-number v-model="wrSettle.amount" :min="0" :max="wrSettleCap" :precision="2" :step="10" controls-position="right" style="width:100%"></el-input-number>
+            <el-input-number v-model="wrSettle.amount" :min="0" :max="wrSettle.monthly ? undefined : wrSettleCap" :precision="2" :step="10" controls-position="right" style="width:100%"></el-input-number>
           </div>
-          <div><span class="k">退回金额</span><b class="back">{{ fjMoney(wrSettleBack) }}</b></div>
+          <div v-if="!wrSettle.monthly"><span class="k">退回金额</span><b class="back">{{ fjMoney(wrSettleBack) }}</b></div>
         </div>
       </div>
 
       <div class="wr-form-sec">
-        <div class="wr-form-sec-t"><span class="idx">3</span>结算说明<span class="ex">选填</span></div>
+        <div class="wr-form-sec-t">结算说明<span class="ex">选填</span></div>
         <el-input v-model="wrSettle.note" type="textarea" :rows="2" maxlength="100" show-word-limit placeholder="如按实做工时核减、补贴等说明"></el-input>
       </div>
     </template>
     <span slot="footer">
       <el-button size="small" @click="wrSettle.visible = false">取消</el-button>
       <el-button size="small" type="primary" @click="wrSubmitSettle">确认结算</el-button>
+    </span>
+  </el-dialog>
+
+  <el-dialog title="批量结算" :visible.sync="wrBatchMonthlySettle.visible" width="760px" append-to-body :close-on-click-modal="false">
+    <div class="wr-form-sec" style="margin-top:0">
+      <div class="wr-form-sec-t">批量结算类型<span class="ex">由岗位结算类型决定，所选员工类型不一致时不可混合提交</span></div>
+      <div><span class="wr-tag" :class="wrBatchSettleTag.cls">{{ wrBatchSettleTag.text }}</span><span class="wr-sub" style="margin-left:8px">{{ wrBatchSettleTag.desc }}</span></div>
+    </div>
+    <div v-if="wrBatchMonthlySettle.mode === 'monthly'" class="wr-form-sec">
+      <div class="wr-form-sec-t">结算月份</div>
+      <el-date-picker v-model="wrBatchMonthlySettle.period" type="month" value-format="yyyy-MM" placeholder="选择结算月份" style="width:220px"></el-date-picker>
+    </div>
+    <div class="wr-form-sec">
+      <div class="wr-form-sec-t">员工清单<span class="ex">金额按员工月薪单价计算，批量结算不支持逐人改价</span></div>
+      <el-table :data="wrBatchMonthlySettle.rows" border stripe size="mini" max-height="280">
+        <el-table-column prop="name" label="员工" width="110"></el-table-column>
+        <el-table-column prop="client" label="用工单位" min-width="180" show-overflow-tooltip></el-table-column>
+        <el-table-column prop="job" label="岗位" width="110"></el-table-column>
+        <el-table-column :label="wrBatchMonthlySettle.mode === 'monthly' ? '本月结算金额' : '整期结算金额'" width="130" align="right"><template slot-scope="{ row }">{{ fjMoney(wrBatchRowAmount(row)) }} 元</template></el-table-column>
+        <el-table-column v-if="wrBatchMonthlySettle.mode === 'monthly'" label="本月状态" width="130"><template slot-scope="{ row }"><span :class="wrMonthlyRowCanSettle(row, wrBatchMonthlySettle.period) ? 'wr-tag pass' : 'wr-tag review'">{{ wrMonthlyRowCanSettle(row, wrBatchMonthlySettle.period) ? '可结算' : wrMonthlyConflictText(row, wrBatchMonthlySettle.period) }}</span></template></el-table-column>
+        <el-table-column v-else label="剩余用工日期" width="110" align="center"><template slot-scope="{ row }">{{ wrOpenDatesOf(row).length }} 天</template></el-table-column>
+      </el-table>
+      <div v-if="wrBatchMonthlySettle.rows.length" class="wr-audit-sum" style="margin-top:10px">
+        <div>共 <b>{{ wrBatchMonthlySettle.rows.length }}</b> 名员工，结算合计 <b>{{ fjMoney(wrBatchMonthlyTotal) }}</b> 元（资金已在接单审核时冻结，不重复扣款）</div>
+        <div v-if="wrBatchMonthlyInvalid.length" style="color:var(--ad-error);margin-top:4px">{{ wrBatchMonthlyInvalid.join('、') }}；请调整月份或选择员工后再提交</div>
+        <div v-else>账户可用余额 {{ fjMoney(fjBalance) }} 元</div>
+      </div>
+    </div>
+    <span slot="footer">
+      <el-button size="small" @click="wrBatchMonthlySettle.visible = false">取消</el-button>
+      <el-button size="small" type="primary" :disabled="!wrBatchMonthlyCanSubmit" @click="wrSubmitBatchMonthlySettle">{{ wrBatchMonthlySettle.mode === 'monthly' ? '批量提交月结审核' : '批量提交项目结算审核' }}</el-button>
     </span>
   </el-dialog>
 
@@ -5414,32 +5470,30 @@
         <el-col :span="6"><el-form-item label="身份证号"><el-input v-model="taxRecordFilter.idcard" placeholder="请输入身份证号" clearable @keyup.enter.native="taxRecordSearch"></el-input></el-form-item></el-col>
         <el-col :span="6"><el-form-item label="手机号"><el-input v-model="taxRecordFilter.phone" placeholder="请输入手机号" clearable @keyup.enter.native="taxRecordSearch"></el-input></el-form-item></el-col>
         <el-col :span="6"><el-form-item label="所属月份"><el-date-picker v-model="taxRecordFilter.month" type="month" value-format="yyyy-MM" placeholder="全部"></el-date-picker></el-form-item></el-col>
-        <el-col :span="6"><el-form-item label="完税状态"><el-select v-model="taxRecordFilter.status" placeholder="全部" clearable><el-option label="已完税" value="已完税"></el-option><el-option label="待申报" value="待申报"></el-option></el-select></el-form-item></el-col>
+        <el-col :span="6"><el-form-item label="申报状态"><el-select v-model="taxRecordFilter.status" placeholder="全部" clearable><el-option label="已申报" value="已申报"></el-option><el-option label="未申报" value="未申报"></el-option></el-select></el-form-item></el-col>
       </el-row>
     </el-form>
     <div class="fund-toolbar">
-      <el-button size="small" icon="el-icon-download" class="tax-export-btn" :disabled="!taxRecordSelected.length" @click="taxRecordExportAll">批量下载完税凭证<span v-if="taxRecordSelected.length">（{{ taxRecordSelected.length }}）</span></el-button>
+      <el-button size="small" icon="el-icon-download" @click="taxRecordExport">导出</el-button>
       <div class="right">
         <el-button size="small" type="primary" @click="taxRecordSearch">查询</el-button>
         <el-button size="small" @click="taxRecordReset">重置</el-button>
       </div>
     </div>
-    <el-table ref="taxRecordTable" :data="taxRecordPaged" border stripe size="mini" row-key="id" empty-text="没有符合条件的完税记录" style="width:100%" @selection-change="taxRecordOnSelect">
-      <el-table-column type="selection" width="42" align="center" fixed="left" :selectable="taxRecordSelectable"></el-table-column>
+    <el-table ref="taxRecordTable" :data="taxRecordPaged" border stripe size="mini" row-key="id" empty-text="没有符合条件的完税记录" style="width:100%">
       <el-table-column label="ID" min-width="150"><template slot-scope="{ row }"><span class="fund-no">{{ row.id }}</span></template></el-table-column>
-      <el-table-column label="员工姓名" min-width="100"><template slot-scope="{ row }"><span class="wr-name">{{ row.name }}</span></template></el-table-column>
-      <el-table-column label="性别" min-width="70" align="center"><template slot-scope="{ row }"><span>{{ row.gender || '—' }}</span></template></el-table-column>
-      <el-table-column label="手机号" min-width="130"><template slot-scope="{ row }"><span class="wr-sub">{{ row.phone || '—' }}</span></template></el-table-column>
-      <el-table-column label="身份证号" min-width="180"><template slot-scope="{ row }"><span class="tax-idcard">{{ row.idcard || '—' }}</span></template></el-table-column>
-      <el-table-column label="所属月份" min-width="100" align="center" prop="month"></el-table-column>
-      <el-table-column label="结算金额" min-width="110" align="right"><template slot-scope="{ row }"><span class="wr-price">{{ fjMoney(row.amount) }}</span></template></el-table-column>
-      <el-table-column label="预扣个税" min-width="110" align="right"><template slot-scope="{ row }"><span class="fund-money out">{{ fjMoney(row.tax) }}</span></template></el-table-column>
-      <el-table-column label="状态" min-width="90" align="center"><template slot-scope="{ row }"><span class="wr-tag" :class="row.status === '已完税' ? 'pass' : 'wait'">{{ row.status }}</span></template></el-table-column>
-      <el-table-column label="操作" width="110" align="center" fixed="right">
-        <template slot-scope="{ row }">
-          <el-button type="text" size="mini" icon="el-icon-download" :disabled="row.status !== '已完税'" @click="taxRecordDownload(row)">下载凭证</el-button>
-        </template>
-      </el-table-column>
+      <el-table-column label="员工姓名" min-width="96"><template slot-scope="{ row }"><span class="wr-name">{{ row.name }}</span></template></el-table-column>
+      <el-table-column label="性别" min-width="62" align="center"><template slot-scope="{ row }"><span>{{ row.gender || '—' }}</span></template></el-table-column>
+      <el-table-column label="手机号" min-width="124"><template slot-scope="{ row }"><span class="wr-sub">{{ row.phone || '—' }}</span></template></el-table-column>
+      <el-table-column label="身份证号" min-width="176"><template slot-scope="{ row }"><span class="tax-idcard">{{ row.idcard || '—' }}</span></template></el-table-column>
+      <el-table-column label="所属月份" min-width="92" align="center" prop="month"></el-table-column>
+      <el-table-column label="结算金额" min-width="104" align="right"><template slot-scope="{ row }"><span class="wr-price">{{ fjMoney(row.amount) }}</span></template></el-table-column>
+      <el-table-column label="预扣个税" min-width="96" align="right"><template slot-scope="{ row }"><span class="fund-money out">{{ fjMoney(row.tax) }}</span></template></el-table-column>
+      <el-table-column label="应纳税所得额" min-width="126" align="right"><template slot-scope="{ row }"><span class="wr-price">{{ fjMoney(row.taxable) }}</span></template></el-table-column>
+      <el-table-column label="应纳税额" min-width="104" align="right"><template slot-scope="{ row }"><span class="fund-money out">{{ fjMoney(row.due) }}</span></template></el-table-column>
+      <el-table-column label="已缴税额" min-width="100" align="right"><template slot-scope="{ row }"><span class="fund-money">{{ fjMoney(row.paid) }}</span></template></el-table-column>
+      <el-table-column label="应补/退税额" min-width="118" align="right"><template slot-scope="{ row }"><span class="fund-money" :class="taxDeltaCls(row)">{{ taxDeltaText(row) }}</span></template></el-table-column>
+      <el-table-column label="状态" min-width="88" align="center"><template slot-scope="{ row }"><span class="wr-tag" :class="row.status === '已申报' ? 'pass' : 'wait'">{{ row.status }}</span></template></el-table-column>
     </el-table>
     <div class="bottom-bar">
       <el-pagination class="list-pager" background layout="total, sizes, prev, pager, next, jumper" :total="taxRecordFiltered.length" :page-size.sync="taxRecordPageSize" :current-page.sync="taxRecordPage" :page-sizes="[10, 20, 50]" @current-change="taxRecordPageChange" @size-change="taxRecordPageChange"></el-pagination>
@@ -8053,6 +8107,8 @@ const FJ_SEED = [
   ['焊工',     '鄂州三安光电有限公司',       '武汉永辉科技有限公司',       '2026-11-01~2027-01-31', 25, '仅限男性', '22~50岁', '时薪', 38, true,  '审核通过', '朱轩均',  '',                 '朱轩均',  '2026-10-21 09:48'],
   ['搬运工',   '武汉联想产业基地',           '深圳市天马人力资源服务有限公司', '15天',      40,  '仅限男性', '不限',    '日薪', 230, false, '审核中',   '',       '',                 '刘经理',  '2026-10-20 14:55'],
   ['夜班巡检', '深圳市华工新能源服务有限公司', '深圳市云智工网络科技有限公司', '2026-11-15~2026-12-15', 6, '性别不限', '不限', '时薪', 30, false, '编辑中',   '',       '',                 '王秋玲',  '2026-10-19 19:30'],
+  ['展台搭建一期', '深圳市智灵工科技有限公司', '武汉永辉科技有限公司', '2026-11-20~2026-11-30', 8, '性别不限', '不限', '项目价', 9600, true, '审核通过', '测试2号', '', '测试2号', '2026-10-18 11:20'],
+  ['仓库搬迁专项', '深圳市佳润洗涤服务有限公司', '深圳市天地劳务派遣有限公司', '2026-11-22~2026-11-25', 10, '性别不限', '不限', '项目价', 5600, true, '审核中', '冯国鲜', '', '冯国鲜', '2026-10-17 15:40'],
 ];
 
 function fjBlankFilter() { return { client: '', employer: '', name: '', shelf: '', audit: '', publisher: '', range: [] }; }
@@ -8062,6 +8118,7 @@ function fjBlankForm() {
     headcountMode: 'fixed', headcount: '',
     gender: '性别不限',
     ageMode: 'specify', ageMin: '16', ageMax: '60',
+    settleType: 'daily', projectPrice: '',
     priceType: '时薪', price: '',
     durationMode: 'custom', dateRange: [], durationDays: '',
     workStart: '', workEnd: '',
@@ -8080,8 +8137,11 @@ function fjRawRow(seed, i) {
   const wd = fjParseWorkDate(seed[3]);
   const age = String(seed[6] || '不限');
   const am = age.match(/^(\d+)~(\d+)岁$/);
+  // 结算类型：月薪岗位 → 月结；project 标记 → 项目一次性结算；其余 → 日结
+  const settleType = seed[7] === '月薪' ? 'monthly' : (seed[7] === '项目价' ? 'project' : 'daily');
   return {
     id: FJ_IDS[i], name: seed[0], client: seed[1], employer: seed[2], workDate: seed[3],
+    settleType: settleType, projectPrice: seed[7] === '项目价' ? Number(seed[8]) || 0 : 0,
     headcount: seed[4], gender: seed[5], age: age, priceType: seed[7], price: seed[8],
     on: !!seed[9], audit: seed[10], auditor: seed[11], rejectReason: seed[12],
     reviewAt: '', reviewNote: '', auditAt: '', rejectedAt: '',
@@ -8101,9 +8161,15 @@ function fjDateText(r) { return (r && r.workDate) || '—'; }
 function fjHeadcountText(r) { return !r || r.headcount === '' || r.headcount == null ? '—' : r.headcount; }
 function fjAgeText(r) { return (r && r.age) || '不限'; }
 function fjGenderText(r) { return !r || !r.gender || r.gender === '性别不限' ? '不限' : r.gender; }
+// 结算类型标签文本 / 样式
+function fjSettleTag(r) {
+  const v = r && (r.settleType || (r.priceType === '月薪' ? 'monthly' : 'daily'));
+  return { daily: { text: '日结', cls: 'doing' }, monthly: { text: '月结', cls: 'review' }, project: { text: '项目一次性结算', cls: 'pass' } }[v] || null;
+}
 function fjPriceText(r) {
   if (!r || !r.priceType) return '—';
-  return r.priceType + '：' + (r.price === '' || r.price == null ? '—' : r.price) + (r.priceType === '时薪' ? '元/小时' : '元/天');
+  if (r.priceType === '项目价') return '项目总包价：' + (r.projectPrice || r.price || '—') + ' 元/整期';
+  return r.priceType + '：' + (r.price === '' || r.price == null ? '—' : r.price) + (r.priceType === '时薪' ? '元/小时' : (r.priceType === '日薪' ? '元/天' : '元/月'));
 }
 function fjWorkTimeText(r) {
   if (!r) return '—';
@@ -8218,8 +8284,10 @@ function fjToggleOn(row, val) {
 function fjFormFromRow(r) {
   const f = fjBlankForm();
   ['client', 'employer', 'name', 'headcountMode', 'gender', 'ageMode', 'ageMin', 'ageMax',
-   'priceType', 'durationMode', 'durationDays',
+   'priceType', 'durationMode', 'durationDays', 'settleType',
    'insurance', 'clockRange', 'intro', 'address', 'contact', 'contactPhone'].forEach(k => { f[k] = r[k]; });
+  f.settleType = r.settleType || 'daily';
+  f.projectPrice = r.projectPrice === '' || r.projectPrice == null ? '' : String(r.projectPrice);
   f.headcount = r.headcount === '' || r.headcount == null ? '' : String(r.headcount);
   f.price = r.price === '' || r.price == null ? '' : String(r.price);
   f.dateRange = (r.dateRange || []).slice();
@@ -8237,8 +8305,10 @@ function fjFormFromRow(r) {
 function fjRowFromForm(f, base) {
   const r = Object.assign({}, base || {});
   ['client', 'employer', 'name', 'headcountMode', 'gender', 'ageMode', 'ageMin', 'ageMax',
-   'priceType', 'durationMode', 'durationDays',
+   'priceType', 'durationMode', 'durationDays', 'settleType',
    'insurance', 'clockRange', 'intro', 'address', 'contact', 'contactPhone'].forEach(k => { r[k] = f[k]; });
+  r.settleType = f.settleType || 'daily';
+  r.projectPrice = Number(f.projectPrice || 0);
   r.headcount = f.headcountMode === 'unlimited' ? '' : Number(f.headcount || 0);
   r.price = Number(f.price || 0);
   r.age = f.ageMode === 'unlimited' ? '不限' : f.ageMin + '~' + f.ageMax + '岁';
@@ -8255,6 +8325,14 @@ function fjRowFromForm(f, base) {
   r.dateRange = (f.dateRange || []).slice();
   return r;
 }
+// 切换结算类型：日结默认时薪、月结自动切月薪、项目结清空单价
+function fjSettleTypeChange(v) {
+  const f = VM.fjForm;
+  f.settleType = v;
+  if (v === 'daily' && f.priceType === '月薪') f.priceType = '时薪';
+  if (v === 'monthly') f.priceType = '月薪';
+  if (v === 'project') f.price = '';
+}
 function fjValidate() {
   const f = VM.fjForm;
   if (!f.client) return '请选择用工单位';
@@ -8264,7 +8342,14 @@ function fjValidate() {
     if (!(Number(f.ageMin) > 0) || !(Number(f.ageMax) > 0)) return '请输入正确的年龄范围';
     if (Number(f.ageMin) > Number(f.ageMax)) return '最小年龄不能大于最大年龄';
   }
-  if (!(Number(f.price) > 0)) return '请输入正确的员工单价';
+  if (!f.settleType) return '请选择结算类型';
+  if (f.settleType === 'daily') {
+    if (!(Number(f.price) > 0)) return '请输入正确的员工单价';
+  } else if (f.settleType === 'monthly') {
+    if (!(Number(f.price) > 0)) return '月结岗位请输入正确的月薪';
+  } else if (f.settleType === 'project') {
+    if (!(Number(f.projectPrice) > 0)) return '项目结岗位请输入正确的项目总包价';
+  }
   if (!f.dateRange || f.dateRange.length !== 2 || !f.dateRange[0] || !f.dateRange[1]) return '请选择用工日期';
   if (f.dateRange[1] < f.dateRange[0]) return '结束日期不能早于开始日期';
   if (!(f.workTimes || []).some(t => t && t.start && t.end)) return '请选择工作时间';
@@ -8313,6 +8398,31 @@ function taxFullIdCard(n) {
   const tail = String(100 + (seq * 37) % 900);
   return taxIdCardCheck(area + y + m + d + tail);
 }
+// ===== 完税记录：个税申报口径 =====
+// 应纳税所得额：劳务报酬所得减除费用（每次收入 ≤ 4000 元减 800 元，> 4000 元减 20%）
+function taxTaxableIncome(amount) {
+  const a = Number(amount) || 0;
+  if (a <= 0) return 0;
+  return a <= 4000 ? fundRound(Math.max(0, a - 800)) : fundRound(a * 0.8);
+}
+// 应纳税额：劳务报酬预扣率表（三级超额累进：20% / 30% 速算 2000 / 40% 速算 7000）
+function taxDueOf(amount) {
+  const t = taxTaxableIncome(amount);
+  if (t <= 0) return 0;
+  if (t <= 20000) return fundRound(t * 0.2);
+  if (t <= 50000) return fundRound(t * 0.3 - 2000);
+  return fundRound(t * 0.4 - 7000);
+}
+// 应补/退税额展示：只显示金额不带正负号，补缴（红）/ 退税（绿）/ 0（灰）由颜色区分
+function taxDeltaText(row) {
+  const d = Number(row && row.delta) || 0;
+  return fjMoney(Math.abs(d));
+}
+function taxDeltaCls(row) {
+  const d = Number(row && row.delta) || 0;
+  if (Math.abs(d) < 0.005) return 'zero';
+  return d > 0 ? 'out' : 'back';
+}
 function taxRecordBuild() {
   const out = [];
   const wrOf = function (s) {
@@ -8323,6 +8433,8 @@ function taxRecordBuild() {
     if (!(tax > 0)) return;
     const wr = wrOf(s);
     __taxRecordSeq += 1;
+    const amount = fundRound(s.amount);
+    const taxable = taxTaxableIncome(amount), due = taxDueOf(amount);
     out.push({
       id: 'WS' + String(s.paidAt || s.auditedAt || '').replace(/[^0-9]/g, '').slice(0, 8) + String(__taxRecordSeq).padStart(3, '0'),
       name: s.name || '',
@@ -8331,22 +8443,35 @@ function taxRecordBuild() {
       idcard: taxFullIdCard(s.wrId),
       client: s.client || '',
       month: String(s.paidAt || s.auditedAt || '').slice(0, 7),
-      amount: fundRound(s.amount), tax: tax,
-      status: '已完税',
+      amount: amount, tax: tax,
+      taxable: taxable, due: due,
+      paid: due,                             // 已申报 = 申报结清，已缴税额等于应纳税额
+      delta: 0,                              // 应补/退税额 = 应纳税额 − 已缴税额
+      status: '已申报',
       wrId: s.wrId,
     });
   });
-  // 演示补一条待申报
-  out.push({
-    id: 'WS20261120001', name: '董伟', gender: '男', phone: '13800138001', idcard: taxFullIdCard(24),
-    client: '武汉天马微电子有限公司', month: '2026-11',
-    amount: 480, tax: fundRound(480 * ST_TAX_RATE), status: '待申报', wrId: '',
-  });
+  // 演示补两条未申报：一条退税（金额小于减除费用，应纳税额 0）、一条补税（应纳税额高于预扣的 3%）
+  function taxDemoRow(id, name, gender, phone, seq, month, amount, status) {
+    const tax = fundRound(amount * ST_TAX_RATE);
+    const taxable = taxTaxableIncome(amount), due = taxDueOf(amount);
+    return {
+      id: id, name: name, gender: gender, phone: phone, idcard: taxFullIdCard(seq),
+      client: '武汉天马微电子有限公司', month: month,
+      amount: amount, tax: tax,
+      taxable: taxable, due: due,
+      paid: status === '已申报' ? due : tax,   // 已申报 = 申报结清；未申报 = 只有发放时代扣的预扣个税
+      delta: status === '已申报' ? 0 : fundRound(due - tax),
+      status: status, wrId: '',
+    };
+  }
+  out.push(taxDemoRow('WS20261120001', '董伟', '男', '13800138001', 24, '2026-11', 480, '未申报'));
+  out.push(taxDemoRow('WS20261120002', '王建国', '男', '13900139002', 31, '2026-11', 12000, '未申报'));
   return out;
 }
-// 仅「已完税」可勾选（待申报尚未生成完税凭证，不能下载）
+// 完税记录是否已申报完成（导出 / 明细判断用）
 function taxRecordSelectable(row) {
-  return !!row && row.status === '已完税';
+  return !!row && row.status === '已申报';
 }
 function taxBlankFilter() { return { name: '', idcard: '', phone: '', month: '', status: '', client: '' }; }
 
@@ -8863,7 +8988,13 @@ function fundFlowNoteText(row) {
     .replace(/解冻/g, '释放预扣')
     .replace(/冻结/g, '预扣');
 }
+// 结算打款流水备注：月结 / 项目一次性结算单追加模式标识
 function fundFlowSettleNote(r) {
+  if (r && r.settlementMode === 'monthly') return fundFlowSettleBase(r) + '（' + (r.period || '') + ' 月结）';
+  if (r && r.settlementMode === 'project') return fundFlowSettleBase(r) + '（项目一次性结算）';
+  return fundFlowSettleBase(r);
+}
+function fundFlowSettleBase(r) {
   return '给' + (r.name || '员工') + '支付了' + fundFlowJobText(r) + '的用工款，结算日期：' + fundFlowWorkDates(r);
 }
 function fundFlowReleaseNote(r, expected, actual, released, cancelled) {
@@ -9101,38 +9232,22 @@ function fundSeed() {
     return t !== 0 ? t : String(a.id).localeCompare(String(b.id));   // 同一时刻：先转付、后退回
   });
 }
-// 清空勾选（分页 / 筛选 / 重置时调用，避免旧勾选残留使批量按钮一直高亮）
-function taxRecordClearSelect() {
-  VM.taxRecordSelected = [];
-  if (VM.$refs.taxRecordTable) VM.$refs.taxRecordTable.clearSelection();
-}
-// ===== 完税记录：筛选 / 分页 / 演示下载 =====
+// ===== 完税记录：筛选 / 分页 / 导出 =====
 function taxRecordSearch() {
   VM.taxRecordQuery = Object.assign({}, VM.taxRecordFilter);
   VM.taxRecordPage = 1;
-  taxRecordClearSelect();
 }
 function taxRecordReset() {
   VM.taxRecordFilter = taxBlankFilter();
   VM.taxRecordQuery = taxBlankFilter();
   VM.taxRecordPage = 1;
-  taxRecordClearSelect();
 }
-// 翻页时也清空勾选，保持「勾选 → 批量下载」口径清晰
-function taxRecordPageChange() { taxRecordClearSelect(); }
-// 下载完税凭证：仅「已完税」可下载；演示交互，只提示不真正下载
-function taxRecordDownload(row) {
-  if (!row) return;
-  if (row.status !== '已完税') { VM.$message.warning('待申报的完税记录暂不可下载，申报完成后可下载凭证'); return; }
-  showToast('已生成完税凭证：' + (row.name || '员工') + ' · ' + (row.month || '') + '（演示环境，不实际下载文件）');
-}
-// 勾选：记录当前选中的完税记录
-function taxRecordOnSelect(rows) { VM.taxRecordSelected = rows; }
-// 批量下载：按勾选的记录生成；未勾选时提示先选择，待申报记录自动跳过
-function taxRecordExportAll() {
-  const rows = (VM.taxRecordSelected || []).filter(r => r.status === '已完税');
-  if (!rows.length) { VM.$message.warning('请先勾选已完税的记录再下载'); return; }
-  showToast('已批量生成 ' + rows.length + ' 份完税凭证（演示环境，不实际下载文件）');
+function taxRecordPageChange() { VM.taxRecordPage = VM.taxRecordPage; }
+// 导出：按当前筛选结果导出申报明细（演示环境只提示，不真正生成文件）
+function taxRecordExport() {
+  const rows = VM.taxRecordFiltered || [];
+  if (!rows.length) { VM.$message.warning('没有可导出的完税记录'); return; }
+  showToast('已导出 ' + rows.length + ' 条完税记录申报明细（演示环境，不实际生成文件）');
 }
 function fundTabChange() { VM.fundRechargePage = 1; VM.fundFlowPage = 1; }
 function fundSearch() {
@@ -9565,6 +9680,15 @@ function wrUnsettledDatesOf(r) {
   const done = wrSettledDatesOf(r);
   return (r && r.dates ? r.dates : []).filter(d => done.indexOf(d) < 0);
 }
+// 未打款日期 = 尚未进入任何结算单的日期 + 待审核结算单覆盖的日期（金额未锁定，仍可改单）
+// 用于月结 / 项目一次性结算：待打款及已打款日期不可再用
+function wrOpenDatesOf(r) {
+  const locked = [];
+  wrStSettlementsOf(r).forEach(s => {
+    if (s.status === '待打款' || s.status === '已结算') (s.dates || []).forEach(d => { if (locked.indexOf(d) < 0) locked.push(d); });
+  });
+  return ((r && r.dates) || []).filter(d => locked.indexOf(d) < 0);
+}
 function wrAllDatesSettled(r) {
   const ds = (r && r.dates) || [];
   const done = wrSettledDatesOf(r);
@@ -9639,8 +9763,15 @@ const WR_SEED = [
   // ===== 演示补充数据：多次结算 / 已延长工期 / 已结算含退回 / 打款驳回后待审核 =====
   ['宋文杰', '男', '13599882201', '深圳市华工新能源服务有限公司', '深圳市天地劳务派遣有限公司', '装配普工', '2026-11-17', 5, '08:00-18:00', 8, '时薪', 30, 36, 'T+1 发放', '单次结算：500元', '测试2号', '审核通过', '', '2026-11-15 10:12:33', '2026-11-15 14:20:05', '测试2号', '', 0, 0, ''],
   ['梁晓峰', '男', '13711223344', '武汉天马微电子有限公司', '武汉永辉科技有限公司', '质检员', '2026-11-18', 3, '08:30-18:30', 10, '时薪', 26, 31, '每周五结算', '小时结算：1元/小时', '王秋玲', '审核通过', '', '2026-11-16 09:30:18', '2026-11-16 11:05:42', '王秋玲', '', 0, 0, ''],
+  // 长期月薪演示员工：2026-10 至 2026-12 在岗，用于单人及批量月结演示
+  ['赵明远', '男', '13688001101', '武汉华星光电技术有限公司', '武汉永辉科技有限公司', '质检员', '2026-10-01', 92, '08:30-17:30', 8, '月薪', 7200, 8800, '次月10号发薪', '不设置', '刘经理', '审核通过', '', '2026-09-28 09:20:00', '2026-09-28 10:05:00', '刘经理', '', 0, 0, ''],
+  ['周晓雯', '女', '13688001102', '武汉天马微电子有限公司', '武汉永辉科技有限公司', '贴片作业员', '2026-10-01', 92, '08:00-17:00', 8, '月薪', 6800, 8300, '次月10号发薪', '不设置', '王秋玲', '审核通过', '', '2026-09-28 10:15:00', '2026-09-28 11:00:00', '王秋玲', '', 0, 0, ''],
+  ['陈立新', '男', '13688001103', '深圳市大地半导体科技有限公司', '深圳市天地劳务派遣有限公司', 'CNC操作工', '2026-10-01', 92, '08:00-17:00', 8, '月薪', 8500, 10200, '次月10号发薪', '不设置', '朱轩均', '审核通过', '', '2026-09-28 11:10:00', '2026-09-28 11:50:00', '朱轩均', '', 0, 0, ''],
+  ['林小满', '女', '13688001104', '深圳市佳润洗涤服务有限公司', '深圳市智灵工科技有限公司', '保洁', '2026-10-01', 92, '08:00-17:00', 8, '月薪', 5600, 7000, '次月10号发薪', '不设置', '冯国鲜', '审核通过', '', '2026-09-28 13:20:00', '2026-09-28 14:05:00', '冯国鲜', '', 0, 0, ''],
   ['许文静', '女', '13655667788', '深圳市佳润洗涤服务有限公司', '深圳市云智工网络科技有限公司', '保洁', '2026-11-10', 5, '08:00-14:00', 6, '时薪', 26, 30, '次月10号发薪', '小时结算：1元/小时', '冯国鲜', '审核通过', '', '2026-11-08 13:20:11', '2026-11-08 15:40:27', '冯国鲜', '', 0, 0, ''],
   ['韩雪', '女', '13866779900', '鄂州三安光电有限公司', '深圳市智灵工科技有限公司', '包装工', '2026-11-19', 3, '08:00-16:00', 8, '时薪', 28, 34, 'T+1 发放', '单次结算：500元', '刘经理', '审核通过', '', '2026-11-17 16:22:40', '2026-11-17 18:10:19', '刘经理', '', 0, 0, ''],
+  // 项目一次性结算演示：岗位为「展台搭建一期」（项目价 3200，price 列存总包价）
+  ['宋展鹏', '男', '13755667788', '武汉永辉科技有限公司', '深圳市天地劳务派遣有限公司', '展台搭建一期', '2026-11-20', 4, '08:30-18:30', 9, '项目价', 3200, 3800, '项目完成结算', '不设置', '测试2号', '审核通过', '', '2026-11-19 09:40:11', '2026-11-19 10:30:25', '测试2号', '2026-11-23 17:50:00', 4, 0, ''],
 ];
 function wrAddDays(start, n) {
   const p = String(start || '').split('-').map(Number);
@@ -9683,6 +9814,15 @@ function wrBuildRows() {
       applyAt: s[18], auditAt: s[19] || '', auditor: s[20] || '', submittedAt: s[21] || '',
       photoDays: s[22] || 0, skipDay: s[23] || 0, skipNote: s[24] || '', ins: 3,
     };
+    // 结算类型：优先按 priceType 语义（月薪→月结、项目价→项目结、其余→日结），岗位匹配结果做交叉修正
+    // （工资口径是记录自身属性，比岗位匹配更可靠；匹配岗位仅当其结算类型与 priceType 语义一致时采纳）
+    const byPriceType = s[10] === '月薪' ? 'monthly' : (s[10] === '项目价' ? 'project' : 'daily');
+    const job = ((VM && VM.fjAll) || FJ_RAW || []).find(x => x.name === s[5]);
+    const jobType = job ? job.settleType : '';
+    o.settleType = (jobType && jobType === byPriceType) ? jobType : byPriceType;
+    o.projectPrice = o.settleType === 'project'
+      ? (job && job.projectPrice ? job.projectPrice : fundRound(Number(o.price) || 0))
+      : 0;
     const gaps = WR_GAPS[i] || [], total = Number(o.days) || 1, dates = [];
     for (let k = 1; k <= total; k++) { if (gaps.indexOf(k) < 0) dates.push(wrAddDays(o.start, k - 1)); }
     if (WR_SHIFTS[i]) o.shift = WR_SHIFTS[i];                 // 多时段排班
@@ -9701,7 +9841,9 @@ function wrBuildRows() {
     o.end = dates.length ? dates[dates.length - 1] : o.start;
     if (s[16] === '审核通过') {
       o.actualQty = wrActualQty(o);
-      o.actualAmount = Math.round((Number(o.price) * o.actualQty - wrInsTotal(o, o.days)) * 100) / 100;
+      o.actualAmount = wrSettleTypeOf(o) === 'project'
+        ? fundRound((Number(o.projectPrice) || 0) - wrInsTotal(o, o.days))
+        : (o.priceType === '月薪' ? fundRound(o.price) : Math.round((Number(o.price) * o.actualQty - wrInsTotal(o, o.days)) * 100) / 100);
     }
     return o;
   });
@@ -9762,7 +9904,7 @@ function wrDatePart(t) { const s = wrPadTime(t); return s ? s.slice(0, 10) : '�
 function wrTimePart(t) { const s = wrPadTime(t); return s ? s.slice(11, 19) : ''; }
 function wrShortTime(t) { return wrFullTime(t); }
 function wrCls(s) { return s === '审核通过' ? 'pass' : (s === '审核驳回' ? 'fail' : (s === '已取消' ? 'cancel' : 'wait')); }
-function wrPriceText(r) { return r.price + ' 元/' + (r.priceType === '日薪' ? '天' : '小时'); }
+function wrPriceText(r) { return r.price + ' 元/' + (r.priceType === '日薪' ? '天' : (r.priceType === '月薪' ? '月' : '小时')); }
 function wrQty(r) { return r.priceType === '日薪' ? Number(r.days) : Number(r.hours) * Number(r.days); }
 // 实做工时：已核定取 actualQty；否则按排班天数扣减未完成天（skipDay 请假/未上岗）
 function wrActualQty(r) {
@@ -9770,7 +9912,16 @@ function wrActualQty(r) {
   const days = Math.max(0, Number(r.days) - (r.skipDay ? 1 : 0));
   return r.priceType === '日薪' ? days : days * Number(r.hours);
 }
-function wrCalcAmount(r) { return Math.round(Number(r.price) * wrQty(r) * 100) / 100; }
+// 跨月数：用工日期涉及的自然月数（月薪整期冻结 / 结算口径）
+function wrMonthSpan(r) {
+  const ds = ((r && r.dates) || []).map(d => String(d).slice(0, 7)).filter(Boolean);
+  return ds.length ? new Set(ds).size : 1;
+}
+function wrCalcAmount(r) {
+  if (!r) return 0;
+  if (r.priceType === '月薪') return fundRound(Number(r.price) * wrMonthSpan(r));   // 月薪 × 跨月数
+  return Math.round(Number(r.price) * wrQty(r) * 100) / 100;
+}
 function wrAmount(r) { return r && r.actualAmount != null ? Number(r.actualAmount) : wrCalcAmount(r || {}); }
 function wrEnterprise(r) {
   const qty = wrQty(r);
@@ -9782,10 +9933,27 @@ function wrInsTotal(r, days) {
   const n = days == null ? Number((r && r.days) || 0) : Number(days) || 0;
   return fundRound(Number((r && r.ins) || 0) * n);
 }
-// 冻结口径：员工单价 × 应做工时 − 商业险（按天扣减）
+// 结算类型兜底：无 settleType 字段时按 priceType 映射（兼容旧数据）
+function wrSettleTypeOf(r) {
+  if (!r) return 'daily';
+  if (r.settleType) return r.settleType;
+  return r.priceType === '月薪' ? 'monthly' : 'daily';
+}
+// 用工记录的结算类型标签
+function wrSettleTagOf(r) {
+  const v = wrSettleTypeOf(r);
+  return { daily: { text: '日结', cls: 'doing' }, monthly: { text: '月结', cls: 'review' }, project: { text: '项目一次性结算', cls: 'pass' } }[v] || null;
+}
+// 冻结口径（按岗位结算类型）：日结=单价 × 工时 − 险；月结=月薪 × 跨月数 − 险；项目结=总包价 − 险
 function wrFreezeAmount(r) {
   if (!r) return 0;
-  return Math.max(0, fundRound(wrCalcAmount(r) - wrInsTotal(r)));
+  return Math.max(0, fundRound(wrPeriodAmount(r) - wrInsTotal(r)));
+}
+// 整期金额：日结按单价 × 工时；月结按月薪 × 跨月数；项目结按总包价
+function wrPeriodAmount(r) {
+  if (!r) return 0;
+  if (wrSettleTypeOf(r) === 'project') return fundRound(Number(r.projectPrice) || 0);
+  return wrCalcAmount(r);
 }
 // 本次需冻结合计：已冻结过的记录跳过（幂等，连点不会二次扣款）
 function wrFreezeSum(rows) {
@@ -9811,6 +9979,16 @@ function wrFreezeApply(rows, now) {
   });
   sum = fundRound(sum);
   return sum;
+}
+// 审核弹框冻结口径文案：按批次内计薪方式汇总
+function wrFreezeRuleText(rows) {
+  const list = rows || [];
+  const parts = [];
+  if (list.some(r => r.priceType === '月薪')) parts.push('月薪按「月薪 × 跨月数」');
+  if (list.some(r => r.priceType === '时薪')) parts.push('时薪按「单价 × 工时」');
+  if (list.some(r => r.priceType === '日薪')) parts.push('日薪按「单价 × 天数」');
+  const base = parts.length ? parts.join('、') : '员工单价 × 应做工时';
+  return '冻结口径：' + base + ' − 商业险（3 元/天 × 天数）';
 }
 function wrFreezeTip(need) {
   return '账户可用余额不足：本次需冻结 ' + fjMoney(need) + '，当前可用 ' + fjMoney(VM.fjBalance) + '，请先充值后再审核通过';
@@ -9844,6 +10022,13 @@ function stDisplayStatus(st) {
   if (st.status === '待打款') return { label: '待打款', cls: 'wait' };
   if ((st.auditRounds || []).some(a => a.result === 'pay_reject')) return { label: '打款驳回', cls: 'fail' };
   return { label: '待审核', cls: 'wait' };
+}
+// 结算单模式标签：月结 / 项目一次性结算（standard 不显示）
+function stModeTag(st) {
+  if (!st) return null;
+  if (st.settlementMode === 'monthly') return { text: '月结 · ' + (st.period || ''), cls: 'doing' };
+  if (st.settlementMode === 'project') return { text: '项目一次性结算', cls: 'doing' };
+  return null;
 }
 // 部分已结算：仍在做工中，已有结算单打款，但仍有未结算日期（列表不再展示该状态，保留判断函数备用）
 function wrPartialSettle(r) {
@@ -10048,7 +10233,7 @@ function wrApplyAudit(rows, mode, reason, a) {
       // 审核只需判定通过/驳回，实做工时按排班扣减未完成天后写入结算
       const qty = wrActualQty(r);
       r.actualQty = qty;
-      r.actualAmount = Math.round((Number(r.price) * qty - wrInsTotal(r, r.days)) * 100) / 100;
+      r.actualAmount = r.priceType === '月薪' ? fundRound(r.price) : Math.round((Number(r.price) * qty - wrInsTotal(r, r.days)) * 100) / 100;
     }
   });
   wrClearSelect();
@@ -10069,7 +10254,7 @@ function stRowFromWr(r) {
     dates: (r.dates || []).slice(), start: r.start, days: r.days, hours: r.hours,
     shift: r.shift, price: r.price, priceType: r.priceType, ins: r.ins, payNote: r.payNote,
     planQty: wrQty(r), actualQty: wrActualQty(r), skipDay: r.skipDay || 0, skipNote: r.skipNote || '',
-    amount: wrAmount(r),
+    amount: wrAmount(r), settlementMode: 'standard', period: '', projectName: '',
     // 结算单自身冻结额（按本单覆盖日期计，已扣商业险），支持同一记录拆成多张结算单
     frozenAmt: wrFreezeAmount(r), releasedAmt: 0,
     submitAt: r.submittedAt,
@@ -10162,6 +10347,22 @@ function stInit(rows) {
     list.push(s);
     return s;
   };
+  // 月薪演示：赵明远 2026-10 月结已完成，后续月份仍可月结
+  const zhao = byName['赵明远'];
+  if (zhao) {
+    const dates = zhao.dates.filter(d => d.slice(0, 7) === '2026-10');
+    list.push({
+      id: 'ST' + (20261117001 + list.length + stSeq++), wrId: zhao.id, name: zhao.name, gender: zhao.gender, phone: zhao.phone,
+      client: zhao.client, job: zhao.job, dates: dates, start: dates[0], days: dates.length, hours: zhao.hours, shift: zhao.shift,
+      price: zhao.price, priceType: zhao.priceType, ins: zhao.ins, payNote: zhao.payNote,
+      planQty: dates.length, actualQty: dates.length, amount: zhao.price, frozenAmt: zhao.price, releasedAmt: 0,
+      settlementMode: 'monthly', period: '2026-10', projectName: '', submitAt: '2026-11-01 09:00:00',
+      status: '已结算', auditedAt: '2026-11-02 10:00:00', auditedBy: '刘经理', paidAt: '2026-11-10 09:00:00', paidBy: '刘经理',
+      payAccount: FUND_ACCOUNTS[0], payNote: '', settleNote: '2026-10 月薪结算',
+      auditRounds: [{ result: 'pass', auditor: '刘经理', time: '2026-11-02 10:00:00' }, { result: 'pay', auditor: '刘经理', time: '2026-11-10 09:00:00' }], photoDays: 0,
+    });
+    zhao.frozenAmt = 14400;   // 整期冻结 21,600 − 2026-10 月结已划转 7,200（11、12 月仍可月结）
+  }
   // 1) 多次结算：宋文杰 5 天 → 前 2 天已结算（已打款）、第 3 天待打款、剩 2 天未结算
   const song = byName['宋文杰'];
   if (song) {
@@ -10199,6 +10400,23 @@ function stInit(rows) {
     });
     xu.frozenAmt = 0;
     xu.releasedAmt = 145;            // 冻结 765 − 结算 620
+  }
+  // 3.5) 项目一次性结算演示：彭磊整期一张待审核单（时薪岗位也可按项目一次性结算）
+  const peng = byName['彭磊'];
+  if (peng) {
+    peng.submittedAt = '2026-11-20 18:10:00';
+    const perDay = Number(peng.price) * Number(peng.hours);
+    const frozen = Math.max(0, fundRound(perDay * peng.dates.length - Number(peng.ins || 0) * peng.dates.length));
+    list.push({
+      id: 'ST' + (20261117001 + list.length + stSeq++), wrId: peng.id, name: peng.name, gender: peng.gender, phone: peng.phone,
+      client: peng.client, job: peng.job, dates: peng.dates.slice(), start: peng.dates[0], days: peng.dates.length,
+      hours: peng.hours, shift: peng.shift, price: peng.price, priceType: peng.priceType, ins: peng.ins, payNote: peng.payNote,
+      planQty: peng.dates.length, actualQty: peng.dates.length, skipDay: 0, skipNote: '',
+      amount: frozen, frozenAmt: frozen, releasedAmt: 0,
+      settlementMode: 'project', period: '', projectName: '', submitAt: '2026-11-20 18:10:00',
+      status: '待审核', auditedAt: '', auditedBy: '', paidAt: '', paidBy: '', payAccount: '',
+      payNote: '', settleNote: '项目一次性结算', auditRounds: [], photoDays: 0,
+    });
   }
   // 4) 打款驳回后回到待审核：韩雪
   const han = byName['韩雪'];
@@ -10305,6 +10523,13 @@ function stOpenDetail(row) {
   VM.stDetail = { visible: true, row: row };
 }
 // 结算审核（去通过/驳回）：确认结算金额 → 结算单进入「待打款」，资金不动
+// 结算单类型说明（审核弹框展示）
+function stTypeText(st) {
+  if (!st) return '';
+  if (st.settlementMode === 'monthly') return '月结 · ' + (st.period || '');
+  if (st.settlementMode === 'project') return '项目一次性结算';
+  return '按日结算';
+}
 function stOpenAudit(row) {
   const st = Array.isArray(row) ? row[0] : row;
   if (!st || st.status !== '待审核') { VM.$message.warning('仅完工提交后、尚未结算审核的记录可以结算审核'); return; }
@@ -10415,14 +10640,28 @@ function stRejectPay() {
 }
 // ===== 结算（支持提前结算部分日期） =====
 // 结算单价口径：日薪按天、时薪按「员工单价 × 每天工时」，与冻结口径一致
+function wrPerDayAmount(r) {
+  if (!r) return 0;
+  if (wrSettleTypeOf(r) === 'project') {
+    const ds = (r.dates || []).length || 1;
+    return fundRound((Number(r.projectPrice) || 0) / ds);
+  }
+  if (r.priceType === '日薪') return Number(r.price);
+  if (r.priceType === '月薪') {
+    const span = wrMonthSpan(r);
+    const perMonthDays = span > 0 ? Math.max(1, Math.round(((r.dates || []).length || 1) / span)) : 1;
+    return fundRound(Number(r.price) / Math.max(1, perMonthDays));
+  }
+  return fundRound(Number(r.price) * Number(r.hours));
+}
 function wrStDateQty(r, dates) {
   const n = (dates || []).length;
   if (!r || !n) return 0;
-  return r.priceType === '日薪' ? n : n * Number(r.hours);
+  return n;                                     // 数量统一按天；金额按日单价折算
 }
 function wrStDateAmount(r, dates) {
   if (!r) return 0;
-  return Math.max(0, fundRound(Number(r.price) * wrStDateQty(r, dates) - wrInsTotal(r, (dates || []).length)));
+  return Math.max(0, fundRound(wrPerDayAmount(r) * wrStDateQty(r, dates) - wrInsTotal(r, (dates || []).length)));
 }
 // 可结算日期：员工已提交完工（结算单待审核）时取其覆盖日期，否则取尚未进入结算的日期
 function wrSettleAvailDates(r) {
@@ -10434,20 +10673,167 @@ function wrSettleAvailDates(r) {
 function wrCanSettle(r) {
   if (!r || r.status !== '审核通过') return false;
   if (wrWorkCode(r) !== 'working') return false;
-  const st = rowStOf(r);
-  if (st && st.status === '待打款') return false;            // 已有待打款单据，先完成打款
-  return wrSettleAvailDates(r).length > 0;
+  const type = wrSettleTypeOf(r);
+  if (type === 'monthly') return wrOpenMonthsOf(r).some(m => wrMonthlyRowCanSettle(r, m));   // 有可月结月份
+  if (type === 'project') return wrOpenDatesOf(r).length > 0;                                 // 有未打款日期
+  return wrSettleAvailDates(r).length > 0;                                                    // 日结：按日期
+}
+function wrCurrentMonthKey() {
+  const d = new Date();
+  return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0');
+}
+function wrMonthlyDatesOf(r, period) {
+  if (!r || !/^\d{4}-\d{2}$/.test(String(period || ''))) return [];
+  return wrOpenDatesOf(r).filter(d => String(d).slice(0, 7) === period);
+}
+function wrMonthlySettlementExists(r, period) {
+  return (VM.stAll || []).some(s => s.wrId === r.id && s.settlementMode === 'monthly' && s.period === period);
+}
+function wrCanBatchSettle(r) {
+  return !!r && r.status === '审核通过' && wrWorkCode(r) === 'working' && wrSettleAvailDates(r).length > 0 && wrSettleTypeOf(r) !== 'daily';   // 日结岗位不支持批量
+}
+function wrMonthlyRowCanSettle(r, period) {
+  return !!period && !wrMonthlySettlementExists(r, period) && wrMonthlyDatesOf(r, period).length > 0;
+}
+function wrMonthlyConflictText(r, period) {
+  if (!period) return '请选择月份';
+  if (wrMonthlySettlementExists(r, period)) return '本月已生成结算单';
+  if (!wrMonthlyDatesOf(r, period).length) return '本月无可结算日期';
+  return '可结算';
+}
+// 批量结算弹框顶部的类型说明（mode 打开时已按员工类型决定）
+function wrBatchSettleTagInfo() {
+  const m = (typeof VM !== 'undefined' && VM && VM.wrBatchMonthlySettle && VM.wrBatchMonthlySettle.mode);
+  if (m === 'monthly') return { text: '月结', cls: 'review', desc: '所选员工均为月结岗位，按所选月份整月结算' };
+  if (m === 'project') return { text: '项目一次性结算', cls: 'pass', desc: '所选员工均为项目结岗位，每人整期一张结算单，无需选择日期' };
+  return { text: '—', cls: 'cancel', desc: '' };
+}
+// 批量结算清单里每行的金额：月结 = 月薪取月薪 / 其它取该月按日金额；项目结 = 整期未结金额
+function wrBatchRowAmount(r) {
+  if (!r) return 0;
+  if (VM.wrBatchMonthlySettle.mode === 'project') return wrStDateAmount(r, wrOpenDatesOf(r));
+  const period = String(VM.wrBatchMonthlySettle.period || '');
+  return r.priceType === '月薪' ? fundRound(Number(r.price) || 0) : wrStDateAmount(r, wrMonthlyDatesOf(r, period));
+}
+function wrCreateMonthlySettlement(r, period, amount, note) {
+  const now = wrNow();
+  const dates = wrMonthlyDatesOf(r, period), money = fundRound(amount);
+  const id = 'ST' + (20261117001 + VM.stAll.length);
+  // 资金已在接单审核通过时整期冻结，此处只生成结算单，不二次冻结
+  VM.stAll.push({
+    id: id, wrId: r.id, name: r.name, gender: r.gender, phone: r.phone, client: r.client, job: r.job,
+    dates: dates, start: dates[0], days: dates.length, hours: r.hours, shift: r.shift,
+    price: r.price, priceType: r.priceType, ins: r.ins, payNote: r.payNote,
+    planQty: dates.length, actualQty: dates.length, skipDay: 0, skipNote: '', amount: money, frozenAmt: money, releasedAmt: 0,
+    settlementMode: 'monthly', period: period, projectName: '', submitAt: now, status: '待审核',
+    auditedAt: '', auditedBy: '', paidAt: '', paidBy: '', payAccount: '', payNote: '',
+    settleNote: String(note || (period + ' 月薪结算')).trim(), auditRounds: [], photoDays: 0,
+  });
+}
+// 项目一次性结算：把该记录全部未结算日期合成一张结算单（项目 = 员工接单的这个用工本身，无需填项目名）
+function wrCreateProjectSettlement(r, amount, note) {
+  const now = wrNow();
+  const dates = wrOpenDatesOf(r).slice().sort(), money = fundRound(amount);
+  const id = 'ST' + (20261117001 + VM.stAll.length);
+  // 资金已在接单审核通过时整期冻结，此处只生成结算单，不二次冻结
+  VM.stAll.push({
+    id: id, wrId: r.id, name: r.name, gender: r.gender, phone: r.phone, client: r.client, job: r.job,
+    dates: dates, start: dates[0], days: dates.length, hours: r.hours, shift: r.shift,
+    price: r.price, priceType: r.priceType, ins: r.ins, payNote: r.payNote,
+    planQty: dates.length, actualQty: dates.length, skipDay: 0, skipNote: '', amount: money, frozenAmt: money, releasedAmt: 0,
+    settlementMode: 'project', period: '', projectName: '', submitAt: now, status: '待审核',
+    auditedAt: '', auditedBy: '', paidAt: '', paidBy: '', payAccount: '', payNote: '',
+    settleNote: String(note || '项目一次性结算').trim(), auditRounds: [], photoDays: 0,
+  });
+  return id;
+}
+function wrFrozenLeftOf(r) {
+  // 在途占用只算「待打款」（金额已审核锁定）；「待审核」单据金额仍可调整（完工提交自动生成的预估单 / 商户改月结 / 项目结），不算占用
+  const occupied = wrStSettlementsOf(r)
+    .filter(s => s.status === '待打款')
+    .reduce((sum, s) => sum + fundRound(s.frozenAmt != null ? Number(s.frozenAmt) : stFrozenOf(s)), 0);
+  return Math.max(0, fundRound((r.frozenAmt != null ? Number(r.frozenAmt) : wrFreezeAmount(r)) - wrPaidStAmountOf(r) - occupied));
 }
 function wrOpenSettle(row) {
   if (!wrCanSettle(row)) { VM.$message.warning('该记录当前不可结算'); return; }
+  const settleType = wrSettleTypeOf(row);
   const dates = wrSettleAvailDates(row).slice();
-  VM.wrSettle = { visible: true, row: row, dates: dates, amount: wrStDateAmount(row, dates), note: '' };
+  // 模式由岗位结算类型决定，商户不可选：daily→standard（勾日期）、monthly→月结、project→项目一次性结算
+  const mode = settleType === 'monthly' ? 'monthly' : (settleType === 'project' ? 'project' : 'standard');
+  const period = mode === 'monthly' ? (wrOpenMonthsOf(row)[0] || wrCurrentMonthKey()) : '';
+  const mDates = mode === 'monthly' ? wrMonthlyDatesOf(row, period) : dates;
+  const amount = mode === 'monthly'
+    ? (row.priceType === '月薪' ? Number(row.price) : wrStDateAmount(row, mDates))
+    : (mode === 'project' ? wrStDateAmount(row, wrOpenDatesOf(row)) : wrStDateAmount(row, dates));
+  VM.wrSettle = { visible: true, row: row, dates: dates, monthly: mode === 'monthly', mode: mode, period: period, projectName: '', amount: amount, note: '' };
   VM.wrDetail.visible = false;
 }
+// 该记录有未打款日期的月份列表（倒序），月结默认取最近一个月
+function wrOpenMonthsOf(r) {
+  const months = [];
+  wrOpenDatesOf(r).forEach(d => {
+    const m = String(d).slice(0, 7);
+    if (months.indexOf(m) < 0) months.push(m);
+  });
+  return months.sort().reverse();
+}
+function wrMonthlyPeriodChange(period) {
+  const a = VM.wrSettle;
+  if (!period) return;
+  a.amount = a.row.priceType === '月薪' ? (Number(a.row.price) || 0) : wrStDateAmount(a.row, wrMonthlyDatesOf(a.row, period));
+}
+
 function wrSettlePickChange() { VM.wrSettle.amount = wrStDateAmount(VM.wrSettle.row, VM.wrSettle.dates); }
 function wrSubmitSettle() {
   const a = VM.wrSettle, r = a.row;
   if (!r || !r.id) return;
+  const frozenLeft = wrFrozenLeftOf(r);
+  if (a.mode === 'monthly') {
+    const period = String(a.period || wrOpenMonthsOf(r)[0] || ''), amount = Number(a.amount);
+    if (!/^\d{4}-\d{2}$/.test(period)) { VM.$message.warning('请选择结算月份'); return; }
+    if (wrMonthlySettlementExists(r, period)) { VM.$message.warning(r.name + ' ' + period + ' 已生成月结单'); return; }
+    if (!wrMonthlyDatesOf(r, period).length) { VM.$message.warning('该员工所选月份没有可结算的用工日期'); return; }
+    if (!isFinite(amount) || amount <= 0) { VM.$message.warning('请填写正确的月结金额'); return; }
+    if (amount > frozenLeft) { VM.$message.error('结算金额不能超过该记录剩余冻结 ' + fjMoney(frozenLeft)); return; }
+    const st = rowStOf(r);
+    if (st && st.status === '待审核') {
+      // 完工提交自动生成的待审核标准单：就地改为月结单，不产生第二张单
+      const dates = wrMonthlyDatesOf(r, period);
+      st.dates = dates; st.start = dates[0]; st.days = dates.length;
+      st.planQty = dates.length; st.actualQty = dates.length;
+      st.amount = fundRound(amount); st.frozenAmt = fundRound(wrStDateAmount(r, dates));
+      st.settlementMode = 'monthly'; st.period = period; st.projectName = '';
+      st.settleNote = String(a.note || (period + ' 月结')).trim();
+    } else {
+      wrCreateMonthlySettlement(r, period, amount, a.note);
+    }
+    a.visible = false;
+    showToast(r.name + ' ' + period + ' 月结单已生成，进入结算审核');
+    VM.$nextTick(() => relayoutTables());
+    return;
+  }
+  if (a.mode === 'project') {
+    const amount = Number(a.amount);
+    if (!isFinite(amount) || amount <= 0) { VM.$message.warning('请填写正确的结算金额'); return; }
+    const dates = wrOpenDatesOf(r).slice().sort();
+    if (!dates.length) { VM.$message.warning('该记录没有可结算的用工日期'); return; }
+    if (amount > frozenLeft) { VM.$message.error('结算金额不能超过该记录剩余冻结 ' + fjMoney(frozenLeft)); return; }
+    const st = rowStOf(r);
+    if (st && st.status === '待审核') {
+      // 完工提交自动生成的待审核标准单：就地改为项目一次性结算单，不产生第二张单
+      st.dates = dates; st.start = dates[0]; st.days = dates.length;
+      st.planQty = dates.length; st.actualQty = dates.length;
+      st.amount = fundRound(amount); st.frozenAmt = fundRound(wrStDateAmount(r, dates));
+      st.settlementMode = 'project'; st.period = ''; st.projectName = '';
+      st.settleNote = String(a.note || '项目一次性结算').trim();
+    } else {
+      wrCreateProjectSettlement(r, amount, a.note || '项目一次性结算');
+    }
+    a.visible = false;
+    showToast(r.name + ' 项目一次性结算单已生成，进入结算审核');
+    VM.$nextTick(() => relayoutTables());
+    return;
+  }
   const avail = (VM.wrSettleAvail || []).slice();
   const dates = (a.dates || []).slice().sort();
   if (!dates.length) { VM.$message.warning('请选择要结算的日期'); return; }
@@ -10466,6 +10852,7 @@ function wrSubmitSettle() {
     st.planQty = qty; st.actualQty = qty;
     st.amount = fundRound(amount); st.frozenAmt = cap; st.releasedAmt = 0;
     st.status = '待打款'; st.auditedAt = now; st.auditedBy = who;
+    st.settlementMode = 'standard'; st.period = '';
     st.settleNote = String(a.note || '').trim();
     st.auditRounds.push(round);
   } else {
@@ -10477,6 +10864,7 @@ function wrSubmitSettle() {
       hours: r.hours, shift: r.shift, price: r.price, priceType: r.priceType, ins: r.ins,
       payNote: r.payNote, planQty: qty, actualQty: qty, skipDay: 0, skipNote: '',
       amount: fundRound(amount), frozenAmt: cap, releasedAmt: 0,
+      settlementMode: 'standard', period: '', projectName: '',
       submitAt: now, status: '待打款', auditedAt: now, auditedBy: who,
       paidAt: '', paidBy: '', payNote: '', settleNote: String(a.note || '').trim(),
       auditRounds: [round], photoDays: 0, early: true,
@@ -10484,6 +10872,48 @@ function wrSubmitSettle() {
   }
   a.visible = false;
   showToast('已结算 ' + dates.length + ' 天（' + fjMoney(amount) + '），进入待结算打款');
+  VM.$nextTick(() => relayoutTables());
+}
+function wrOpenBatchMonthlySettle() {
+  const rows = (VM.wrSelected || []).filter(wrCanBatchSettle);
+  if (!rows.length) { VM.$message.warning('请勾选做工中的员工'); return; }
+  // 结算类型由岗位决定：所选员工类型必须一致（月结 / 项目结可批量；日结走单人按日结算）
+  const types = Array.from(new Set(rows.map(r => wrSettleTypeOf(r))));
+  if (types.length > 1) { VM.$message.warning('所选员工结算类型不一致（' + types.join('、') + '），请分开批量结算'); return; }
+  const type = types[0];
+  if (type === 'daily') { VM.$message.warning('日结岗位请逐条按用工日期结算，不支持批量'); return; }
+  const months = [];
+  rows.forEach(r => wrOpenDatesOf(r).forEach(d => {
+    const m = String(d).slice(0, 7);
+    if (months.indexOf(m) < 0) months.push(m);
+  }));
+  months.sort().reverse();
+  const period = months[0] || wrCurrentMonthKey();
+  VM.wrBatchMonthlySettle = { visible: true, rows: rows.slice(), period: period, mode: type, projectName: '' };
+}
+function wrSubmitBatchMonthlySettle() {
+  const a = VM.wrBatchMonthlySettle, period = String(a.period || ''), rows = a.rows || [];
+  if (!rows.length) { VM.$message.warning('没有可结算的员工'); return; }
+  const types = Array.from(new Set(rows.map(r => wrSettleTypeOf(r))));
+  if (types.length > 1 || types[0] !== a.mode) { VM.$message.warning('所选员工结算类型与本次批量不一致，请重新选择'); return; }
+  if (a.mode === 'monthly') {
+    if (!/^\d{4}-\d{2}$/.test(period)) { VM.$message.warning('请选择结算月份'); return; }
+    if (VM.wrBatchMonthlyInvalid.length) { VM.$message.warning('所选员工中存在已结算或本月无可结算日期的记录'); return; }
+    rows.forEach(r => wrCreateMonthlySettlement(r, period, r.priceType === '月薪' ? r.price : wrStDateAmount(r, wrMonthlyDatesOf(r, period)), period + ' 批量月结'));
+    a.visible = false;
+    wrClearSelect();
+    showToast('已为 ' + rows.length + ' 名员工生成 ' + period + ' 月结单');
+    VM.$nextTick(() => relayoutTables());
+    return;
+  }
+  // 项目一次性结算：每人一张整期单
+  const total = fundRound(rows.reduce((sum, r) => sum + wrStDateAmount(r, wrOpenDatesOf(r)), 0));
+  const frozenSum = fundRound(rows.reduce((sum, r) => sum + wrFrozenLeftOf(r), 0));
+  if (total > frozenSum) { VM.$message.error('批量结算金额合计超过所选记录剩余冻结 ' + fjMoney(frozenSum)); return; }
+  rows.forEach(r => wrCreateProjectSettlement(r, wrStDateAmount(r, wrOpenDatesOf(r)), '项目一次性批量结算'));
+  a.visible = false;
+  wrClearSelect();
+  showToast('已为 ' + rows.length + ' 名员工生成项目一次性结算单');
   VM.$nextTick(() => relayoutTables());
 }
 // ===== 延长工期：按日期延长，已接单日期不可重复选择 =====
@@ -16196,18 +16626,21 @@ const FN_BRIDGE = {
   applyMonthlyOverviewFilter, applyMonthlyDetailFilter,
   attGroupAll, attGroupIndet, attToggleGroup,
   applyJobFilter, resetJobFilter, openJobPublish, closeJobPublish, submitJob,
-  fjSearch, fjReset, onFjTabClick, fjDateText, fjHeadcountText, fjAgeText, fjGenderText, fjPriceText, fjWorkTimeText,
+  fjSearch, fjReset, onFjTabClick, fjDateText, fjHeadcountText, fjAgeText, fjGenderText, fjPriceText, fjWorkTimeText, fjSettleTag, fjSettleTypeChange,
   fjAuditCls, fjCanEdit, fjCanRevoke, fjCanDelete, fjToggleOn, fjAuditLogs,
   openFjEdit, closeFjEdit, saveFjJob, saveFjDraft, fjCopy, fjDelete, fjRevoke, openFjDetail, openFjAuditLog,
   fjOpenReview, fjSubmitReview, fjAuditTimeText, fjAuditSteps,
   addFjWorkTime, removeFjWorkTime, handleFjImageChange, handleFjImageRemove, handleFjVideoChange, handleFjVideoRemove,
-  wrOnSelect, wrClearSelect, wrTabChange, wrSearch, wrReset, wrExport, wrOpenDetail, wrOpenLog, wrOpenAudit, wrSubmitAudit,
+  wrOnSelect, wrClearSelect, wrTabChange, wrSearch, wrReset, wrExport, wrOpenDetail, wrOpenLog, wrOpenAudit, wrSubmitAudit, wrApplyAudit,
   stOpenDetail, stOpenAudit, stSubmitAudit, stSyncFromWr, wrOpenPay, stSubmitPay, stRejectPay,
   wrOpenBatchPay, wrSendPayCode, wrSendPayCodeSingle, wrSubmitBatchPay, wrStopPayTimer, wrStopPayTimerFor,
+  stModeTag, wrBatchRowAmount, wrFreezeRuleText, wrSettleTagOf, stTypeText, wrMonthSpan, wrPeriodAmount, wrPerDayAmount, wrStDateAmount, wrUnsettledDatesOf, wrFreezeAmount, wrFrozenLeftOf, wrBatchSettleTagInfo, wrOpenMonthsOf, wrSettleTypeOf,
   wrOpenStLog, wrStLogOpText, wrSettlePickAll, wrSettlePickNone, wrEstimatedTotal, wrPaidStAmountOf, wrPendingSettleAmount,
+  wrCanBatchSettle, wrMonthlyRowCanSettle, wrMonthlyConflictText, wrOpenBatchMonthlySettle, wrMonthlyPeriodChange,
+  wrSubmitBatchMonthlySettle,
   fundTabChange, fundSearch, fundReset, fundExport, openFundRechargeDlg, fundRcStatusCls, fundRcNote, fundSubmitRecharge, fundContinuePay, fundCancelPay, fundFlowKindLabel, fundFlowKindCls, fundFlowNoteText, fundFlowStateLabel, fundFlowStateCls, fundFlowRoute, openFundFlowDetail, fundFlowChainTitle,
-  fundFlowParty, fundFlowPayAccount, fundFlowAmountSign, fundFlowAmountCls,
-  taxRecordSearch, taxRecordReset, taxRecordDownload, taxRecordExportAll, taxRecordOnSelect, taxRecordClearSelect, taxRecordPageChange, taxRecordSelectable,
+  fundFlowParty, fundFlowPayAccount, fundFlowAmountSign, fundFlowAmountCls, fundFlowSettleNote,
+  taxRecordSearch, taxRecordReset, taxRecordExport, taxRecordPageChange, taxRecordSelectable, taxDeltaText, taxDeltaCls, taxTaxableIncome, taxDueOf,
   invSearch, invReset, invOnSelect, invClearSelect, invOpenApply, invSubmitApply, invOpenRecordDetail, invTypeLabel, invTypeCls, invStatusCls, invRowSelectable,
   ivmSearch, ivmReset, ivmOpenDetail, ivmOpenPreview, ivmPreviewStep, ivmRevoke, ivmExport, ivmRateText, ivmStatusCls, ivmOpenInfoDlg, ivmSaveInfo, ivmDeleteInfo,
   rowStOf, rowStStatus, rowStLabel, rowStCls, wrDetailFlow, fsStateIcon,
@@ -16252,6 +16685,9 @@ const FN_BRIDGE = {
   openStplFieldDlg, saveStplFieldDlg, deleteStplField, onStplFieldVtChange, addStplFieldGroup, renameStplFieldGroup, deleteStplFieldGroup,
   stplFieldOf, stplFieldsOfGroup, stplFieldGroupName, stplValueText, stplValueOpts, stplSrcOpts, stplSrcText, stplTplClients, stplPayDayOf, stplPayDayText, stplFieldRefNames, stplFormulaTokens, stplFieldErr, stplValidate, stplTplExpr, stplTplVt, stplTplSrc, stplTplSrcText, stplTplErr, stplTplNeedExpr, stplFormFields, stplFormComputeFields, stplFormResultNames, stplEditableText,
   openAiFillDlg, aiUseSample, aiStartParse, openAiReparseDlg, aiConfirmReparse, aiCancelParse, aiApplyFill, aiUndoFill,
+  wrCurrentMonthKey, wrOpenDatesOf, wrMonthlyRowCanSettle, wrMonthlyConflictText, wrMonthlySettlementExists,
+  wrWorkCode, wrCanSettle, wrCalcAmount, wrQty, wrMonthlyDatesOf, wrStDateQty, wrAllDatesSettled, wrSettledDatesOf,
+  wrInsTotal, wrStSettlementsOf, wrFrozenLeftOf,
 };
 Object.keys(FN_BRIDGE).forEach(k => { Vue.prototype[k] = FN_BRIDGE[k]; });
 Vue.prototype.$ELEMENT = { size: 'small', zIndex: 3000 };
@@ -16735,7 +17171,7 @@ var VM = new Vue({
     ivmPreview: { visible: false, list: [], index: 0, cur: '' },
     // 灵活用工 · 完税记录
     taxRecord: [], taxRecordFilter: taxBlankFilter(), taxRecordQuery: taxBlankFilter(),
-    taxRecordPage: 1, taxRecordPageSize: 10, taxRecordSelected: [],
+    taxRecordPage: 1, taxRecordPageSize: 10,
     fjDetailDlg: { visible: false, row: {} }, fjAuditDlg: { visible: false, row: {} },
     fjReview: { visible: false, row: {}, mode: 'pass', reason: '' },
     // 灵活用工 · 用工记录（已合并原「结算管理」）
@@ -16761,7 +17197,8 @@ var VM = new Vue({
     wrAudit: { visible: false, mode: 'pass', rows: [], reason: '', batch: false },
     wrEnd: { visible: false, row: {}, amount: '', reason: '' },
     // 结算（支持提前结算部分日期）：dates 为勾选的结算日期
-    wrSettle: { visible: false, row: {}, dates: [], amount: 0, note: '' },
+    wrSettle: { visible: false, row: {}, dates: [], amount: 0, note: '', monthly: false, period: '' },
+    wrBatchMonthlySettle: { visible: false, rows: [], period: '' },
     // 延长工期：dates 为选择的延长日期（已接单日期不可选）
     wrExtend: { visible: false, row: {}, dates: [] },
     // 结算打款：通过（打款账户 + 短信验证码）或驳回（驳回理由）
@@ -17058,6 +17495,15 @@ var VM = new Vue({
     // 勾选行按可执行动作派生
     wrSelectedApply() { return this.wrSelected.filter(r => r.status === '待审核'); },
     wrSelectedPay() { return this.wrSelected.filter(r => rowStStatus(r) === '待打款'); },
+    wrSelectedMonthSettle() { return this.wrSelected.filter(wrCanBatchSettle); },
+    wrBatchMonthlyInvalid() {
+      const a = this.wrBatchMonthlySettle, period = String(a.period || '');
+      if (!/^\d{4}-\d{2}$/.test(period)) return ['请选择结算月份'];
+      return (a.rows || []).filter(r => !wrMonthlyRowCanSettle(r, period)).map(r => r.name + '（' + wrMonthlyConflictText(r, period) + '）');
+    },
+    wrBatchMonthlyTotal() { return fundRound((this.wrBatchMonthlySettle.rows || []).reduce((sum, r) => sum + wrBatchRowAmount(r), 0)); },
+    wrBatchSettleTag() { return wrBatchSettleTagInfo(); },
+    wrBatchMonthlyCanSubmit() { return this.wrBatchMonthlySettle.rows.length > 0 && !this.wrBatchMonthlyInvalid.length && this.wrBatchMonthlyTotal <= this.fjBalance; },
     wrMonthAmount() {
       return this.wrAll.filter(r => r.status === '审核通过' && String(r.applyAt).slice(0, 7) === '2026-11')
         .reduce((s, r) => s + wrAmount(r), 0);
@@ -17270,7 +17716,7 @@ var VM = new Vue({
       return fundRound(this.taxRecordFiltered.reduce((s, r) => s + Number(r.tax || 0), 0));
     },
     taxRecordPaidCount() {
-      return this.taxRecord.filter(r => r.status === '已完税').length;
+      return this.taxRecord.filter(r => r.status === '已申报').length;
     },
     // ===== 财务管理：充值记录 / 流水记录 =====
     fundRechargeFiltered() {
