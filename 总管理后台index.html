@@ -377,14 +377,12 @@
     .cert-batch-dlg .cbs { flex: 1; padding: 12px 14px; border: 1px solid var(--ad-border-2);
       border-radius: var(--ad-radius); background: var(--ad-fill-2); }
     .cert-batch-dlg .cbs-title { font-size: 13px; font-weight: 600; color: var(--ad-text-1); margin-bottom: 10px; }
-    .cert-batch-dlg .cbs-tpl { margin-top: 10px; font-size: 11px; color: var(--ad-text-3); line-height: 1.6; }
-    .cert-batch-dlg .cbs-tpl code { display: block; margin-top: 4px; padding: 6px 8px; background: var(--ad-fill-1);
-      border: 1px solid var(--ad-border-2); border-radius: 3px; font-family: monospace; color: var(--ad-text-2); }
     .cert-batch-dlg .cert-batch-preview { max-height: 360px; overflow: auto; }
-    .cert-batch-dlg .cert-table { width: 100%; border-collapse: collapse; font-size: 12px; }
-    .cert-batch-dlg .cert-table th, .cert-batch-dlg .cert-table td { padding: 6px 8px; border: 1px solid var(--ad-border-2); text-align: left; }
+    .cert-batch-dlg .cert-table { width: 100%; border-collapse: collapse; font-size: 12px; table-layout: fixed; }
+    .cert-batch-dlg .cert-table th, .cert-batch-dlg .cert-table td { padding: 6px 8px; border: 1px solid var(--ad-border-2); text-align: left; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; box-sizing: border-box; }
     .cert-batch-dlg .cert-table th { background: var(--ad-fill-2); color: var(--ad-text-2); font-weight: 600; position: sticky; top: 0; }
     .cert-batch-dlg .cert-fname { max-width: 200px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .cert-batch-dlg .cert-idc { font-variant-numeric: tabular-nums; color: var(--ad-text-2); }
     .cert-batch-dlg .cert-ok { margin-left: 6px; font-size: 11px; color: #67c23a; }
     .cert-batch-dlg .cert-import-month { display: flex; align-items: center; gap: 10px; padding: 10px 12px;
       margin-bottom: 14px; background: var(--ad-fill-2); border: 1px solid var(--ad-border-2); border-radius: var(--ad-radius); }
@@ -394,6 +392,27 @@
       border-radius: var(--ad-radius); background: var(--ad-fill-2); }
     .cert-batch-dlg .cert-attach-file { margin-top: 10px; font-size: 12px; color: var(--ad-text-1); }
     .cert-batch-dlg .cert-attach-file i { margin-right: 4px; color: var(--ad-primary); }
+    .cert-batch-dlg .cert-preview-wrap { max-height: 380px; overflow: auto; }
+    .cert-batch-dlg .cert-preview-summary { margin-bottom: 10px; font-size: 13px; color: var(--ad-text-2); }
+    .cert-batch-dlg .cert-preview-summary b { font-variant-numeric: tabular-nums; }
+    .cert-batch-dlg .cert-preview-hint { margin: -2px 0 10px; font-size: 12px; line-height: 1.6; color: var(--ad-text-3); }
+    /* 上传进度：紧跟在工具栏「导入完税凭证」按钮后面，用数字显示 */
+    .cert-batch-dlg .cert-upload-line { display: flex; align-items: center; gap: 12px; }
+    .cert-inline-progress { display: inline-flex; align-items: center; gap: 6px; margin-left: 2px;
+      padding: 3px 10px; border-radius: 12px; font-size: 12px; line-height: 18px;
+      background: var(--ad-fill-2); border: 1px solid var(--ad-border-2); color: var(--ad-text-2);
+      font-variant-numeric: tabular-nums; }
+    .cert-inline-progress b { font-size: 13px; color: var(--ad-primary); }
+    .cert-inline-progress em { font-style: normal; color: var(--ad-text-3); max-width: 260px;
+      overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .cert-inline-progress.done { border-color: #b3e19d; background: #f0f9eb; }
+    .cert-inline-progress.done b { color: #67c23a; }
+    .cert-inline-progress.err { border-color: #fbc4c4; background: #fef0f0; }
+    .cert-inline-progress.err b { color: #f56c6c; }
+    .cert-batch-dlg .cert-progress-text { flex: 1; font-size: 12px; color: var(--ad-primary);
+      font-variant-numeric: tabular-nums; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .cert-batch-dlg .cert-progress-text.done { color: #67c23a; }
+    .cert-batch-dlg .cert-progress-text.err { color: #f56c6c; }
     #genPage .gen-stats { display: flex; flex-wrap: wrap; gap: 28px; padding: 10px 14px; margin-bottom: 12px;
       background: var(--ad-fill-2); border-radius: var(--ad-radius); font-size: 12px; color: var(--ad-text-2); }
     #genPage .gen-stats b { margin-left: 6px; font-size: 15px; color: var(--ad-text-1); font-variant-numeric: tabular-nums; }
@@ -1013,8 +1032,19 @@
         <el-button v-if="genView.export" size="small" icon="el-icon-download" @click="genSaveTabs('导出任务已创建，请到「导出记录」下载')">{{ genView.export }}</el-button>
         <el-button v-if="genView.toolbarExtra === 'distGenerateSettlements'" size="small" type="primary" plain
                    icon="el-icon-tickets" @click="distGenerateSettlements">生成结算单</el-button>
-        <el-button v-if="genView.toolbarExtra === 'taxCertUpload'" size="small" type="primary" plain
-                   icon="el-icon-upload2" @click="openCertBatchDlg">导入完税凭证</el-button>
+        <!-- 导入完税凭证：按钮后面直接显示进度数字（弹框关闭后仍在这里继续走） -->
+        <template v-if="genView.toolbarExtra === 'taxCertUpload'">
+          <el-button size="small" type="primary" plain icon="el-icon-upload2"
+                     :disabled="certImport.busy" @click="openCertBatchDlg">导入完税凭证</el-button>
+          <span v-if="certImport.busy || certImport.progress > 0" class="cert-inline-progress"
+                :class="{ done: certImport.progress >= 100, err: !!certImport.error }">
+            <i class="el-icon-loading" v-if="certImport.busy"></i>
+            <i class="el-icon-success" v-else-if="certImport.progress >= 100 && !certImport.error"></i>
+            <i class="el-icon-warning" v-else-if="certImport.error"></i>
+            <b>{{ certImport.progress }}%</b>
+            <em v-if="certImport.text">{{ certImport.text }}</em>
+          </span>
+        </template>
         <span class="tag-count-tip" v-if="!genView.hideCountTip">共 {{ genFiltered.length }} 条</span>
       </div>
 
@@ -1304,35 +1334,45 @@
     </div>
   </el-drawer>
 
-  <!-- 导入完税凭证：选择月份 + 单个表格附件（仅附件，无需其他内容） -->
-  <el-dialog title="导入完税凭证" :visible.sync="certBatchDlg.visible" width="560px"
+  <!-- 导入完税凭证：选择月份 + 表格附件，上传后自动解析并导入，按钮后面显示上传进度 -->
+  <el-dialog title="导入完税凭证" :visible.sync="certBatchDlg.visible" width="620px"
              :close-on-click-modal="false" append-to-body custom-class="gen-dlg cert-batch-dlg">
     <el-alert type="info" :closable="false" show-icon class="cert-tip"
-              title="请先选择所属月份，再上传表格附件；附件将作为该月完税凭证导入。"></el-alert>
+              title="请先选择所属月份（也可由文件名自动识别），再上传表格附件；上传后自动解析并导入。"></el-alert>
     <div class="cert-import-month">
       <span class="cim-label"><i class="el-icon-date"></i> 所属月份 <b style="color:#f56c6c">*</b></span>
       <el-select v-model="certBatchDlg.period" size="small" filterable clearable placeholder="请选择月份（必选）"
-                 style="width:180px">
+                 style="width:180px" @change="onCertBatchPeriodChange">
         <el-option v-for="m in flexTaxMonths" :key="m" :label="m" :value="m"></el-option>
       </el-select>
       <span class="cim-hint">导入的凭证将统一归属到所选月份</span>
     </div>
     <div class="cert-attach-wrap">
       <div class="cbs-title">表格附件</div>
-      <el-upload action="#" :auto-upload="false" :show-file-list="false"
-                 accept=".xlsx,.xls,.csv,.txt"
-                 :on-change="(f) => onCertCsvPick(f)">
-        <el-button size="small" type="primary" plain icon="el-icon-upload2">选择表格附件</el-button>
-      </el-upload>
+      <div class="cert-upload-line">
+        <el-upload action="#" :auto-upload="false" :show-file-list="false"
+                   accept=".csv,.txt,.xlsx,.xls"
+                   :disabled="certImport.busy"
+                   :on-change="(f) => onCertCsvPick(f)">
+          <el-button size="small" type="primary" plain icon="el-icon-upload2"
+                     :disabled="certImport.busy">选择表格附件</el-button>
+        </el-upload>
+        <!-- 进度只在列表工具栏显示，弹框内不再重复 -->
+        <span v-if="certImport.busy || certImport.progress > 0" class="cert-progress-text"
+              :class="{ done: certImport.progress >= 100, err: !!certImport.error }">
+          {{ certImport.text || (certImport.progress + '%') }}
+        </span>
+      </div>
       <div v-if="certBatchDlg.attachName" class="cert-attach-file">
         <i class="el-icon-document"></i> {{ certBatchDlg.attachName }}
-        <span class="cert-ok">✓已选择</span>
+        <span class="cert-ok">✓已读取 {{ certBatchDlg.rows.length }} 条</span>
       </div>
-      <div class="cbs-tpl">支持 Excel / CSV 表格；确认后将按表格中的员工与文件名批量登记凭证。</div>
     </div>
     <span slot="footer">
       <el-button size="small" @click="closeCertBatchDlg">取消</el-button>
-      <el-button type="primary" size="small" @click="confirmCertBatch">确认导入</el-button>
+      <el-button type="primary" size="small"
+                 :disabled="!certBatchDlg.rows.length || certImport.busy || certPreviewOkCount() === 0"
+                 @click="confirmCertBatch">开始导入</el-button>
     </span>
   </el-dialog>
 </div>
@@ -2471,6 +2511,15 @@ const FLEX_TAX_ROWS = [
     gross: 7200, tax: 72, net: 7128, rate: 1,
     period: '2025-11', paidAt: '2025-11-28 10:14:03', year: '2025', remark: '' },
 ];
+// 完税凭证演示数据：部分员工已申报（等同已导入完税凭证的效果），其余保持未申报，
+// 让员工列表的「完税状态」两态都能看到，也方便验证完税状态筛选。
+const FLEX_TAX_CERT_ROWS = [
+  { id: 9101, emp: '刘美玲', period: '2026-12', certFile: '刘美玲-202612-完税凭证.pdf', certKind: 'pdf', certUrl: '', certAt: '2026-12-27 09:20:11' },
+  { id: 9102, emp: '王建国', period: '2026-12', certFile: '王建国-202612-完税凭证.pdf', certKind: 'pdf', certUrl: '', certAt: '2026-12-27 09:22:40' },
+  { id: 9103, emp: '刘美玲', period: '2026-10', certFile: '刘美玲-202610-完税凭证.pdf', certKind: 'pdf', certUrl: '', certAt: '2026-10-29 16:05:33' },
+  { id: 9104, emp: '陈志强', period: '2026-10', certFile: '陈志强-202610-完税凭证.pdf', certKind: 'pdf', certUrl: '', certAt: '2026-10-29 16:06:12' },
+  { id: 9105, emp: '陈志强', period: '2025-12', certFile: '陈志强-202512-完税凭证.pdf', certKind: 'pdf', certUrl: '', certAt: '2025-12-21 10:31:08' },
+];
 // 个税明细四个税额字段（演示数据，按劳务报酬 20% 费用扣除口径推算）：
 // 应纳税所得额 = 结算金额 × 80%；应纳税额 = 本笔个税预扣金额（tax）；
 // 已缴税额 = 前期已预缴（演示取部分，个别记录多缴）；应补/退税额 = 应纳税额 − 已缴税额（为负即退税）。
@@ -3300,6 +3349,8 @@ const GEN_PAGES = {
           { l: '身份证号', k: 'i', p: 'idCard' },
           // 月份下拉：默认选中当前月份（genApplyTabDefaults 回填）
           { l: '月份', k: 's', p: 'period', oRef: 'flexTaxMonths', def: 'curMonth' },
+          // 完税状态：按 taxStatus 精确匹配，两态筛选
+          { l: '完税状态', k: 's', p: 'taxStatus', o: ['已申报', '未申报'] },
         ],
         cols: [
           { l: '员工姓名', p: 'emp', mw: 100 },
@@ -3307,6 +3358,10 @@ const GEN_PAGES = {
           { l: '身份证号', p: 'idCard', mw: 180 },
           { l: '手机号', p: 'mob', mw: 120 },
           { l: '月份', p: 'period', mw: 95 },
+          // 完税状态：该员工该月已导入完税凭证 = 已申报，否则未申报
+          { l: '完税状态', p: 'taxStatus', k: 'tag', mw: 105,
+            fmt: function (row) { return row.certFile ? '已申报' : '未申报'; },
+            tagType: { '已申报': 'success', '未申报': 'info' } },
           { l: '结算笔数', p: 'count', mw: 90, align: 'right' },
           // 累计 = 年初至该月；连续劳务累计 = 连续相邻月份合计（断月重算）；本月累计 = 该月合计
           { l: '累计结算金额', p: 'gross', k: 'money', mw: 135 },
@@ -4049,64 +4104,649 @@ function certRefreshList() {
   const c = GEN_PAGES['flex/tax-record'];
   VM.genAll = genSrcFor(c, 0);
 }
-// ---------- 导入完税凭证：选月份 + 单个表格附件；按附件内容批量登记凭证 ----------
+// ---------- 导入完税凭证：选月份 + 表格附件 → 解析 → 开始导入（进度在列表按钮后面） ----------
 function openCertBatchDlg() {
-  VM.certBatchDlg = { visible: true, rows: [], rawCsv: '', attachName: '', period: '' };
+  if (VM.certImport.busy) { VM.$message.warning('正在导入，请稍候'); return; }
+  certProgressReset();
+  VM.certBatchDlg = _certDlgReset(true);
 }
 function closeCertBatchDlg() {
-  VM.certBatchDlg = { visible: false, rows: [], rawCsv: '', attachName: '', period: '' };
+  VM.certBatchDlg = _certDlgReset(false);
+  // 用户主动关闭时收起工具栏上的残留进度
+  if (!VM.certImport.busy) certProgressReset();
 }
-// 表格解析：支持 CSV / TSV 文本（Excel csv 导出），表头含「姓名/文件」自动跳过；格式：员工姓名,文件名
-function parseCertCsv(text) {
-  const lines = String(text || '').replace(/^\uFEFF/, '').split(/\r?\n/).filter(function (l) { return l.trim(); });
-  if (!lines.length) return [];
-  const split = function (line) {
-    return line.split(/[,\t]/).map(function (x) { return x.replace(/^["']|["']$/g, '').trim(); });
+// 弹框状态重置
+function _certDlgReset(visible) {
+  return { visible: visible, rows: [], rawCsv: '', attachName: '', period: '' };
+}
+// 从预览返回上传弹框修改（预览已移除，保留兼容）
+function closeCertPreview() {
+}
+// 月份变化：已解析行的状态基于旧月份，换月后清空旧行
+function onCertBatchPeriodChange() {
+  VM.certBatchDlg.rows = [];
+  VM.certBatchDlg.rawCsv = '';
+  VM.certBatchDlg.attachName = '';
+}
+// 按编码解码表格文本：UTF-8 BOM / UTF-16 优先，UTF-8 失败则回退 GBK（Excel 中文默认编码），避免中文乱码
+function decodeCertText(buf) {
+  const b = buf instanceof ArrayBuffer ? new Uint8Array(buf) : buf;
+  if (b.length >= 3 && b[0] === 0xEF && b[1] === 0xBB && b[2] === 0xBF)
+    return new TextDecoder('utf-8').decode(b.subarray(3));
+  if (b.length >= 2 && b[0] === 0xFF && b[1] === 0xFE)
+    return new TextDecoder('utf-16le').decode(b.subarray(2));
+  if (b.length >= 2 && b[0] === 0xFE && b[1] === 0xFF)
+    return new TextDecoder('utf-16be').decode(b.subarray(2));
+  try {
+    return new TextDecoder('utf-8', { fatal: true }).decode(b);
+  } catch (e) {
+    try { return new TextDecoder('gb18030').decode(b); }
+    catch (e2) { return new TextDecoder('utf-8').decode(b); }
+  }
+}
+// ---------- 表格解析：真正读取 .xls(BIFF8/OLE2) / .xlsx(ZIP+XML) / .csv,.txt ----------
+function _u16(b, o) { return b[o] | (b[o + 1] << 8); }
+function _u32(b, o) { return (b[o] | (b[o + 1] << 8) | (b[o + 2] << 16) | (b[o + 3] << 24)) >>> 0; }
+function _utf16le(a) { let s = ''; for (let i = 0; i + 1 < a.length; i += 2) s += String.fromCharCode(a[i] | (a[i + 1] << 8)); return s; }
+function _latin1(a) { let s = ''; for (let i = 0; i < a.length; i++) s += String.fromCharCode(a[i]); return s; }
+// BIFF8 的 RK 数值压缩格式
+function _rkVal(rk) {
+  let v;
+  if (rk & 0x02) {
+    v = rk >> 2;
+  } else {
+    const dv = new DataView(new ArrayBuffer(8));
+    dv.setUint32(0, (rk & 0xFFFFFFFC) >>> 0, false);
+    v = dv.getFloat64(0, false);
+  }
+  if (rk & 0x01) v = v / 100;
+  return v;
+}
+// SST 共享字符串：需处理跨 CONTINUE 分段（分段首字节是新的编码标志）
+function _readSst(chunks, unique) {
+  const bounds = [];
+  let total = 0;
+  chunks.forEach(function (c) { bounds.push(total); total += c.length; });
+  const buf = new Uint8Array(total);
+  let o = 0;
+  chunks.forEach(function (c) { buf.set(c, o); o += c.length; });
+  const nextBound = function (p) { for (let k = 0; k < bounds.length; k++) if (bounds[k] > p) return bounds[k]; return buf.length + 1; };
+  let pos = 0;
+  const out = [];
+  for (let k = 0; k < unique; k++) {
+    if (pos + 3 > buf.length) break;
+    let cch = _u16(buf, pos);
+    const flags = buf[pos + 2];
+    pos += 3;
+    let rich = 0, far = 0;
+    if (flags & 0x08) { rich = _u16(buf, pos); pos += 2; }
+    if (flags & 0x04) { far = _u32(buf, pos); pos += 4; }
+    let wide = (flags & 0x01) === 1;
+    const parts = [];
+    while (cch > 0 && pos < buf.length) {
+      const avail = nextBound(pos) - pos;
+      const can = wide ? (avail >> 1) : avail;
+      if (can >= cch) {
+        const n = wide ? cch * 2 : cch;
+        parts.push(wide ? _utf16le(buf.subarray(pos, pos + n)) : _latin1(buf.subarray(pos, pos + n)));
+        pos += n;
+        cch = 0;
+      } else {
+        const n = wide ? can * 2 : can;
+        if (n > 0) {
+          parts.push(wide ? _utf16le(buf.subarray(pos, pos + n)) : _latin1(buf.subarray(pos, pos + n)));
+          pos += n;
+          cch -= can;
+        }
+        if (pos < buf.length) { wide = (buf[pos] & 0x01) === 1; pos += 1; } else { cch = 0; }
+      }
+    }
+    pos += rich * 4 + far;
+    out.push(parts.join(''));
+  }
+  return out;
+}
+// OLE2(CFB) 容器：取出 Workbook / Book 流
+function _cfbWorkbook(b) {
+  const ss = 1 << _u16(b, 30);
+  const miniSs = 1 << _u16(b, 32);
+  const dirStart = _u32(b, 48);
+  const miniCut = _u32(b, 56);
+  const miniFatStart = _u32(b, 60);
+  const difatStart = _u32(b, 68);
+  const numDifat = _u32(b, 72);
+  const secOff = function (s) { return 512 + s * ss; };
+  const difat = [];
+  for (let i = 0; i < 109; i++) { const v = _u32(b, 76 + i * 4); if (v < 0xFFFFFFFA) difat.push(v); }
+  let ds = difatStart;
+  for (let k = 0; k < numDifat && ds < 0xFFFFFFFA; k++) {
+    const o = secOff(ds);
+    for (let i = 0; i < ss / 4 - 1; i++) { const v = _u32(b, o + i * 4); if (v < 0xFFFFFFFA) difat.push(v); }
+    ds = _u32(b, o + ss - 4);
+  }
+  const fat = [];
+  difat.forEach(function (sec) {
+    const o = secOff(sec);
+    for (let i = 0; i < ss / 4; i++) fat.push(_u32(b, o + i * 4));
+  });
+  const chain = function (st) {
+    const out = [];
+    let c = st, guard = 0;
+    while (c < 0xFFFFFFFA && guard++ < 200000) { out.push(c); c = fat[c]; }
+    return out;
   };
-  const head = split(lines[0]);
-  let start = 0;
-  if (head.some(function (h) { return /姓名|name|文件|file/i.test(h); })) start = 1;
-  return lines.slice(start).map(function (line) {
-    const c = split(line);
-    return { emp: c[0] || '', fileName: c[1] || '' };
-  }).filter(function (r) { return r.emp; });
+  const readChain = function (st) {
+    const secs = chain(st);
+    const buf = new Uint8Array(secs.length * ss);
+    secs.forEach(function (s, i) { buf.set(b.subarray(secOff(s), secOff(s) + ss), i * ss); });
+    return buf;
+  };
+  const dirBuf = readChain(dirStart);
+  const entries = [];
+  for (let i = 0; i + 128 <= dirBuf.length; i += 128) {
+    const nameLen = _u16(dirBuf, i + 64);
+    entries.push({
+      name: nameLen > 2 ? _utf16le(dirBuf.subarray(i, i + nameLen - 2)) : '',
+      typ: dirBuf[i + 66],
+      start: _u32(dirBuf, i + 116),
+      size: _u32(dirBuf, i + 120)
+    });
+  }
+  const root = entries[0] || { start: 0, size: 0 };
+  let target = null;
+  entries.forEach(function (e) { if (e.name === 'Workbook' || e.name === 'Book') target = e; });
+  if (!target) return null;
+  if (target.size >= miniCut) return readChain(target.start).subarray(0, target.size);
+  // 小流走迷你 FAT
+  const mini = readChain(root.start);
+  const mfBuf = readChain(miniFatStart);
+  const miniFat = [];
+  for (let i = 0; i + 4 <= mfBuf.length; i += 4) miniFat.push(_u32(mfBuf, i));
+  const parts = [];
+  let c = target.start, guard = 0;
+  while (c < 0xFFFFFFFA && guard++ < 200000) { parts.push(mini.subarray(c * miniSs, c * miniSs + miniSs)); c = miniFat[c]; }
+  const out = new Uint8Array(parts.length * miniSs);
+  parts.forEach(function (p, i) { out.set(p, i * miniSs); });
+  return out.subarray(0, target.size);
 }
-// 选择表格附件：先选月份，再读取文本并解析；不再需要额外上传凭证文件
+// BIFF8 记录流 → 二维表
+function _biffGrid(stream) {
+  const recs = [];
+  let p = 0;
+  while (p + 4 <= stream.length) {
+    const rid = _u16(stream, p), sz = _u16(stream, p + 2);
+    recs.push({ rid: rid, body: stream.subarray(p + 4, p + 4 + sz) });
+    p += 4 + sz;
+  }
+  const sst = [];
+  for (let i = 0; i < recs.length; i++) {
+    if (recs[i].rid !== 0x00FC) continue;
+    const chunks = [recs[i].body.subarray(8)];
+    let j = i + 1;
+    while (j < recs.length && recs[j].rid === 0x003C) { chunks.push(recs[j].body); j++; }
+    Array.prototype.push.apply(sst, _readSst(chunks, _u32(recs[i].body, 4)));
+    break;
+  }
+  const cells = {};
+  const put = function (r, c, v) { (cells[r] || (cells[r] = {}))[c] = v; };
+  recs.forEach(function (rec) {
+    const bd = rec.body;
+    if (rec.rid === 0x00FD) {
+      put(_u16(bd, 0), _u16(bd, 2), sst[_u32(bd, 6)]);
+    } else if (rec.rid === 0x0204) {
+      const cch = _u16(bd, 6);
+      const fl = bd[8];
+      put(_u16(bd, 0), _u16(bd, 2), fl & 0x01 ? _utf16le(bd.subarray(9, 9 + cch * 2)) : _latin1(bd.subarray(9, 9 + cch)));
+    } else if (rec.rid === 0x0203) {
+      const dv = new DataView(new ArrayBuffer(8));
+      for (let i = 0; i < 8; i++) dv.setUint8(i, bd[6 + i]);
+      put(_u16(bd, 0), _u16(bd, 2), dv.getFloat64(0, true));
+    } else if (rec.rid === 0x027E) {
+      put(_u16(bd, 0), _u16(bd, 2), _rkVal(_u32(bd, 6) | 0));
+    } else if (rec.rid === 0x00BD) {
+      const r = _u16(bd, 0), c1 = _u16(bd, 2);
+      const n = (bd.length - 6) / 6;
+      for (let k = 0; k < n; k++) put(r, c1 + k, _rkVal(_u32(bd, 4 + k * 6 + 2) | 0));
+    }
+  });
+  const rks = Object.keys(cells).map(Number).sort(function (a, b) { return a - b; });
+  if (!rks.length) return [];
+  const grid = [];
+  for (let r = 0; r <= rks[rks.length - 1]; r++) {
+    const row = cells[r] || {};
+    const cs = Object.keys(row).map(Number).sort(function (a, b) { return a - b; });
+    const arr = [];
+    cs.forEach(function (c) { arr[c] = row[c]; });
+    grid.push(arr);
+  }
+  return grid;
+}
+// ZIP 目录（xlsx 是 zip 包）
+function _zipEntries(b) {
+  let eocd = -1;
+  const floor = Math.max(0, b.length - 66000);
+  for (let i = b.length - 22; i >= floor; i--) {
+    if (b[i] === 0x50 && b[i + 1] === 0x4B && b[i + 2] === 0x05 && b[i + 3] === 0x06) { eocd = i; break; }
+  }
+  if (eocd < 0) return {};
+  const count = _u16(b, eocd + 10);
+  let p = _u32(b, eocd + 16);
+  const map = {};
+  const td = new TextDecoder('utf-8');
+  for (let i = 0; i < count; i++) {
+    if (_u32(b, p) !== 0x02014b50) break;
+    const nameLen = _u16(b, p + 28);
+    const name = td.decode(b.subarray(p + 46, p + 46 + nameLen));
+    map[name] = { method: _u16(b, p + 10), compSize: _u32(b, p + 20), localOff: _u32(b, p + 42) };
+    p += 46 + nameLen + _u16(b, p + 30) + _u16(b, p + 32);
+  }
+  return map;
+}
+async function _unzip(b, entry) {
+  const p = entry.localOff;
+  const start = p + 30 + _u16(b, p + 26) + _u16(b, p + 28);
+  const data = b.subarray(start, start + entry.compSize);
+  if (entry.method === 0) return data;
+  if (typeof DecompressionStream === 'undefined') throw new Error('当前浏览器不支持解压 Excel，请另存为 CSV 后导入');
+  const stream = new Blob([data]).stream().pipeThrough(new DecompressionStream('deflate-raw'));
+  return new Uint8Array(await new Response(stream).arrayBuffer());
+}
+function _unescape(s) {
+  return String(s).replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"')
+    .replace(/&apos;/g, "'").replace(/&#(\d+);/g, function (m, d) { return String.fromCharCode(Number(d)); })
+    .replace(/&amp;/g, '&');
+}
+function _parseSharedStrings(xml) {
+  const out = [];
+  const re = /<si>([\s\S]*?)<\/si>/g;
+  let m;
+  while ((m = re.exec(xml))) {
+    let s = '', t;
+    const tre = /<t[^>]*>([\s\S]*?)<\/t>/g;
+    while ((t = tre.exec(m[1]))) s += t[1];
+    out.push(_unescape(s));
+  }
+  return out;
+}
+function _colIndex(ref) {
+  let n = 0;
+  for (let i = 0; i < ref.length; i++) {
+    const ch = ref.charCodeAt(i);
+    if (ch < 65) break;
+    n = n * 26 + (ch - 64);
+  }
+  return n - 1;
+}
+function _parseSheetXml(xml, shared) {
+  const grid = [];
+  const rowRe = /<row[^>]*>([\s\S]*?)<\/row>/g;
+  let rm, rIdx = -1;
+  while ((rm = rowRe.exec(xml))) {
+    const ra = /r="(\d+)"/.exec(rm[0].slice(0, rm[0].indexOf('>')));
+    rIdx = ra ? Number(ra[1]) - 1 : rIdx + 1;
+    const row = [];
+    const cellRe = /<c([^>]*)>([\s\S]*?)<\/c>/g;
+    let cm;
+    while ((cm = cellRe.exec(rm[1]))) {
+      const a = cm[1], inner = cm[2];
+      const ref = /r="([A-Z]+)\d*"/.exec(a);
+      const c = ref ? _colIndex(ref[1]) : row.length;
+      const vm = /<v[^>]*>([\s\S]*?)<\/v>/.exec(inner);
+      let val = '';
+      if (/t="s"/.test(a) && vm) {
+        const i = Number(vm[1]);
+        val = shared[i] == null ? '' : shared[i];
+      } else if (/t="(inlineStr|str)"/.test(a)) {
+        const tm = /<t[^>]*>([\s\S]*?)<\/t>/.exec(inner);
+        val = _unescape(tm ? tm[1] : '');
+      } else if (vm) {
+        val = _unescape(vm[1]);
+      }
+      row[c] = val;
+    }
+    grid[rIdx] = row;
+  }
+  return grid;
+}
+async function _xlsxGrid(b) {
+  const entries = _zipEntries(b);
+  const td = new TextDecoder('utf-8');
+  const shared = entries['xl/sharedStrings.xml']
+    ? _parseSharedStrings(td.decode(await _unzip(b, entries['xl/sharedStrings.xml']))) : [];
+  const sheets = Object.keys(entries).filter(function (k) { return /^xl\/worksheets\/sheet\d+\.xml$/.test(k); }).sort();
+  if (!sheets.length) return [];
+  return _parseSheetXml(td.decode(await _unzip(b, entries[sheets[0]])), shared);
+}
+function _textToGrid(text) {
+  return String(text || '').replace(/^\uFEFF/, '').split(/\r?\n/)
+    .filter(function (l) { return l.trim(); })
+    .map(function (line) {
+      return line.split(/[,\t;]/).map(function (x) { return x.replace(/^["']|["']$/g, '').trim(); });
+    });
+}
+// 单元格转数字：容忍千分位、货币符号与百分号（3% / 0.03 都按 3 处理）
+function _num(v) {
+  if (v === null || v === undefined) return 0;
+  let t = String(v).trim().replace(/[,，¥￥\s]/g, '');
+  if (!t || t === '-' || t === '—') return 0;
+  const pct = /%$/.test(t);
+  t = t.replace(/%$/, '');
+  const n = Number(t);
+  if (isNaN(n)) return 0;
+  return pct ? n * 100 : n;
+}
+// 表头文字归一：「应纳税所得额\n（元）」「税率/预扣率」之类都压成纯文字再比对；
+// 合并表头下方常有一行模板序号（1、2、3…），纯数字单元格也一并去掉
+function _hdrText(v) {
+  return String(v == null ? '' : v)
+    .replace(/[\s（）()【】\[\]：:*、\/\\|]/g, '')
+    .replace(/^\d+|\d+$/g, '');
+}
+// 二维表 → 员工行：自动找表头（姓名 / 身份证件号码 / 文件名），并尽量读出金额列，
+// 以便表格里的员工在系统里没有结算记录时按表格数据补一条。合并表头会逐列向下拼文字再比对。
+function _gridToCertRows(grid) {
+  let hdr = -1, cName = -1, cId = -1, cFile = -1;
+  const lim = Math.min(grid.length, 40);
+  for (let i = 0; i < lim; i++) {
+    const row = grid[i] || [];
+    for (let c = 0; c < row.length; c++) {
+      const t = String(row[c] == null ? '' : row[c]).replace(/\s/g, '');
+      if (!t) continue;
+      if (cName < 0 && /^(姓名|员工姓名|员工|名字)$/.test(t)) cName = c;
+      if (cId < 0 && /^(身份证件号码|身份证号码|身份证号|证件号码|身份证)$/.test(t)) cId = c;
+      if (cFile < 0 && /^(文件名|文件名称|凭证文件名|凭证文件|附件|附件名)$/.test(t)) cFile = c;
+    }
+    if (cName >= 0) { hdr = i; break; }
+  }
+  let start = hdr + 1;
+  if (hdr < 0) { cName = 0; cFile = 1; start = 0; }
+  // 金额列：头部可能有 2-3 层合并单元格，逐列把 hdr..hdr+2 的文字拼起来再匹配。
+  // 拼出来的样子如「本月次情况收入额计算收入」「税款计算应纳税所得额」，所以用后向匹配。
+  let cIncome = -1, cIncomeCum = -1, cTaxable = -1, cRate = -1, cPayable = -1, cPaid = -1, cDue = -1;
+  if (hdr >= 0) {
+    const width = Math.max.apply(null, grid.slice(hdr, hdr + 4).map(function (r) { return (r || []).length; }).concat([0]));
+    for (let c = 0; c < width; c++) {
+      let label = '';
+      for (let i = hdr; i < Math.min(hdr + 4, grid.length); i++) {
+        const v = (grid[i] || [])[c];
+        if (v !== undefined && v !== null && String(v).trim() !== '') label += _hdrText(v);
+      }
+      if (!label) continue;
+      if (cIncomeCum < 0 && /累计.*收入额$/.test(label)) cIncomeCum = c;
+      if (cIncome < 0 && /收入$/.test(label) && !/累计/.test(label) && !/免税/.test(label)) cIncome = c;
+      if (cTaxable < 0 && /应纳税所得额$/.test(label) && !/累计/.test(label)) cTaxable = c;
+      if (cRate < 0 && /(税率预扣率|税率|预扣率)$/.test(label) && !/累计/.test(label)) cRate = c;
+      if (cPayable < 0 && /应纳税额$/.test(label) && !/累计/.test(label)) cPayable = c;
+      if (cPaid < 0 && /已缴税额$/.test(label)) cPaid = c;
+      if (cDue < 0 && /应补退税额$/.test(label)) cDue = c;
+    }
+  }
+  const out = [];
+  const seen = {};
+  for (let i = start; i < grid.length; i++) {
+    const row = grid[i] || [];
+    const emp = String(row[cName] == null ? '' : row[cName]).trim();
+    if (!emp) continue;
+    if (/^(姓名|员工姓名|合计|小计|总计|序号)$/.test(emp)) continue;
+    if (/^\d+(\.\d+)?$/.test(emp)) continue;
+    const idCard = cId >= 0 ? String(row[cId] == null ? '' : row[cId]).trim() : '';
+    const fName = cFile >= 0 ? String(row[cFile] == null ? '' : row[cFile]).trim() : '';
+    const key = emp + '|' + idCard;
+    if (seen[key]) continue;
+    seen[key] = 1;
+    const gv = function (c) { return c >= 0 ? _num(row[c]) : 0; };
+    out.push({
+      emp: emp, idCard: idCard, fileName: fName,
+      income: gv(cIncome),
+      incomeCum: gv(cIncomeCum),
+      taxableIncome: gv(cTaxable),
+      rateVal: gv(cRate),
+      taxPayable: gv(cPayable),
+      taxPaid: gv(cPaid),
+      taxDue: gv(cDue),
+      hasTaxable: cTaxable >= 0, hasRate: cRate >= 0,
+      hasPayable: cPayable >= 0, hasPaid: cPaid >= 0, hasDue: cDue >= 0
+    });
+  }
+  return out;
+}
+// 统一入口：按文件头判断格式，xls/xlsx 真解析，其余按文本 CSV
+async function parseCertFile(buf, fileName) {
+  const b = new Uint8Array(buf);
+  if (b.length > 4 && b[0] === 0x50 && b[1] === 0x4B) return _gridToCertRows(await _xlsxGrid(b));
+  if (b.length > 8 && b[0] === 0xD0 && b[1] === 0xCF && b[2] === 0x11 && b[3] === 0xE0) {
+    const st = _cfbWorkbook(b);
+    if (!st) throw new Error('无法读取 Excel 工作簿内容');
+    return _gridToCertRows(_biffGrid(st));
+  }
+  if (/\.(xlsx|xls)$/i.test(String(fileName || ''))) throw new Error('文件与扩展名不符，请另存为 CSV 后导入');
+  return _gridToCertRows(_textToGrid(decodeCertText(buf)));
+}
+// 从文件名猜月份，如「测试_综合所得申报_202610.xls」→ 2026-10
+function _monthFromName(name) {
+  const m = /(20\d{2})\s*[-年._/]?\s*(0?[1-9]|1[0-2])(?!\d)/.exec(String(name || ''));
+  if (!m) return '';
+  return m[1] + '-' + ('0' + m[2]).slice(-2);
+}
+// 匹配员工月度记录：优先同名，其次同身份证号
+function _findMonthlyRow(r, period) {
+  const list = VM.flexTaxMonthly || [];
+  let m = list.find(function (x) { return x.period === period && x.emp === r.emp; });
+  if (!m && r.idCard) m = list.find(function (x) { return x.period === period && x.idCard === r.idCard; });
+  return m || null;
+}
+// 表格行 → 结算金额：本月收入额优先；为 0 时用应纳税所得额按 80% 反算；税额取应纳税额
+function _certSettleAmount(r) {
+  // 收入额：优先取本月收入；本月为 0 时用「应纳税所得额 ÷ 0.8」倒推；再不行取累计收入额
+  let gross = Number(r.income || 0);
+  if (!gross && r.hasTaxable) gross = Number(r.taxableIncome || 0) / 0.8;
+  if (!gross) gross = Number(r.incomeCum || 0);
+  let tax = r.hasPayable ? Number(r.taxPayable || 0) : 0;
+  if (!tax && r.hasTaxable && r.hasRate) tax = Number(r.taxableIncome || 0) * Number(r.rateVal || 0) / 100;
+  if (tax > gross) tax = gross;
+  gross = Math.round(gross * 100) / 100;
+  tax = Math.round(tax * 100) / 100;
+  // 表格里的税率可能是 0.03 这种小数，也可能是 3 这种百分数，统一成百分数
+  let rv = Number(r.rateVal || 0);
+  if (rv > 0 && rv <= 1) rv = rv * 100;
+  const rate = r.hasRate && rv > 0 ? Math.round(rv * 100) / 100 : 3;
+  return { gross: gross, tax: tax, net: Math.round((gross - tax) * 100) / 100, rate: rate };
+}
+// 表格行的员工在系统里没有当月结算记录时，能否按表格数据补一条
+function _certRowCanSettle(r) {
+  if (!r || !r.emp || !r.idCard) return false;
+  const a = _certSettleAmount(r);
+  return a.gross > 0 || a.tax > 0;
+}
+// 身份证号推断性别：第 17 位奇数为男、偶数为女
+function _genderOfId(idCard) {
+  const t = String(idCard || '').replace(/\s/g, '');
+  if (t.length !== 18) return '';
+  return (Number(t.charAt(16)) % 2 === 1) ? '男' : '女';
+}
+// 按表格数据新增一条当月结算记录（个税明细），返回新行
+function _certCreateSettle(r, period) {
+  const a = _certSettleAmount(r);
+  const list = VM.flexTaxList || [];
+  const maxId = list.reduce(function (m, x) { return Math.max(m, Number(x.id) || 0); }, 0);
+  const p6 = String(period).replace('-', '');
+  const seq = String(list.length + 1).padStart(4, '0');
+  const row = {
+    id: maxId + 1,
+    no: 'GS' + p6 + '90' + seq,
+    emp: r.emp,
+    gender: _genderOfId(r.idCard),
+    idCard: r.idCard,
+    mob: '',
+    mch: r.payerName || '深圳市辉煌达人力资源管理有限公司',
+    job: '',
+    settleNo: 'JS' + p6 + '-9' + seq,
+    gross: a.gross, tax: a.tax, net: a.net, rate: a.rate,
+    period: period,
+    paidAt: period + '-28 10:00:00',
+    year: String(period).slice(0, 4),
+    remark: '按导入表格「' + (VM.certBatchDlg.attachName || '完税凭证') + '」自动生成'
+  };
+  fillTaxCalc(row);
+  VM.flexTaxList.push(row);
+  return row;
+}
+// 计算预览状态：ok=可导入 / create=将新增结算后导入 / exists=已有凭证 / noMatch=无匹配记录
+function _markCertRows(rows) {
+  const period = VM.certBatchDlg.period;
+  (rows || []).forEach(function (r) {
+    const m = period ? _findMonthlyRow(r, period) : null;
+    r.matchedEmp = m ? m.emp : '';
+    if (m) r.status = certHas(m.emp, period) ? 'exists' : 'ok';
+    else if (period && _certRowCanSettle(r)) r.status = 'create';
+    else r.status = 'noMatch';
+    r.settle = _certSettleAmount(r);
+  });
+}
+// 导入进度：显示在列表工具栏「导入完税凭证」按钮后面，用数字百分比表示
+let _certProgTimer = null;
+function certProgressSet(p, text, error) {
+  const d = VM.certImport;
+  d.progress = Math.max(0, Math.min(100, Math.round(p)));
+  if (text !== undefined) d.text = text;
+  if (error !== undefined) d.error = error || '';
+}
+// 进度滚动：从当前值逼近 to，模拟真实上传/写库耗时
+function certProgressRun(text, from, to) {
+  certProgressStop();
+  VM.certImport.busy = true;
+  VM.certImport.error = '';
+  certProgressSet(from, text);
+  _certProgTimer = setInterval(function () {
+    const cur = Number(VM.certImport.progress || 0);
+    if (cur >= to) { certProgressStop(); return; }
+    certProgressSet(cur + Math.max(1, Math.round((to - cur) / 8)));
+  }, 90);
+}
+function certProgressStop() {
+  if (_certProgTimer) { clearInterval(_certProgTimer); _certProgTimer = null; }
+}
+function certProgressDone(text) {
+  certProgressStop();
+  VM.certImport.busy = false;
+  certProgressSet(100, text, '');
+}
+function certProgressFail(text) {
+  certProgressStop();
+  VM.certImport.busy = false;
+  certProgressSet(0, text, text);
+}
+// 清掉工具栏上的进度（点关闭/下次打开弹框时）
+function certProgressReset() {
+  certProgressStop();
+  VM.certImport = { busy: false, progress: 0, text: '', error: '' };
+}
+// 选择表格附件：解析 Excel / CSV（弹框内解析，工具栏同步显示进度数字）
 function onCertCsvPick(file) {
   const raw = file && (file.raw || file);
   if (!raw) return;
-  if (!VM.certBatchDlg.period) { VM.$message.warning('请先选择所属月份，再上传表格附件'); return; }
+  if (VM.certImport.busy) { VM.$message.warning('正在导入，请稍候'); return; }
   const name = file.name || (raw && raw.name) || '表格附件';
+  // 未选月份时尝试从文件名推断（如 …申报_202610.xls → 2026-10）
+  if (!VM.certBatchDlg.period) {
+    const guess = _monthFromName(name);
+    if (guess && (VM.flexTaxMonths || []).indexOf(guess) >= 0) {
+      VM.certBatchDlg.period = guess;
+      VM.$message.info('已根据文件名识别所属月份：' + guess);
+    }
+  }
+  VM.certBatchDlg.rows = [];
+  VM.certBatchDlg.attachName = '';
+  certProgressRun('解析中', 0, 70);
   const reader = new FileReader();
-  reader.onload = function (e) {
-    const text = String(e.target.result || '');
-    const rows = parseCertCsv(text);
-    if (!rows.length) { VM.$message.error('表格未解析到有效数据，请检查是否包含员工姓名'); return; }
-    VM.certBatchDlg.rawCsv = text;
-    VM.certBatchDlg.rows = rows;
-    VM.certBatchDlg.attachName = name;
-    showToast('表格已读取：' + rows.length + ' 条员工记录');
+  const fail = function (err) {
+    certProgressFail((err && err.message) || '表格解析失败，请检查文件内容');
+    VM.$message.error((err && err.message) || '表格解析失败，请检查文件内容');
   };
-  reader.readAsText(raw, 'UTF-8');
+  reader.onerror = function () { fail(new Error('文件读取失败')); };
+  reader.onload = function (e) {
+    try {
+      parseCertFile(e.target.result, name).then(function (list) {
+        finishCertPick(list, name);
+      }).catch(fail);
+    } catch (err) { fail(err); }
+  };
+  reader.readAsArrayBuffer(raw);
 }
+function finishCertPick(rows, name) {
+  if (!rows || !rows.length) {
+    certProgressFail('未解析到有效数据');
+    VM.$message.error('表格未解析到有效数据，请检查是否包含「姓名」列');
+    return;
+  }
+  _markCertRows(rows);
+  rows.forEach(function (r) { r.fName = r.fileName || name; });
+  VM.certBatchDlg.rows = rows;
+  VM.certBatchDlg.attachName = name;
+  certProgressDone('已解析 ' + rows.length + ' 条');
+  if (!VM.certBatchDlg.period) {
+    VM.$message.warning('已解析 ' + rows.length + ' 条，请选择所属月份后再导入');
+  } else {
+    const ok = certPreviewOkCount();
+    showToast('已解析 ' + rows.length + ' 条，可导入 ' + ok + ' 条，点「开始导入」执行');
+  }
+}
+// 开始导入：先关掉弹框，进度改为在列表工具栏的按钮后面继续走完
 function confirmCertBatch() {
+  if (VM.certImport.busy) { VM.$message.warning('正在导入，请稍候'); return; }
   if (!VM.certBatchDlg.period) { VM.$message.warning('请先选择所属月份'); return; }
+  const period = VM.certBatchDlg.period;
   const rows = (VM.certBatchDlg.rows || []).slice();
   if (!rows.length) { VM.$message.warning('请先上传表格附件'); return; }
-  let done = 0, skipped = 0;
+  // 按当前月份重算状态，避免上传后改过月份导致状态过期
+  _markCertRows(rows);
+  const attachName = VM.certBatchDlg.attachName;
+  // 弹框立即关闭，后续进度只在列表上展示
+  VM.certBatchDlg = _certDlgReset(false);
+  certProgressRun('导入中', 0, 96);
+  setTimeout(function () { _certCommitImport(rows, period, attachName); }, 300);
+}
+// 真正写入凭证（含按表格补结算记录），完成后把工具栏进度推到 100%
+function _certCommitImport(rows, period, attachName) {
+  let done = 0, skipped = 0, created = 0;
   rows.forEach(function (r) {
-    const m = VM.flexTaxMonthly.find(function (x) { return x.emp === r.emp && x.period === VM.certBatchDlg.period; });
-    if (!m || certHas(r.emp, m.period)) { skipped += 1; return; }
-    const fName = r.fileName || VM.certBatchDlg.attachName;
+    // exists/noMatch 一律跳过，不覆盖已有凭证
+    if (r.status !== 'ok' && r.status !== 'create') { skipped += 1; return; }
+    let m = _findMonthlyRow(r, period);
+    if (!m && r.status === 'create') {
+      // 系统里没有这位员工的当月结算记录：先按表格数据补一条，再登记凭证
+      const nrow = _certCreateSettle(r, period);
+      created += 1;
+      m = { emp: nrow.emp, period: nrow.period };
+    }
+    if (!m) { skipped += 1; return; }
+    if (certHas(m.emp, m.period)) { skipped += 1; return; }
+    const fName = r.fName || r.fileName || attachName;
     const isImg = /\.(png|jpe?g|gif|webp|bmp)$/i.test(fName);
-    certSet(r.emp, m.period, fName, isImg ? 'img' : 'pdf', '');
+    certSet(m.emp, m.period, fName, isImg ? 'img' : 'pdf', '');
+    r.status = 'done';          // 已导入：标记为 done，避免重复写
     done += 1;
   });
   certRefreshList();
   let msg = '已导入 ' + done + ' 份凭证';
+  if (created) msg += '，新增 ' + created + ' 条结算记录';
   if (skipped) msg += '，跳过 ' + skipped + ' 份（已有凭证或无匹配）';
+  certProgressDone(msg);
   showToast(msg);
-  closeCertBatchDlg();
+}
+// 可导入条数（含将新增结算记录的行）
+function certPreviewOkCount() {
+  return (VM.certBatchDlg.rows || []).filter(function (r) { return r.status === 'ok' || r.status === 'create'; }).length;
+}
+// 将新增结算记录的条数
+function certPreviewCreateCount() {
+  return (VM.certBatchDlg.rows || []).filter(function (r) { return r.status === 'create'; }).length;
+}
+// 演示数据里可选员工的说明文案，供预览弹框提示「无匹配记录」的原因
+function certDemoEmpText() {
+  const list = (VM.flexTaxMonthly || []).map(function (r) { return r.emp; });
+  const uniq = list.filter(function (v, i, a) { return v && a.indexOf(v) === i; });
+  return uniq.length ? uniq.slice(0, 8).join('、') : '暂无数据';
 }
 // link 列的点击分发：按当前页 + 列字段决定打开哪个抽屉，新页面无需改模板
 function onLinkClick(col, row) {
@@ -4404,7 +5044,9 @@ const FN_BRIDGE = {
   openFollowLog, closeFollowLog, saveFollowLog, genDetailOp,
   invoiceDetailExtra, invoiceReject, invoiceIssue,
   certRefreshList,
-  openCertBatchDlg, closeCertBatchDlg, onCertCsvPick, confirmCertBatch, parseCertCsv,
+  openCertBatchDlg, closeCertBatchDlg, onCertCsvPick, confirmCertBatch,
+  onCertBatchPeriodChange, certPreviewOkCount, certDemoEmpText,
+  certPreviewCreateCount,
   moneyText, svcQtyText, joinText, genTagType, genShow, genDlgOpts, genSvcLineAdd, genSvcLineDel, genUploadPick, genClearUpload,
   genDlgChange, genFileDownload,
 };
@@ -4676,15 +5318,17 @@ const VM = new Vue({
     // 灵活用工 · 个税记录（逐笔留痕，独立数据源）
     flexTaxList: FLEX_TAX_ROWS.map(r => fillTaxCalc(Object.assign({}, r))),
     // 完税凭证（员工 + 月份 一份，独立存放，导入写这里）
-    flexTaxCerts: [],
+    flexTaxCerts: FLEX_TAX_CERT_ROWS.map(r => Object.assign({}, r)),
+    // 导入进度：显示在列表工具栏「导入完税凭证」按钮后面，弹框关闭后继续走完
+    certImport: { busy: false, progress: 0, text: '', error: '' },
     // 员工列表页签默认月份：当前月份（月份下拉优先选它）
     flexTaxMonth: curMonthStr(),
     // 员工个税抽屉：emp 当前查看的员工，empMonth 抽屉内的年月筛选（yyyy-MM）
     empDlg: { visible: false, emp: '' },
     // 客户跟进记录抽屉
     followDlg: { visible: false, customer: null, by: '', content: '' },
-    // 导入完税凭证：选月份 + 单个表格附件，按附件内容批量登记
-    certBatchDlg: { visible: false, rows: [], rawCsv: '', attachName: '', period: '' },
+    // 导入完税凭证：选月份 + 单个表格附件，解析后先预览、确认后才导入
+    certBatchDlg: { visible: false, rows: [], rawCsv: '', attachName: '', period: '', busy: false, progress: 0, progressText: '' },
     empMonth: '', empPage: 1, empPageSize: 5,
     // 分销管理（总后台维护）：分销员 / 客户 / 订单 / 结算各存一份，切页回来数据仍在
     distAgents: DIST_AGENT_ROWS.map(r => Object.assign({}, r)),
@@ -4844,6 +5488,8 @@ const VM = new Vue({
         r.certKind = c ? c.certKind : '';
         r.certUrl = c ? c.certUrl : '';
         r.certAt = c ? c.certAt : '';
+        // 完税状态：该员工该月已导入完税凭证即视为已申报
+        r.taxStatus = c ? '已申报' : '未申报';
       });
       return rows;
     },
