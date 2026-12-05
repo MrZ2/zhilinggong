@@ -1794,6 +1794,21 @@
     .ivm-prev img { max-width: 100%; max-height: 66vh; border-radius: 6px; border: 1px solid var(--ad-border-secondary); }
     .ivm-prev-nav { display: flex; align-items: center; justify-content: center; gap: 14px; margin-top: 14px; }
     .ivm-prev-idx { font-size: 12px; color: var(--ad-text-3); font-variant-numeric: tabular-nums; }
+    /* ===== 灵活用工：互联网平台（资质图片展示） ===== */
+    .qz-card { padding: 16px 18px 18px; }
+    .qz-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+    .qz-item { display: flex; flex-direction: column; padding: 14px; background: #fff; border: 1px solid var(--ad-border-secondary); border-radius: var(--ad-radius); transition: box-shadow .15s, border-color .15s; }
+    .qz-item:hover { border-color: #c9d8ff; box-shadow: 0 2px 10px rgba(46,107,255,.08); }
+    .qz-item-t { margin-bottom: 12px; font-size: 14px; font-weight: 600; color: var(--ad-text-1); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .qz-shot { position: relative; width: 100%; padding-bottom: 61.54%; border-radius: 6px; overflow: hidden; background: var(--ad-fill); cursor: zoom-in; }
+    .qz-shot img { position: absolute; left: 0; top: 0; width: 100%; height: 100%; object-fit: contain; }
+    .qz-shot:hover .qz-zoom { opacity: 1; }
+    .qz-zoom { position: absolute; right: 8px; bottom: 8px; width: 26px; height: 26px; display: inline-flex; align-items: center; justify-content: center; border-radius: 50%; background: rgba(0,0,0,.45); color: #fff; font-size: 13px; opacity: 0; transition: opacity .15s; }
+    .qz-prev-t { text-align: center; font-size: 13px; font-weight: 600; color: var(--ad-text-1); margin-bottom: 12px; }
+    .qz-prev { display: flex; align-items: center; justify-content: center; padding: 12px; background: var(--ad-fill); border-radius: 8px; }
+    .qz-prev img { max-width: 100%; max-height: 62vh; border-radius: 4px; }
+    .qz-prev-nav { display: flex; align-items: center; justify-content: center; gap: 14px; margin-top: 14px; }
+    .qz-prev-idx { font-size: 12px; color: var(--ad-text-3); font-variant-numeric: tabular-nums; }
     /* ===== 完税记录：页头 + 筛选区 ===== */
     .tax-head { display: flex; align-items: flex-start; gap: 16px; padding: 8px 0 14px; border-bottom: 1px solid var(--ad-border-secondary); margin-bottom: 14px; }
     .tax-head-l { flex: 1; min-width: 0; }
@@ -5501,6 +5516,34 @@
   </div>
 </div>
 
+<!-- ===== 灵活用工 · 互联网平台（资质图片展示） ===== -->
+<div class="page-body" id="qualPage" v-if="currentPage === 'qual'">
+  <div class="card qz-card">
+    <div class="qz-grid">
+      <div v-for="(c, ci) in qualCerts" :key="c.key" class="qz-item">
+        <div class="qz-item-t" :title="c.name">{{ c.name }}</div>
+        <div class="qz-shot" @click="qzOpenPreview(ci)">
+          <img :src="c.img" :alt="c.name">
+          <span class="qz-zoom"><i class="el-icon-zoom-in"></i></span>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- 互联网平台 · 资质图片预览（占位图放大，可左右切换） -->
+<el-dialog :visible.sync="qualPreview.visible" width="680px" append-to-body custom-class="qz-prev-dlg">
+  <template v-if="qualPreview.visible">
+    <div class="qz-prev-t">{{ qualPreview.title }}</div>
+    <div class="qz-prev"><img :src="qualPreview.cur" :alt="qualPreview.title"></div>
+    <div class="qz-prev-nav">
+      <el-button size="mini" icon="el-icon-arrow-left" @click="qzPreviewStep(-1)">上一张</el-button>
+      <span class="qz-prev-idx">{{ qualPreview.index + 1 }} / {{ qualPreview.list.length }}</span>
+      <el-button size="mini" @click="qzPreviewStep(1)">下一张<i class="el-icon-arrow-right el-icon--right"></i></el-button>
+    </div>
+  </template>
+</el-dialog>
+
 <!-- ===== 系统管理 · 发票管理 ===== -->
 <div class="page-body" id="invoiceMgmtPage" v-if="currentPage === 'invoiceMgmt'">
   <div class="card wr-card">
@@ -8646,6 +8689,94 @@ function invSubmitApply() {
   showToast('已提交开票申请 ' + fjMoney(amount) + '（' + rec.invTypeLabel + '，' + rows.length + ' 笔）');
 }
 function invOpenRecordDetail(row) { VM.invRecordDlg = { visible: true, row: row }; }
+// ===== 灵活用工 · 互联网平台（资质图片展示） =====
+// 资质占位图：全部用 SVG 现画（不依赖任何外部图片资源）；kind='doc' 证书样式、kind='shot' 系统截图样式
+function qzCertSvg(seed, label, kind) {
+  const pals = [['#e8f0ff', '#2E6BFF'], ['#e6f7ee', '#0f9d58'], ['#fff4e6', '#e8871a'], ['#f3ecff', '#7c3aed'], ['#ffe9ec', '#d92d4b'], ['#e6f6ff', '#0b7fc4']];
+  const p = pals[Math.abs(Number(seed) || 0) % pals.length];
+  const ttl = String(label || '资质证书');
+  const font = 'PingFang SC,Microsoft YaHei,sans-serif';
+  let inner = '';
+  if (kind === 'shot') {
+    // 系统截图样式：浏览器条 + 表格行
+    inner += '<rect x="0" y="0" width="260" height="22" fill="#f0f2f5"/>'
+      + '<circle cx="12" cy="11" r="3.2" fill="#ff5f57"/><circle cx="23" cy="11" r="3.2" fill="#febc2e"/><circle cx="34" cy="11" r="3.2" fill="#28c840"/>'
+      + '<rect x="46" y="6" width="120" height="10" rx="5" fill="#fff"/>';
+    for (let r = 0; r < 6; r++) {
+      const y = 34 + r * 20;
+      inner += '<rect x="14" y="' + y + '" width="' + (r === 0 ? 232 : 232) + '" height="' + (r === 0 ? 14 : 12) + '" rx="2" fill="' + (r === 0 ? p[1] : (r % 2 ? '#f4f6f9' : '#fff')) + '" opacity="' + (r === 0 ? '.16' : '1') + '"/>'
+        + '<rect x="20" y="' + (y + (r === 0 ? 5 : 4)) + '" width="' + (44 + (r * 17) % 60) + '" height="4" rx="2" fill="' + (r === 0 ? p[1] : '#d6dae1') + '"/>';
+      if (r > 0) {
+        inner += '<rect x="80" y="' + (y + 4) + '" width="' + (56 + (r * 23) % 80) + '" height="4" rx="2" fill="#e3e7ee"/>'
+          + '<rect x="' + (176 + (r % 2) * 24) + '" y="' + (y + 4) + '" width="44" height="4" rx="2" fill="' + (r < 3 ? '#c7e8d5' : '#e3e7ee') + '"/>';
+      }
+    }
+  } else {
+    // 证书样式：色块抬头 + 标题 + 证件字段 + 正文段落 + 印章（内容分布到整张图，避免下半留白）
+    inner += '<rect x="0" y="0" width="260" height="34" fill="' + p[0] + '"/>'
+      + '<text x="130" y="22" font-size="12" font-weight="700" text-anchor="middle" fill="' + p[1] + '" font-family="' + font + '">' + ttl.replace(/[<>&]/g, '') + '</text>'
+      // 证件编号行
+      + '<rect x="18" y="46" width="34" height="4" rx="2" fill="' + p[1] + '" opacity=".35"/>'
+      + '<rect x="58" y="46" width="86" height="4" rx="2" fill="#c9d0da"/>'
+      // 正文段落（左右均有内容，撑满宽度）
+      + '<rect x="18" y="62" width="224" height="3" rx="1.5" fill="#eceff4"/>'
+      + '<rect x="18" y="72" width="206" height="3" rx="1.5" fill="#eceff4"/>'
+      + '<rect x="18" y="82" width="218" height="3" rx="1.5" fill="#eceff4"/>'
+      + '<rect x="18" y="92" width="132" height="3" rx="1.5" fill="#eceff4"/>'
+      // 下半区块：字段名 + 值成对
+      + '<rect x="18" y="110" width="44" height="4" rx="2" fill="#d9dfe8"/>'
+      + '<rect x="70" y="110" width="90" height="4" rx="2" fill="#eceff4"/>'
+      + '<rect x="18" y="124" width="44" height="4" rx="2" fill="#d9dfe8"/>'
+      + '<rect x="70" y="124" width="66" height="4" rx="2" fill="#eceff4"/>'
+      + '<rect x="18" y="138" width="120" height="3" rx="1.5" fill="#eceff4"/>'
+      // 印章压在右下（与文字区域错开）
+      + '<circle cx="210" cy="128" r="22" fill="#fff" fill-opacity=".62" stroke="' + p[1] + '" stroke-width="2" opacity=".62"/>'
+      + '<text x="210" y="131" font-size="8" font-weight="700" text-anchor="middle" fill="' + p[1] + '" opacity=".72" font-family="' + font + '">资质专用章</text>';
+  }
+  const svg = '<svg xmlns="http://www.w3.org/2000/svg" width="260" height="160">'
+    + '<rect width="260" height="160" fill="#fff"/>' + inner
+    + '<rect x="0.5" y="0.5" width="259" height="159" fill="none" stroke="#e3e6eb"/>'
+    + '</svg>';
+  return 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
+}
+// 资质清单（只展示标题 + 占位图，不展示具体证件信息）
+function qzCertSeed() {
+  const raw = [
+    { key: 'license', name: '营业执照', kind: 'doc', seed: 0 },
+    { key: 'hr', name: '人力资源服务许可证', kind: 'doc', seed: 1 },
+    { key: 'icp', name: 'ICP 许可证', kind: 'doc', seed: 2 },
+    { key: 'plat', name: '互联网平台通过', kind: 'doc', seed: 3 },
+    { key: 'taxUpload', name: '报送涉税人员信息截图', kind: 'shot', seed: 4 },
+    { key: 'taxPaid', name: '完税凭证', kind: 'doc', seed: 5 },
+  ];
+  return raw.map(function (c) {
+    return Object.assign({}, c, { img: qzCertSvg(c.seed, c.name, c.kind) });
+  });
+}
+// 打开资质占位图预览（可左右切换全部资质）
+function qzOpenPreview(ci) {
+  const list = VM.qualCerts || [];
+  if (!list.length) return;
+  const i = Math.max(0, Math.min(Number(ci) || 0, list.length - 1));
+  VM.qualPreview = {
+    visible: true,
+    list: list.map(c => c.img),
+    titles: list.map(c => c.name),
+    index: i,
+    cur: list[i].img,
+    title: list[i].name,
+  };
+}
+function qzPreviewStep(d) {
+  const p = VM.qualPreview || {};
+  const list = p.list || [];
+  if (!list.length) return;
+  const i = (p.index + d + list.length) % list.length;
+  VM.qualPreview.index = i;
+  VM.qualPreview.cur = list[i];
+  VM.qualPreview.title = (p.titles || [])[i] || '';
+}
+
 // ===== 系统管理 · 发票管理（开票记录 / 开票信息 / 互联网开票信息） =====
 // 发票文件缩略图：SVG 生成一张发票样式的占位图（离线可用，可点开预览）
 function ivmFileSvg(seed) {
@@ -11106,9 +11237,9 @@ const SIDE_MENU = [
   { title: '灵活用工', icon: 'el-icon-s-flag', items: ['互联网平台','岗位管理','用工记录','完税记录'] },
 ];
 // ===== 菜单路由 =====
-const ROUTE_PAGES = { '进入工作台': 'workbench', '员工档案': 'emp', '考勤记录': 'att', '岗位列表': 'job', '计薪提成': 'payComm', '岗位标签': 'jobTag', '招聘顾问': 'advisor', '面试管理': 'interview', '用工单位': 'client', '邀请规则': 'invite', '邀请记录': 'inviteRecord', '结算模板': 'stpl', '薪酬档案': 'salaryFile', '一键算薪': 'oneClickPay', '智能算薪': 'salaryCalc', '订单管理': 'order', '岗位管理': 'flexJob', '用工记录': 'workRecord', '完税记录': 'taxRecord', '申请开票': 'invoice', '发票管理': 'invoiceMgmt', '充值记录': 'fund' };   // 已实现的页面
+const ROUTE_PAGES = { '进入工作台': 'workbench', '员工档案': 'emp', '考勤记录': 'att', '岗位列表': 'job', '计薪提成': 'payComm', '岗位标签': 'jobTag', '招聘顾问': 'advisor', '面试管理': 'interview', '用工单位': 'client', '邀请规则': 'invite', '邀请记录': 'inviteRecord', '结算模板': 'stpl', '薪酬档案': 'salaryFile', '一键算薪': 'oneClickPay', '智能算薪': 'salaryCalc', '订单管理': 'order', '岗位管理': 'flexJob', '用工记录': 'workRecord', '完税记录': 'taxRecord', '申请开票': 'invoice', '发票管理': 'invoiceMgmt', '充值记录': 'fund', '互联网平台': 'qual' };   // 已实现的页面
 // 用工记录与结算记录已合并为一个页面，旧链接静默改写到「用工记录」
-const ROUTE_ALIAS = { '结算管理': '用工记录' };
+const ROUTE_ALIAS = { '结算管理': '用工记录', '资质展示': '互联网平台' };
 const AUTH_PAGES = { '登录': 'login', '注册': 'register', '企业认证': 'ent' };   // 独立整屏页，不参与页签与侧栏
 const MENU_INDEX = {};                                          // 菜单名 -> 所属分组
 SIDE_MENU.forEach(g => g.items.forEach(i => { MENU_INDEX[i] = g.title; }));
@@ -16643,6 +16774,7 @@ const FN_BRIDGE = {
   taxRecordSearch, taxRecordReset, taxRecordExport, taxRecordPageChange, taxRecordSelectable, taxDeltaText, taxDeltaCls, taxTaxableIncome, taxDueOf,
   invSearch, invReset, invOnSelect, invClearSelect, invOpenApply, invSubmitApply, invOpenRecordDetail, invTypeLabel, invTypeCls, invStatusCls, invRowSelectable,
   ivmSearch, ivmReset, ivmOpenDetail, ivmOpenPreview, ivmPreviewStep, ivmRevoke, ivmExport, ivmRateText, ivmStatusCls, ivmOpenInfoDlg, ivmSaveInfo, ivmDeleteInfo,
+  qzOpenPreview, qzPreviewStep, qzCertSvg, qzCertSeed,
   rowStOf, rowStStatus, rowStLabel, rowStCls, wrDetailFlow, fsStateIcon,
   wrRefundAmt, wrFreezeAmount, wrExtendCalc, stTaxOf, stNetOf,
   wrStatusCode, wrStatusLabel, wrStatusCls, wrStatusReason, wrWorkLabel, wrWorkCls, wrAuditLabel, wrAuditCls, wrDoneTime, wrFlowNow, fsShortTime, fsNodeTitle,
@@ -17169,6 +17301,9 @@ var VM = new Vue({
     ivmPlatformGroups: IVM_PLATFORM_SEED,
     ivmDetail: { visible: false, row: {} },
     ivmPreview: { visible: false, list: [], index: 0, cur: '' },
+    // 灵活用工 · 互联网平台（资质图片）
+    qualCerts: qzCertSeed(),
+    qualPreview: { visible: false, list: [], titles: [], index: 0, cur: '', title: '' },
     // 灵活用工 · 完税记录
     taxRecord: [], taxRecordFilter: taxBlankFilter(), taxRecordQuery: taxBlankFilter(),
     taxRecordPage: 1, taxRecordPageSize: 10,
