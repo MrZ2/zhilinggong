@@ -1044,6 +1044,7 @@
             <b>{{ certImport.progress }}%</b>
             <em v-if="certImport.text">{{ certImport.text }}</em>
           </span>
+          <el-button size="small" icon="el-icon-tickets" @click="navigate('flex/tax-import-log')">导入记录</el-button>
         </template>
         <span class="tag-count-tip" v-if="!genView.hideCountTip">共 {{ genFiltered.length }} 条</span>
       </div>
@@ -1483,7 +1484,7 @@ const GEN_SLUGS = [
   'merchant/contract-tpl', 'merchant/fulltime-job', 'merchant/flex-job', 'merchant/sensitive-word',
   'merchant/apply', 'merchant/user', 'merchant/employer', 'merchant/contract', 'merchant/order',
   'ops/nav', 'ops/banner', 'ops/job-type', 'ops/points', 'ops/faq', 'ops/notice', 'ops/news',
-  'flex/service-agreement', 'flex/tax-record',
+  'flex/service-agreement', 'flex/tax-record', 'flex/tax-import-log',
   'distribution/agents', 'distribution/customers', 'distribution/orders', 'distribution/settlements',
   'finance/invoice', 'finance/internet', 'finance/record', 'finance/withdraw', 'finance/funds',
 ];
@@ -1510,6 +1511,12 @@ SIDE_MENU.forEach(function (g, gi) {
 ROUTES[EDIT_SLUG] = { group: '系统管理', name: '版本管理', page: 'versionEdit', tag: EDIT_TAG };
 GROUP_OF_SLUG[EDIT_SLUG] = GROUP_OF_SLUG[DEFAULT_SLUG];
 HOST_OF_SLUG[EDIT_SLUG] = DEFAULT_SLUG;
+// 导入记录：不在左侧菜单里，只从「个税记录 · 员工列表」工具栏的「导入记录」按钮进入，
+// 菜单高亮借用个税记录，避免灵活用工分组多出一项。
+const IMPORT_LOG_SLUG = 'flex/tax-import-log';
+ROUTES[IMPORT_LOG_SLUG] = { group: '灵活用工', name: '导入记录', page: 'gen' };
+GROUP_OF_SLUG[IMPORT_LOG_SLUG] = GROUP_OF_SLUG['flex/tax-record'];
+HOST_OF_SLUG[IMPORT_LOG_SLUG] = 'flex/tax-record';
 
 const routeOf = slug => '#/' + slug;                     // 全 ASCII，无需 encodeURIComponent
 const slugOfRoute = () => (location.hash || '').replace(/^#\/?/, '').replace(/\/+$/, '');
@@ -2520,6 +2527,17 @@ const FLEX_TAX_CERT_ROWS = [
   { id: 9104, emp: '陈志强', period: '2026-10', certFile: '陈志强-202610-完税凭证.pdf', certKind: 'pdf', certUrl: '', certAt: '2026-10-29 16:06:12' },
   { id: 9105, emp: '陈志强', period: '2025-12', certFile: '陈志强-202512-完税凭证.pdf', certKind: 'pdf', certUrl: '', certAt: '2025-12-21 10:31:08' },
 ];
+// 导入记录演示数据：每导入一次完税凭证表格就留一条，含文件名、状态、操作人、时间与附件
+const FLEX_TAX_IMPORT_ROWS = [
+  { id: 9201, fileName: '测试_综合所得申报_202612.xls', period: '2026-12',
+    st: '导入成功', op: '超级管理员', at: '2026-12-27 09:20:11', fileUrl: '' },
+  { id: 9202, fileName: '测试_综合所得申报_202610.xls', period: '2026-10',
+    st: '导入中', op: '超级管理员', at: '2026-10-29 16:05:33', fileUrl: '' },
+  { id: 9203, fileName: '刘美玲-202612-完税凭证.pdf', period: '2026-12',
+    st: '导入成功', op: '王琰婷', at: '2026-12-27 09:22:40', fileUrl: '' },
+  { id: 9204, fileName: '完税凭证清单_202511.csv', period: '2025-11',
+    st: '导入失败', op: '超级管理员', at: '2025-11-30 11:08:52', fileUrl: '' },
+];
 // 个税明细四个税额字段（演示数据，按劳务报酬 20% 费用扣除口径推算）：
 // 应纳税所得额 = 结算金额 × 80%；应纳税额 = 本笔个税预扣金额（tax）；
 // 已缴税额 = 前期已预缴（演示取部分，个别记录多缴）；应补/退税额 = 应纳税额 − 已缴税额（为负即退税）。
@@ -3409,6 +3427,28 @@ const GEN_PAGES = {
         ],
       },
     ],
+  },
+
+  // ---------- 灵活用工 · 导入记录：每次导入完税凭证的文件、状态、操作人、时间 ----------
+  'flex/tax-import-log': {
+    live: 'flexTaxImports', rowKey: 'id', keyField: 'fileName', createdKey: 'at',
+    hideCountTip: true,
+    filters: [
+      { l: '文件名称', k: 'i', p: 'fileName' },
+      { l: '所属月份', k: 's', p: 'period', oRef: 'flexTaxMonths' },
+      { l: '导入状态', k: 's', p: 'st', o: ['导入成功', '导入中', '导入失败'] },
+      { l: '操作时间', k: 'd', p: 'at' },
+    ],
+    cols: [
+      { l: '文件名称', p: 'fileName', mw: 300 },
+      // 所属月份：导入时选择的结算月份
+      { l: '所属月份', p: 'period', mw: 110 },
+      { l: '导入状态', p: 'st', k: 'tag', mw: 110,
+        tagType: { '导入成功': 'success', '导入中': 'warning', '导入失败': 'danger' } },
+      { l: '操作人', p: 'op', mw: 120 },
+      { l: '操作时间', p: 'at', mw: 180 },
+    ],
+    ops: ['下载附件'], opsW: 100,
   },
 
   // ---------- 分销管理：总后台维护分销员、客户、订单及差额结算 ----------
@@ -4731,8 +4771,21 @@ function _certCommitImport(rows, period, attachName) {
   let msg = '已导入 ' + done + ' 份凭证';
   if (created) msg += '，新增 ' + created + ' 条结算记录';
   if (skipped) msg += '，跳过 ' + skipped + ' 份（已有凭证或无匹配）';
+  _certLogImport(attachName, period, done, rows.length, created, skipped);
   certProgressDone(msg);
   showToast(msg);
+}
+// 每次导入留一条记录：文件名称 / 所属月份 / 导入状态 / 操作人 / 操作时间
+function _certLogImport(fileName, period, done, total, created, skipped) {
+  VM.flexTaxImports.unshift({
+    id: Date.now(), fileName: fileName || '表格附件', period: period,
+    st: done > 0 ? '导入成功' : '导入失败',
+    op: '超级管理员', at: nowStr(), fileUrl: '',
+  });
+}
+// 导入记录 · 下载附件（原型演示，不落地文件，仅提示）
+function certLogDownload(row) {
+  showToast('已开始下载「' + ((row && row.fileName) || '附件') + '」');
 }
 // 可导入条数（含将新增结算记录的行）
 function certPreviewOkCount() {
@@ -4858,6 +4911,7 @@ function genOp(o, row) {
       .then(function () { row.payStatus = '已付款'; row.paidAt = nowStr(); showToast('付款状态已更新'); }).catch(() => {});
     return;
   }
+  if (o === '下载附件') { certLogDownload(row); return; }
   if (o === '删除') {
     VM.$confirm('确认删除「' + (label || '该记录') + '」？', '提示', { type: 'warning', confirmButtonText: '确认删除', cancelButtonText: '取消' })
       .then(function () {
@@ -5046,7 +5100,7 @@ const FN_BRIDGE = {
   certRefreshList,
   openCertBatchDlg, closeCertBatchDlg, onCertCsvPick, confirmCertBatch,
   onCertBatchPeriodChange, certPreviewOkCount, certDemoEmpText,
-  certPreviewCreateCount,
+  certPreviewCreateCount, certLogDownload,
   moneyText, svcQtyText, joinText, genTagType, genShow, genDlgOpts, genSvcLineAdd, genSvcLineDel, genUploadPick, genClearUpload,
   genDlgChange, genFileDownload,
 };
@@ -5319,6 +5373,8 @@ const VM = new Vue({
     flexTaxList: FLEX_TAX_ROWS.map(r => fillTaxCalc(Object.assign({}, r))),
     // 完税凭证（员工 + 月份 一份，独立存放，导入写这里）
     flexTaxCerts: FLEX_TAX_CERT_ROWS.map(r => Object.assign({}, r)),
+    // 导入记录（每次导入表格留一条，独立数据源，切页不丢）
+    flexTaxImports: FLEX_TAX_IMPORT_ROWS.map(r => Object.assign({}, r)),
     // 导入进度：显示在列表工具栏「导入完税凭证」按钮后面，弹框关闭后继续走完
     certImport: { busy: false, progress: 0, text: '', error: '' },
     // 员工列表页签默认月份：当前月份（月份下拉优先选它）
