@@ -704,13 +704,21 @@
         .wr-amt-block { margin: 2px 0 12px; }
         .wr-amt-label { display: flex; align-items: baseline; gap: 6px; font-size: 12.5px; font-weight: 700; color: #4A4F58; margin-bottom: 7px; }
         .wr-amt-label span { font-size: 11px; font-weight: 400; color: var(--sub); }
-        .wr-amt-field { display: flex; align-items: center; gap: 8px; height: 56px; padding: 0 12px; background: #F7F9FF; border: 1.5px solid #C9D8FF; border-radius: 12px; }
+        .wr-amt-field { display: flex; align-items: center; gap: 6px; height: 48px; padding: 0 10px; background: #F7F9FF; border: 1.5px solid #C9D8FF; border-radius: 12px; }
         .wr-amt-field:focus-within { background: #fff; border-color: var(--blue); box-shadow: 0 0 0 3px rgba(46,107,255,.14); }
-        .wr-amt-field .cur { font-size: 20px; font-weight: 800; color: var(--red); flex: none; }
-        .wr-amt-field input { flex: 1; min-width: 0; border: none; outline: none; background: transparent; font-size: 28px; font-weight: 800; color: var(--red); font-family: inherit; padding: 0; letter-spacing: .5px; font-variant-numeric: tabular-nums; }
-        .wr-amt-field .unit { font-size: 12.5px; color: var(--sub); flex: none; }
-        .wr-amt-sub { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; margin-top: 6px; font-size: 11.5px; color: var(--sub); }
-        .wr-amt-sub b { color: var(--green); font-weight: 700; }
+        .wr-amt-field .cur { font-size: 15px; font-weight: 800; color: var(--red); flex: none; }
+        .wr-amt-field input { flex: 1; min-width: 0; border: none; outline: none; background: transparent; font-size: 18px; font-weight: 800; color: var(--red); font-family: inherit; padding: 0; letter-spacing: .5px; font-variant-numeric: tabular-nums; }
+        .wr-amt-field .unit { font-size: 12px; color: var(--sub); flex: none; }
+        .wr-amt-sub { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; margin-top: 10px; font-size: 12.5px; color: var(--sub); }
+        .wr-amt-sub b { color: var(--green); font-weight: 800; font-size: 15px; font-variant-numeric: tabular-nums; }
+        .ws-lab { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; font-size: 12px; font-weight: 600; color: var(--sub); margin: 12px 0 6px; }
+        .ws-max { font-size: 12px; font-weight: 600; color: var(--blue); font-variant-numeric: tabular-nums; }
+        .ws-days-field { display: flex; align-items: center; gap: 8px; height: 48px; padding: 0 12px; background: #F7F9FF; border: 1.5px solid #C9D8FF; border-radius: 12px; }
+        .ws-days-field:focus-within { background: #fff; border-color: var(--blue); box-shadow: 0 0 0 3px rgba(46,107,255,.14); }
+        .ws-days-field input { flex: 1; min-width: 0; border: none; outline: none; background: transparent; font-size: 22px; font-weight: 800; color: var(--text); font-family: inherit; padding: 0; font-variant-numeric: tabular-nums; }
+        .ws-days-field .u { font-size: 13px; color: var(--sub); flex: none; }
+        .fg .ws-days-field { height: 48px; padding: 0 10px; gap: 6px; }
+        .fg .ws-days-field input { font-size: 18px; }
         .sb-hd .hd-ops { margin-left: auto; display: flex; align-items: center; gap: 6px; }
         .hd-ops .fc { padding: 3px 9px; font-size: 11.5px; }
         .dtab { display: flex; align-items: center; border-bottom: 1px solid var(--line); margin-bottom: 10px; }
@@ -3974,7 +3982,7 @@ const FJ_JOBS = [
       tags: ['包吃', '包住', '当天入职'], images: [], videos: [],
       on: true, audit: '审核通过', auditor: '朱轩均', rejectReason: '', publisher: '测试2号', created: '2026-10-31 10:24', draft: false },
     { id: 30, name: '仓库分拣', client: '武汉联想产业基地', employer: '深圳市天地劳务派遣有限公司',
-      dateRange: ['2026-11-05', '2026-12-05'], headcountMode: 'fixed', headcount: 60,
+      durationMode: 'fixed', durationDays: '31', dateRange: [], headcountMode: 'fixed', headcount: 60,
       gender: '仅限男性', ageMode: 'specify', ageMin: '20', ageMax: '50',
       priceType: '时薪', price: 20, insurance: 3, workTimes: [{ start: '09:00', end: '19:00' }],
       intro: '电商仓分拣打包，站立作业，需能接受加班。',
@@ -4052,10 +4060,14 @@ let fjForm = null, fjEditId = null, fjDetailId = null;
 const fjMoney = n => '¥' + (Number(n) || 0).toFixed(2).replace(/\B(?=(\d{3})+(?!\d))/g, ',');
 const fjUnit = t => (t === '时薪' ? '元/小时' : '元/天');
 const fjPriceText = r => `${r.priceType}：${r.price === '' || r.price == null ? '—' : r.price}${fjUnit(r.priceType)}`;
-const fjHeadText = r => (r.headcount === '' || r.headcount == null) ? '—' : r.headcount + ' 人';
+
 const fjGenderText = r => (!r.gender || r.gender === '性别不限') ? '性别不限' : r.gender;
 const fjAgeText = r => r.ageMode === 'unlimited' ? '不限年龄' : `${r.ageMin}~${r.ageMax} 岁`;
-const fjDateText = r => (r.dateRange && r.dateRange[0] && r.dateRange[1]) ? `${r.dateRange[0]} ~ ${r.dateRange[1]}` : '—';
+// 用工日期：固定时长只存天数（展示「N天」）；自定义存起止日期（展示「起 ~ 止」）
+const fjIsFixed = r => !!r && (r.durationMode === 'fixed' || (r.durationMode !== 'custom' && !(r.dateRange || [])[0] && String(r.durationDays || '') !== ''));
+const fjDateText = r => fjIsFixed(r) ? `${Number(r.durationDays) || 0}天` : ((r.dateRange && r.dateRange[0] && r.dateRange[1]) ? `${r.dateRange[0]} ~ ${r.dateRange[1]}` : '—');
+// 列表「工期」两种显示：固定时长岗位显示天数；自定义岗位显示起始日期
+const fjTermText = r => fjIsFixed(r) ? `${Number(r.durationDays) || 0}天` : ((r.dateRange && r.dateRange[0]) ? `${r.dateRange[0]} 起` : '—');
 const fjTimeText = r => (r.workTimes || []).filter(t => t.start && t.end).map(t => t.start + '~' + t.end).join('、') || '—';
 const findFj = id => FJ_JOBS.find(r => r.id === id);
 const fjCanEdit = r => ['编辑中', '已驳回', '审核通过'].indexOf(r.audit) > -1;
@@ -4063,6 +4075,7 @@ const fjCanRevoke = r => ['审核中', '复审'].indexOf(r.audit) > -1;
 const fjCanDelete = r => ['编辑中', '已驳回'].indexOf(r.audit) > -1;
 
 function fjWorkDays(f) {
+    if (fjIsFixed(f)) return Math.max(0, Number(f.durationDays) || 0);
     const r = f.dateRange || [];
     if (!r[0] || !r[1]) return 0;
     const d = Math.round((new Date(r[1] + 'T00:00:00') - new Date(r[0] + 'T00:00:00')) / 86400000) + 1;
@@ -4087,8 +4100,8 @@ function fjCard(r) {
         <div class="jc-pay">${esc(String(r.price === '' || r.price == null ? '—' : r.price))} <small>${fjUnit(r.priceType)}</small></div>
         <div class="jc-meta">
             <div class="mi"><span>用工单位</span><b>${esc(r.client)}</b></div>
-            <div class="mi"><span>用工日期</span><b>${esc(fjDateText(r))}</b></div>
-            <div class="mi"><span>用工需求</span><b>${esc(fjHeadText(r))} · ${esc(fjGenderText(r))} · ${esc(fjAgeText(r))}</b></div>
+            <div class="mi"><span>工期</span><b>${esc(fjTermText(r))}</b></div>
+            <div class="mi"><span>用工需求</span><b>${esc(fjGenderText(r))} · ${esc(fjAgeText(r))}</b></div>
         </div>
         ${(r.tags || []).length ? `<div class="jc-tags">${r.tags.map(t => `<span class="chip">${esc(t)}</span>`).join('')}</div>` : ''}
         ${r.rejectReason ? `<div class="jc-log">驳回理由：<b style="color:var(--red)">${esc(r.rejectReason)}</b></div>` : ''}
@@ -4176,7 +4189,6 @@ function renderFjDetail() {
     const imgs = r.images || [], vids = r.videos || [];
     const imgHtml = imgs.map((u, i) => `<div class="m"><img src="${u}" alt="岗位图片 ${i + 1}">${i === 0 ? '<span class="cv">封面</span>' : ''}</div>`).join('');
     const vidHtml = vids.map(() => '<div class="m vid"><i>▶</i>岗位视频</div>').join('');
-    const headcount = (r.headcount === '' || r.headcount == null) ? 0 : Number(r.headcount);
     const clock = !r.clockRange ? '' : (r.clockRange === '不限范围' ? '不限打卡范围' : r.clockRange.replace(/\s+$/, '') + '内可打卡');
     document.getElementById('fjdBody').innerHTML = `
     <div class="fjd-hero">
@@ -4191,7 +4203,6 @@ function renderFjDetail() {
         <div class="pay">
             <b>${r.price === '' || r.price == null ? '—' : esc(r.price)}</b>
             <span>${esc(fjUnit(r.priceType))} · ${esc(r.priceType)}</span>
-            <span class="need">需求 <b>${headcount || '—'}</b> 人</span>
         </div>
         <div class="fjd-chips">
             <span class="c">${esc(fjGenderText(r))}</span>
@@ -4275,7 +4286,7 @@ function fjBlankForm() {
     return {
         client: '', name: '', headcount: '', gender: '性别不限',
         ageMode: 'specify', ageMin: '16', ageMax: '60', priceType: '时薪', price: '', insurance: '',
-        dateRange: [], workTimes: [{ start: '', end: '' }], intro: '', address: '', clockRange: '',
+        durationMode: 'fixed', durationDays: '', dateRange: [], workTimes: [{ start: '', end: '' }], intro: '', address: '', clockRange: '',
         tags: [], images: [], videos: [],
     };
 }
@@ -4286,6 +4297,9 @@ function fjFormFromRow(r) {
     f.headcount = r.headcount === '' || r.headcount == null ? '' : String(r.headcount);
     f.price = r.price === '' || r.price == null ? '' : String(r.price);
     f.insurance = r.insurance ? String(r.insurance) : '';
+    // 用工日期：固定时长（只天数）/ 自定义（起止日期）；旧数据有起止日期即视为自定义
+    f.durationMode = r.durationMode || ((r.dateRange || [])[0] ? 'custom' : 'fixed');
+    f.durationDays = r.durationDays == null ? '' : String(r.durationDays);
     f.dateRange = (r.dateRange || []).slice();
     f.workTimes = (r.workTimes && r.workTimes.length ? r.workTimes : [{ start: '', end: '' }]).map(t => ({ start: t.start || '', end: t.end || '' }));
     f.tags = (r.tags || []).slice();
@@ -4314,9 +4328,6 @@ function renderFjForm() {
                     FJ_CLIENTS.map(c => `<option ${f.client === c ? 'selected' : ''}>${c}</option>`).join('')}</select>
             </div>
             ${fjField('name', '岗位名称', '如：装配普工', true, 'maxlength="40"')}
-            <div class="frow" data-req="headcount"><label><span class="req">*</span>需求人数</label>
-                <div class="f2"><input class="fin" data-f="headcount" inputmode="numeric" placeholder="请输入需要人数" value="${esc(f.headcount)}"><span class="u">人</span></div>
-            </div>
             <div class="frow" data-req="gender"><label><span class="req">*</span>性别要求</label>
                 <div class="fcs">${FJ_GENDERS.map(g => `<span class="fc ${f.gender === g ? 'on' : ''}" data-act="gender" data-v="${g}">${g}</span>`).join('')}</div>
             </div>
@@ -4329,19 +4340,25 @@ function renderFjForm() {
                     <input class="fin" data-f="ageMin" inputmode="numeric" placeholder="最小" value="${esc(f.ageMin)}">
                     <span class="u">~</span>
                     <input class="fin" data-f="ageMax" inputmode="numeric" placeholder="最大" value="${esc(f.ageMax)}">
-                    <span class="u">岁</span></div>` : '<div class="hint">不限制年龄</div>'}
+                    <span class="u">岁</span></div>` : ''}
             </div>
             <div class="frow" data-req="dateRange"><label><span class="req">*</span>用工日期</label>
-                <div class="f2">
+                <div class="fcs" style="margin-bottom:8px">
+                    <span class="fc ${f.durationMode !== 'custom' ? 'on' : ''}" data-act="durationmode" data-v="fixed">固定时长</span>
+                    <span class="fc ${f.durationMode === 'custom' ? 'on' : ''}" data-act="durationmode" data-v="custom">自定义</span>
+                </div>
+                ${f.durationMode === 'custom' ? `<div class="f2">
                     <span class="fin datefield ${f.dateRange[0] ? '' : 'ph'}" data-fd-pick="from">${f.dateRange[0] ? fjDateShow(f.dateRange[0]) : '选择开始日期'}</span>
                     <span class="u">至</span>
                     <span class="fin datefield ${f.dateRange[1] ? '' : 'ph'}" data-fd-pick="to">${f.dateRange[1] ? fjDateShow(f.dateRange[1]) : '选择结束日期'}</span>
                 </div>
-                <div class="hint" id="fjDaysHint">${fjWorkDays(f) ? `共 <b style="color:var(--blue)">${fjWorkDays(f)}</b> 天` : '选择起止日期后自动计算天数'}</div>
+                <div class="hint" id="fjDaysHint">${fjWorkDays(f) ? `共 <b style="color:var(--blue)">${fjWorkDays(f)}</b> 天` : '选择起止日期后自动计算天数'}</div>` : `<div class="f2">
+                    <input class="fin" data-f="durationDays" inputmode="numeric" placeholder="请输入用工天数" value="${esc(f.durationDays)}"><span class="u">天</span>
+                </div>`}
             </div>
         </div>
 
-        <div class="dsec" data-req="workTimes"><h4>工作时间<span class="tip">跨天班次可按次日计算</span></h4>
+        <div class="dsec" data-req="workTimes"><h4>工作时间</h4>
             ${f.workTimes.map((t, i) => `<div class="timerow">
                 <span class="ti">班次 ${i + 1}</span>
                 <input class="fin" type="time" data-ft="start" data-i="${i}" value="${t.start || ''}">
@@ -4350,7 +4367,6 @@ function renderFjForm() {
                 ${f.workTimes.length > 1 ? `<span class="del" data-act="timedel" data-i="${i}">✕</span>` : ''}
             </div>`).join('')}
             ${f.workTimes.length < 5 ? '<div class="addline" data-act="timeadd">＋ 添加一行</div>' : ''}
-            <div class="hint">最多 5 个班次，时薪岗位按每天工时折算月成本</div>
         </div>
 
         <div class="dsec" data-req="intro"><h4>岗位说明<span class="tip"><span id="fjIntroCnt">${(f.intro || '').length}</span>/500</span></h4>
@@ -4386,7 +4402,7 @@ function renderFjForm() {
             <div class="hint">支持 mp4 / avi / wmv / flv，仅 1 个</div>
         </div>
 
-        <div class="dsec"><h4>单价信息<span class="tip">接单审核通过时按员工工资冻结</span></h4>
+        <div class="dsec"><h4>单价信息</h4>
             <div class="frow" data-req="price"><label><span class="req">*</span>员工单价</label>
                 <div class="fcs">
                     <span class="fc ${f.priceType === '时薪' ? 'on' : ''}" data-act="pricetype" data-v="时薪">时薪</span>
@@ -4466,7 +4482,8 @@ function openFjDateSheet(which) {
         if (t.dataset.f) {
             const k = t.dataset.f;
             let v = t.value;
-            if (['headcount', 'price', 'insurance', 'ageMin', 'ageMax'].indexOf(k) > -1) v = v.replace(/[^\d.]/g, '');
+            if (['price', 'insurance', 'ageMin', 'ageMax'].indexOf(k) > -1) v = v.replace(/[^\d.]/g, '');
+            if (k === 'durationDays') v = v.replace(/[^\d]/g, '');
             if (t.value !== v) t.value = v;
             fjForm[k] = v;
             if (k === 'intro') {
@@ -4497,6 +4514,7 @@ function openFjDateSheet(which) {
         if (act === 'gender') { fjForm.gender = el.dataset.v; renderFjForm(); }
         else if (act === 'agemode') { fjForm.ageMode = el.dataset.v; renderFjForm(); }
         else if (act === 'pricetype') { fjForm.priceType = el.dataset.v; renderFjForm(); }
+        else if (act === 'durationmode') { fjForm.durationMode = el.dataset.v; if (fjForm.durationMode === 'fixed') fjForm.dateRange = []; else fjForm.durationDays = ''; renderFjForm(); }
         else if (act === 'timeadd') { if (fjForm.workTimes.length < 5) { fjForm.workTimes.push({ start: '', end: '' }); renderFjForm(); } }
         else if (act === 'timedel') { if (fjForm.workTimes.length > 1) { fjForm.workTimes.splice(i, 1); renderFjForm(); } }
         else if (act === 'tags') openTagPage('fj');
@@ -4512,9 +4530,12 @@ function fjMissing(f) {
     const out = [];
     if (!f.client) out.push({ f: 'client', label: '用工单位' });
     if (!String(f.name || '').trim()) out.push({ f: 'name', label: '岗位名称' });
-    if (!(Number(f.headcount) > 0)) out.push({ f: 'headcount', label: '需求人数' });
     if (f.ageMode === 'specify' && (!(Number(f.ageMin) > 0) || !(Number(f.ageMax) > 0) || Number(f.ageMin) > Number(f.ageMax))) out.push({ f: 'age', label: '年龄要求' });
-    if (!f.dateRange[0] || !f.dateRange[1] || f.dateRange[1] < f.dateRange[0]) out.push({ f: 'dateRange', label: '用工日期' });
+    if (f.durationMode === 'custom') {
+        if (!f.dateRange[0] || !f.dateRange[1] || f.dateRange[1] < f.dateRange[0]) out.push({ f: 'dateRange', label: '用工日期' });
+    } else if (!(Number(f.durationDays) > 0)) {
+        out.push({ f: 'dateRange', label: '用工日期' });
+    }
     if (!f.workTimes.some(t => t.start && t.end)) out.push({ f: 'workTimes', label: '工作时间' });
     if (!String(f.intro || '').trim()) out.push({ f: 'intro', label: '岗位说明' });
     if (!String(f.address || '').trim()) out.push({ f: 'address', label: '工作地址' });
@@ -4542,9 +4563,12 @@ function fjSubmit() {
 function fjCommit() {
     const f = fjForm, editing = fjEditId != null, old = editing ? findFj(fjEditId) : null;
     const row = Object.assign({}, old || {}, clone(f));
-    row.headcount = Number(f.headcount || 0);
     row.price = Number(f.price || 0);
     row.insurance = Number(f.insurance || 0);
+    // 用工日期：固定时长只存天数、清空起止；自定义存起止、清空天数（需求人数不再采集，保留原值）
+    row.durationMode = f.durationMode === 'custom' ? 'custom' : 'fixed';
+    if (row.durationMode === 'fixed') { row.dateRange = []; row.durationDays = String(f.durationDays || ''); }
+    else { row.durationDays = ''; row.dateRange = (f.dateRange || []).slice(); }
     row.workTimes = f.workTimes.filter(t => t.start && t.end).map(t => ({ start: t.start, end: t.end }));
     row.name = String(row.name || '').trim() || '未命名岗位';
     row.audit = '审核中';
@@ -5602,49 +5626,79 @@ function wrOpenFilter() {
 }
 
 /* ---------- 审核弹层 ---------- */
+// 审核弹框改天数：按起始日重排连续 n 天，冻结额随天数联动（批量不改天数）
+function wrAuditDays(rows, days) {
+    const n = Math.max(1, Math.min(99, Number(days) || 1));
+    (rows || []).forEach(function (r) {
+        const dates = [];
+        for (let k = 1; k <= n; k++) dates.push(wrAddDays(r.start, k - 1));
+        r.days = n;
+        r.dates = dates;
+        r.end = dates[dates.length - 1] || r.start;
+    });
+    return n;
+}
 function wrOpenAudit(rows) {
     rows = (rows || []).filter(r => r.status === '待审核');
     if (!rows.length) { toast('请选择待审核的接单'); return; }
     let mode = 'pass';
-    const need = wrFreezeSum(rows);
-    const short = Math.max(0, fundRound(need - fjBal));
     const batch = rows.length > 1;
     const el = document.getElementById('wrSheet');
     el.innerHTML = `<div class="sb-hd"><b>审核接单</b><span class="x" data-close>✕</span></div>
         <div class="sb-bd">
-            <div class="sum-card">${batch
-                ? `共 <b>${rows.length}</b> 条用工记录待审核`
-                : `员工：<b>${wrTxt(rows[0].name)}</b> · ${wrTxt(rows[0].gender)} · ${wrTxt(rows[0].phone)}<br>岗位：${wrTxt(rows[0].job)} · ${wrTxt(rows[0].client)}<br>用工日期：${wrTxt(wrDateText(rows[0]))} · 每天 ${rows[0].hours} 小时 · 共 ${rows[0].days} 天`}</div>
             <div class="audit2"><div class="au on pass" data-m="pass"><b>审核通过</b></div><div class="au reject" data-m="reject"><b>审核驳回</b></div></div>
             <div id="waPass">
+                ${batch ? '' : `<div class="frow"><label>用工天数</label>
+                    <div class="f2"><input class="fin" id="waDays" inputmode="numeric" value="${Math.max(1, Number(rows[0].days) || 1)}"><span class="u">天</span></div>
+                </div>`}
                 <div class="money-box">
-                    <div class="mb-row"><span>本次需冻结${batch ? '（' + rows.length + ' 条合计）' : ''}</span><b>${fjMoney(need)}</b></div>
-                    <div class="mb-row"><span>账户可用余额</span><b class="${short > 0 ? 'risk' : ''}">${fjMoney(fjBal)}</b></div>
-                    ${short > 0 ? `<div class="mb-row"><span>还差</span><b class="risk">${fjMoney(short)}</b></div>` : ''}
-                    <div class="mb-tip">${short > 0 ? '余额不足，无法通过审核。可点「演示充值」临时补充余额（仅原型辅助）。' : '按「员工单价 × 应做工时」冻结，冻结后不随取消或驳回释放。'}</div>
+                    <div class="mb-row"><span>本次需冻结${batch ? '（' + rows.length + ' 条合计）' : ''}</span><b id="waNeed">${fjMoney(wrFreezeSum(rows))}</b></div>
+                    <div class="mb-row"><span>账户可用余额</span><b id="waBal">${fjMoney(fjBal)}</b></div>
+                    <div class="mb-row" id="waShortRow" style="display:none"><span>还差</span><b class="risk" id="waShort"></b></div>
+                    <div class="mb-tip" id="waTip"></div>
                     <div style="margin-top:8px"><span class="mini-btn" id="waRecharge">演示充值 +10000</span></div>
                 </div>
             </div>
             <div id="waReject" style="display:none"><div class="frow"><label><span class="req">*</span>驳回理由<span class="cnt" id="waCnt">0/100</span></label>
                 <textarea class="fta" id="waReason" maxlength="100" placeholder="请填写驳回理由，会显示在员工端接单记录中"></textarea></div></div>
         </div>
-        <div class="sb-ft"><span class="btn ghost" data-close>取消</span><span class="btn primary ${short > 0 ? 'dis' : ''}" id="waOk">确认通过</span></div>`;
+        <div class="sb-ft"><span class="btn ghost" data-close>取消</span><span class="btn primary" id="waOk">确认通过</span></div>`;
     el.querySelectorAll('[data-close]').forEach(b => b.onclick = hideSheet);
     const passWrap = el.querySelector('#waPass'), rejWrap = el.querySelector('#waReject');
-    const ok = el.querySelector('#waOk'), ta = el.querySelector('#waReason');
+    const ok = el.querySelector('#waOk'), ta = el.querySelector('#waReason'), daysInput = el.querySelector('#waDays');
+    const refresh = () => {
+        const need = wrFreezeSum(rows);
+        const short = Math.max(0, fundRound(need - fjBal));
+        el.querySelector('#waNeed').textContent = fjMoney(need);
+        const bal = el.querySelector('#waBal');
+        bal.textContent = fjMoney(fjBal);
+        bal.classList.toggle('risk', short > 0);
+        el.querySelector('#waShortRow').style.display = short > 0 ? '' : 'none';
+        el.querySelector('#waShort').textContent = fjMoney(short);
+        el.querySelector('#waTip').textContent = short > 0 ? '余额不足，无法通过审核。可点「演示充值」临时补充余额（仅原型辅助）。' : '按「员工单价 × 应做工时」冻结，冻结后不随取消或驳回释放。';
+        ok.classList.toggle('dis', mode !== 'reject' && short > 0);
+    };
     const applyMode = () => {
         const rej = mode === 'reject';
         el.querySelectorAll('.au').forEach(x => x.classList.toggle('on', x.dataset.m === mode));
         passWrap.style.display = rej ? 'none' : '';
         rejWrap.style.display = rej ? '' : 'none';
         ok.textContent = rej ? '确认驳回' : '确认通过';
-        ok.classList.toggle('dis', !rej && short > 0);
+        refresh();
     };
     el.querySelectorAll('.au').forEach(c => c.onclick = () => { mode = c.dataset.m; applyMode(); });
+    if (daysInput) daysInput.oninput = () => {
+        daysInput.value = daysInput.value.replace(/[^\d]/g, '');
+        wrAuditDays(rows, daysInput.value);
+        refresh();
+    };
     ta.oninput = () => { el.querySelector('#waCnt').textContent = ta.value.length + '/100'; };
     el.querySelector('#waRecharge').onclick = () => { wrApplyRecharge(); hideSheet(); wrOpenAudit(rows); };
     ok.onclick = () => {
-        if (mode === 'pass' && short > 0) { toast('可用余额不足，请先演示充值'); return; }
+        if (mode === 'pass') {
+            if (daysInput) wrAuditDays(rows, daysInput.value);
+            if (wrFreezeSum(rows) > fjBal) { toast('可用余额不足，请先演示充值'); return; }
+        }
         const reason = ta.value.trim();
         if (mode === 'reject' && !reason) { toast('请填写驳回理由'); return; }
         hideSheet();
@@ -5686,27 +5740,25 @@ function wrApplyAudit(rows, mode, reason) {
 function wrOpenSettle(r) {
     if (!wrCanSettle(r)) { toast('该记录当前不可结算'); return; }
     const avail = wrSettleAvailDates(r);
-    let dates = avail.slice();
-    let amount = wrStDateAmount(r, dates);
-    let note = '';
+    let days = avail.length;                       /* 默认结算全部剩余天数 */
+    let amount = wrStDateAmount(r, avail);
     const el = document.getElementById('wrSheet');
-    const chips = () => avail.map(d => `<span class="wr-date-chip ${dates.indexOf(d) > -1 ? 'on' : ''}" data-d="${d}">${d.slice(5)}</span>`).join('');
+    const curDates = () => avail.slice(0, days);   /* 按未结算日期由前到后取前 N 天 */
     const calc = () => {
-        const cap = wrStDateAmount(r, dates);
+        const cap = wrStDateAmount(r, curDates());
         if (!(amount > 0) || amount > cap) amount = cap;
         const back = Math.max(0, fundRound(cap - amount));
         return { cap, back };
     };
     el.innerHTML = `<div class="sb-hd"><b>结算</b><span class="x" data-close>✕</span></div>
         <div class="sb-bd">
-            <div class="sum-card">员工：<b>${wrTxt(r.name)}</b> · ${wrTxt(r.job)}<br>${wrTxt(r.client)}<br>用工日期：${wrTxt(wrDateText(r))} · ${r.days} 天 · 单价 ${r.price} 元/${wrQtyUnit(r)}</div>
-            <div class="fg"><label>选择结算日期<span class="cnt">可只勾选部分日期提前结算</span></label>
-                <div class="wr-date-chips" id="wsDates">${chips()}</div></div>
-            <div class="money-box">
-                <div class="mb-row"><span>本次冻结金额</span><b id="wsCap">—</b></div>
-            </div>
-            <div class="wr-amt-block">
-                <div class="wr-amt-label">结算金额 <span>可修改，上限为本次冻结额</span></div>
+            <div class="fg">
+                <div class="ws-lab"><span>结算天数</span><span class="ws-max" id="wsDaysMax">可结算 ${avail.length} 天</span></div>
+                <div class="ws-days-field">
+                    <input id="wsDays" inputmode="numeric" autocomplete="off" aria-label="结算天数">
+                    <span class="u">天</span>
+                </div>
+                <div class="ws-lab"><span>结算金额</span><span class="ws-max" id="wsAmtMax">可结算 ${fjMoney(wrStDateAmount(r, avail))}</span></div>
                 <div class="wr-amt-field">
                     <span class="cur">¥</span>
                     <input id="wsAmount" inputmode="decimal" autocomplete="off" aria-label="结算金额">
@@ -5715,41 +5767,38 @@ function wrOpenSettle(r) {
                 <div class="wr-amt-sub"><span>退回金额 <b id="wsBack">—</b></span><span>打款时退回可用余额</span></div>
             </div>
             <div class="frow"><label>结算说明<span class="cnt" id="wsNoteCnt">0/100</span></label><textarea class="fta" id="wsNote" maxlength="100" placeholder="选填，如按实做工时核减、补贴等"></textarea></div>
-            <div class="hint">通过后进入「待结算打款」，打款完成后才结算完成；未勾选日期仍留在做工中。</div>
+            <div class="hint">通过后进入「待结算打款」，打款完成后才结算完成；未结算日期仍留在做工中。</div>
         </div>
         <div class="sb-ft"><span class="btn ghost" data-close>取消</span><span class="btn primary" id="wsOk">确认结算</span></div>`;
     el.querySelectorAll('[data-close]').forEach(b => b.onclick = hideSheet);
-    const amtEl = el.querySelector('#wsAmount');
+    const amtEl = el.querySelector('#wsAmount'), daysEl = el.querySelector('#wsDays');
     const refresh = () => {
         const c = calc();
-        el.querySelector('#wsCap').textContent = fjMoney(c.cap);
         el.querySelector('#wsBack').textContent = fjMoney(c.back);
+        el.querySelector('#wsAmtMax').textContent = '可结算 ' + fjMoney(c.cap);
         if (document.activeElement !== amtEl) amtEl.value = amount;
+        if (document.activeElement !== daysEl) daysEl.value = days;
     };
-    const rebind = () => {
-        el.querySelector('#wsDates').innerHTML = chips();
-        el.querySelectorAll('[data-d]').forEach(c => c.onclick = () => {
-            const d = c.dataset.d;
-            const i = dates.indexOf(d);
-            i > -1 ? dates.splice(i, 1) : dates.push(d);
-            dates.sort();
-            amount = wrStDateAmount(r, dates);
-            refresh(); rebind();
-        });
+    daysEl.oninput = () => {
+        daysEl.value = daysEl.value.replace(/[^\d]/g, '');
+        const raw = Number(daysEl.value);
+        if (daysEl.value !== '' && isFinite(raw) && raw >= 1) {
+            days = Math.min(avail.length, raw);
+            amount = wrStDateAmount(r, curDates());
+        }
+        refresh();
     };
-    rebind();
     refresh();
     amtEl.oninput = () => { const v = Number(amtEl.value); amount = isFinite(v) ? v : 0; refresh(); };
     const noteEl = el.querySelector('#wsNote');
     noteEl.oninput = () => { el.querySelector('#wsNoteCnt').textContent = noteEl.value.length + '/100'; };
     el.querySelector('#wsOk').onclick = () => {
-        if (!dates.length) { toast('请选择要结算的日期'); return; }
-        const availNow = wrSettleAvailDates(r);
-        if (dates.some(d => availNow.indexOf(d) < 0)) { toast('所选日期中包含不可结算的日期'); return; }
-        const cap = wrStDateAmount(r, dates);
+        const dates = curDates();
+        if (!dates.length) { toast('请输入结算天数'); return; }
         amount = Number(amtEl.value);
+        const cap = wrStDateAmount(r, dates);
         if (!(amount > 0)) { toast('请输入正确的结算金额'); return; }
-        if (amount > cap) { toast('结算金额不能超过所选日期的冻结金额 ' + fjMoney(cap)); return; }
+        if (amount > cap) { toast('结算金额不能超过本次冻结金额 ' + fjMoney(cap)); return; }
         hideSheet();
         wrSubmitSettle(r, dates, amount, noteEl.value.trim(), cap);
     };
@@ -5794,100 +5843,59 @@ function wrSubmitSettle(r, dates, amount, note, cap) {
 /* ---------- 延长工期弹层 ---------- */
 function wrOpenExtend(r) {
     if (!wrCanExtend(r)) { toast('该记录当前不可延长做工'); return; }
-    let picked = [];
-    let showCal = false;
+    let days = 1;
     const el = document.getElementById('wrSheet');
     const base = r.frozenAmt != null ? Number(r.frozenAmt) : wrFreezeAmount(r);
-    const busy = (r.dates || []).slice();
-    const today = wrAddDays(wrNow().slice(0, 10), 0);
-    const d0 = new Date(today + 'T00:00:00');
-    let calY = d0.getFullYear(), calM = d0.getMonth();
-
-    const calHtml = () => {
-        const first = new Date(calY, calM, 1).getDay();
-        const total = new Date(calY, calM + 1, 0).getDate();
-        const cells = [];
-        for (let i = 0; i < first; i++) cells.push('<span class="cal-day blank"></span>');
-        for (let d = 1; d <= total; d++) {
-            const ds = calY + '-' + wrP2(calM + 1) + '-' + wrP2(d);
-            const dis = ds < today || busy.indexOf(ds) > -1;
-            const on = picked.indexOf(ds) > -1;
-            cells.push(`<span class="cal-day${dis ? ' dis' : ''}${on ? ' on' : ''}" data-d="${ds}">${d}</span>`);
-        }
-        return `<div class="sb-hd"><b>选择延长日期</b><span class="x" data-close>✕</span></div>
-            <div class="sb-bd">
-                <div class="cal-head"><span class="cal-nav" data-cal="-1">‹</span><b>${calY} 年 ${calM + 1} 月</b><span class="cal-nav" data-cal="1">›</span></div>
-                <div class="cal-week">${['日', '一', '二', '三', '四', '五', '六'].map(x => `<span>${x}</span>`).join('')}</div>
-                <div class="cal-grid">${cells.join('')}</div>
-                <div class="hint">灰显为今天之前或已接单日期；点选日期可多选，再次点击取消。</div>
+    const sorted = (r.dates || []).slice().sort();
+    const lastDate = sorted.length ? sorted[sorted.length - 1] : (r.end || wrNow().slice(0, 10));
+    /* 延长日期自动接在当前工期之后：最后用工日期次日起连续 n 天 */
+    const extDates = () => { const out = []; for (let i = 1; i <= days; i++) out.push(wrAddDays(lastDate, i)); return out; };
+    el.innerHTML = `<div class="sb-hd"><b>延长做工</b><span class="x" data-close>✕</span></div>
+        <div class="sb-bd">
+            <div class="sum-card">员工：<b>${wrTxt(r.name)}</b> · ${wrTxt(r.job)}<br>当前工期 ${r.days} 天 · 每天 ${r.hours} 小时<br>当前冻结 ${fjMoney(base)}</div>
+            <div class="frow"><label>延长天数</label>
+                <div class="ws-days-field">
+                    <input id="weDays" inputmode="numeric" autocomplete="off" aria-label="延长天数" value="1">
+                    <span class="u">天</span>
+                </div>
             </div>
-            <div class="sb-ft"><span class="btn primary" id="calBack">完成（${picked.length}）</span></div>`;
-    };
-
-    const formHtml = () => {
+            <div class="money-box">
+                <div class="mb-row"><span>追加冻结</span><b id="weAddAmt">—</b></div>
+                <div class="mb-row"><span>延长后冻结总额</span><b id="weTotal">—</b></div>
+                <div class="mb-row"><span>当前可用余额</span><b id="weBal">${fjMoney(fjBal)}</b></div>
+                <div class="mb-tip" id="weTip"></div>
+            </div>
+        </div>
+        <div class="sb-ft"><span class="btn ghost" data-close>取消</span><span class="btn primary" id="weOk">确认延长</span></div>`;
+    el.querySelectorAll('[data-close]').forEach(b => b.onclick = hideSheet);
+    const daysEl = el.querySelector('#weDays');
+    const update = () => {
+        const picked = extDates();
         const add = wrStDateAmount(r, picked);
         const total = fundRound(base + add);
         const short = Math.max(0, fundRound(add - fjBal));
-        return `<div class="sb-hd"><b>延长做工</b><span class="x" data-close>✕</span></div>
-            <div class="sb-bd">
-                <div class="sum-card">员工：<b>${wrTxt(r.name)}</b> · ${wrTxt(r.job)}<br>当前工期 ${r.days} 天 · 每天 ${r.hours} 小时<br>当前冻结 ${fjMoney(base)}</div>
-                <div class="frow"><label>选择延长日期<span class="cnt">已接单日期不可选</span></label>
-                    <span class="fin datefield ${picked.length ? '' : 'ph'}" id="wePick">${picked.length ? '已选 ' + picked.length + ' 天，点击继续选择' : '选择日期'}</span>
-                    <div class="hint">已接单日期：${busy.join('、')}</div>
-                </div>
-                <div class="wr-date-chips" id="weChips" style="margin-bottom:10px">${picked.length
-                    ? picked.map(d => `<span class="wr-date-chip on" data-del="${d}">${d.slice(5)} ✕</span>`).join('')
-                    : '<span class="mut">尚未选择日期</span>'}</div>
-                <div class="money-box">
-                    <div class="mb-row"><span>追加冻结</span><b id="weAddAmt">${fjMoney(add)}</b></div>
-                    <div class="mb-row"><span>延长后冻结总额</span><b id="weTotal">${fjMoney(total)}</b></div>
-                    <div class="mb-row"><span>当前可用余额</span><b id="weBal">${fjMoney(fjBal)}</b></div>
-                    <div class="mb-tip" id="weTip">${short > 0
-                        ? '余额不足，还差 ' + fjMoney(short) + '，请先演示充值后再延长。'
-                        : '追加冻结 = 所选日期 × 单价口径，通过后从可用余额转入冻结。'}</div>
-                </div>
-            </div>
-            <div class="sb-ft"><span class="btn ghost" data-close>取消</span><span class="btn primary ${short > 0 || !picked.length ? 'dis' : ''}" id="weOk">确认延长</span></div>`;
+        el.querySelector('#weAddAmt').textContent = fjMoney(add);
+        el.querySelector('#weTotal').textContent = fjMoney(total);
+        el.querySelector('#weTip').textContent = short > 0
+            ? '余额不足，还差 ' + fjMoney(short) + '，请先演示充值后再延长。'
+            : '追加冻结 = 延长天数 × 单价口径，通过后从可用余额转入冻结。';
+        el.querySelector('#weOk').classList.toggle('dis', short > 0 || days < 1);
     };
-
-    const render = () => {
-        el.innerHTML = showCal ? calHtml() : formHtml();
-        el.querySelectorAll('[data-close]').forEach(b => b.onclick = hideSheet);
-        if (showCal) {
-            el.querySelectorAll('[data-cal]').forEach(n => n.onclick = () => {
-                const dir = +n.dataset.cal;
-                if (dir < 0 && calY === d0.getFullYear() && calM === d0.getMonth()) return;
-                const m = calM + dir;
-                if (m < 0) { calY--; calM = 11; }
-                else if (m > 11) { calY++; calM = 0; }
-                else calM = m;
-                render();
-            });
-            el.querySelectorAll('.cal-day[data-d]').forEach(c => c.onclick = () => {
-                const ds = c.dataset.d;
-                if (c.classList.contains('dis')) return;
-                const i = picked.indexOf(ds);
-                if (i > -1) picked.splice(i, 1); else picked.push(ds);
-                picked.sort();
-                render();
-            });
-            el.querySelector('#calBack').onclick = () => { showCal = false; render(); };
-            return;
-        }
-        el.querySelector('#wePick').onclick = () => { showCal = true; render(); };
-        el.querySelectorAll('[data-del]').forEach(c => c.onclick = () => {
-            picked = picked.filter(x => x !== c.dataset.del);
-            render();
-        });
-        el.querySelector('#weOk').onclick = () => {
-            if (!picked.length) { toast('请选择要延长的日期'); return; }
-            const add = wrStDateAmount(r, picked);
-            if (add > fjBal) { toast('可用余额不足：需追加冻结 ' + fjMoney(add) + '，当前可用 ' + fjMoney(fjBal)); return; }
-            hideSheet();
-            wrSubmitExtend(r, picked, add, base);
-        };
+    daysEl.oninput = () => {
+        daysEl.value = daysEl.value.replace(/[^\d]/g, '');
+        const raw = Number(daysEl.value);
+        if (daysEl.value !== '' && isFinite(raw) && raw >= 1) days = Math.min(30, raw);
+        update();
     };
-    render();
+    update();
+    el.querySelector('#weOk').onclick = () => {
+        const picked = extDates();
+        if (!picked.length || days < 1) { toast('请输入要延长的天数'); return; }
+        const add = wrStDateAmount(r, picked);
+        if (add > fjBal) { toast('可用余额不足：需追加冻结 ' + fjMoney(add) + '，当前可用 ' + fjMoney(fjBal)); return; }
+        hideSheet();
+        wrSubmitExtend(r, picked, add, base);
+    };
     showSheet(el);
 }
 function wrSubmitExtend(r, picked, add, base) {
@@ -6169,7 +6177,6 @@ function wrExtendHtml(r) {
         <div class="ln"><span>操作人：${wrTxt(e.by || '—')}</span></div>
         <div class="ln"><span>操作时间：${wrFullTime(e.time)}</span></div>
         <div class="ln"><span>追加冻结：${fjMoney(e.amount)}</span></div>
-        <div class="ln"><span>延期日期：${wrTxt((e.dates || []).join('、'))}</span></div>
     </div>`).join('');
 }
 function renderWrDetail() {
@@ -6208,7 +6215,7 @@ function renderWrDetail() {
         <div class="dsec"><h4>用工信息</h4>
             ${kv('用工单位', wrTxt(r.client))}
             ${kv('岗位名称', wrTxt(r.job))}
-            ${kv('用工日期', `共 ${r.days} 天${r.gapped ? '，其中含间隔' : ''}<br>${wrTxt(wrDateFullList(r))}`)}
+            ${kv('工期', `<b>${r.days}</b> 天`)}
             ${kv('工作时间', wrTxt(shiftTags.join('、')) || '—')}
             ${kv('每天工时', r.hours + ' 小时')}
             ${kv('用工单价', `<b style="color:var(--red)">${r.price} 元/${wrQtyUnit(r)}</b>`)}
