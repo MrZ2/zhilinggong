@@ -4066,8 +4066,8 @@ const fjAgeText = r => r.ageMode === 'unlimited' ? '不限年龄' : `${r.ageMin}
 // 用工日期：固定时长只存天数（展示「N天」）；自定义存起止日期（展示「起 ~ 止」）
 const fjIsFixed = r => !!r && (r.durationMode === 'fixed' || (r.durationMode !== 'custom' && !(r.dateRange || [])[0] && String(r.durationDays || '') !== ''));
 const fjDateText = r => fjIsFixed(r) ? `${Number(r.durationDays) || 0}天` : ((r.dateRange && r.dateRange[0] && r.dateRange[1]) ? `${r.dateRange[0]} ~ ${r.dateRange[1]}` : '—');
-// 列表「工期」两种显示：固定时长岗位显示天数；自定义岗位显示起始日期
-const fjTermText = r => fjIsFixed(r) ? `${Number(r.durationDays) || 0}天` : ((r.dateRange && r.dateRange[0]) ? `${r.dateRange[0]} 起` : '—');
+// 列表「工期」只显示总天数：固定时长=天数；自定义=按起止日期计算（含首尾）
+const fjTermText = r => { const n = fjWorkDays(r); return n > 0 ? `${n}天` : '—'; };
 const fjTimeText = r => (r.workTimes || []).filter(t => t.start && t.end).map(t => t.start + '~' + t.end).join('、') || '—';
 const findFj = id => FJ_JOBS.find(r => r.id === id);
 const fjCanEdit = r => ['编辑中', '已驳回', '审核通过'].indexOf(r.audit) > -1;
