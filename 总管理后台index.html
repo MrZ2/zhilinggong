@@ -876,6 +876,9 @@
       </el-table-column>
       <el-table-column label="注册时间" prop="created" width="96" align="center"></el-table-column>
       <el-table-column label="最近登录" prop="lastLogin" width="138" align="center"></el-table-column>
+      <el-table-column label="充值费率" width="90" align="center">
+        <template slot-scope="{ row }">{{ (Number(row.rechargeRate) || 0).toFixed(2) }}%</template>
+      </el-table-column>
       <el-table-column v-for="s in mchSvcItems" :key="s.code" :label="s.name + '(' + s.unit + ')'" width="104" align="center">
         <template slot-scope="{ row }"><span class="mch-quota" :class="mchUsageCls(row, s.code)">{{ mchUsed(row, s.code).toLocaleString() }} / {{ mchQuotaText(row, s.code) }}</span></template>
       </el-table-column>
