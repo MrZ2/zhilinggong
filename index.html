@@ -1793,6 +1793,7 @@
     .wr-settle-row .k { font-size: 13px; font-weight: 400; color: var(--ad-text-1); }
     .wr-settle-row .ws-input { display: flex; align-items: center; gap: 8px; }
     .wr-settle-row .ws-input .el-input-number { flex: 1; }
+    .wr-settle-row .ws-hint { margin-left: 6px; font-size: 12px; color: var(--ad-text-3); }
     .wr-settle-row .el-input-number .el-input__inner { text-align: left; }
     .wr-settle-row .unit { color: var(--ad-text-3); font-size: 12px; }
     .wr-settle-row .extra { font-size: 12px; color: var(--ad-text-3); }
@@ -3999,12 +4000,12 @@
       <div class="wr-form-sec">
         <div class="wr-settle-rows">
           <div class="wr-settle-row">
-            <div class="wr-settle-row-head"><span class="k">结算天数</span><span class="extra">可结算 {{ wrSettleAvail.length }} 天</span></div>
+            <div class="wr-settle-row-head"><span class="k">结算天数<span class="ws-hint">可修改</span></span><span class="extra">可结算 {{ wrSettleAvail.length }} 天</span></div>
             <div class="ws-input"><el-input-number v-model="wrSettle.days" :min="1" :max="wrSettleAvail.length" :precision="0" :step="1" controls-position="right" style="width:100%" @change="wrSettleDaysChange"></el-input-number></div>
           </div>
           <div class="wr-settle-row">
-            <div class="wr-settle-row-head"><span class="k">结算金额</span><span class="extra">可结算 {{ fjMoney(wrSettleCap) }}</span></div>
-            <el-input-number v-model="wrSettle.amount" :min="0" :max="wrSettleCap" :precision="2" :step="10" controls-position="right" style="width:100%"></el-input-number>
+            <div class="wr-settle-row-head"><span class="k">结算金额<span class="ws-hint">可修改</span></span><span class="extra">可结算 {{ fjMoney(wrSettleCap) }}</span></div>
+            <div class="ws-input"><el-input-number v-model="wrSettle.amount" :min="0" :max="wrSettleCap" :precision="2" :step="10" controls-position="right" style="width:100%"></el-input-number></div>
           </div>
           <div class="wr-settle-row">
             <div class="wr-settle-row-head start"><span class="k">退回金额</span><b class="back">{{ fjMoney(wrSettleBack) }}</b></div>
