@@ -784,6 +784,39 @@
         .m-li b { margin-left: auto; flex: none; font-weight: 800; white-space: nowrap; }
         .m-li i { display: block; font-style: normal; font-weight: 400; font-size: 11px; color: #A6ABB5; margin-top: 1px; line-height: 1.5; }
 
+        /* ---- 扫码接单落地页（仅基础岗位信息 + 结算金额） ---- */
+        #view-scan .scan-nav { position: sticky; top: 0; z-index: 50; display: flex; align-items: center; gap: 10px; background: rgba(255,255,255,.96); backdrop-filter: blur(8px); padding: calc(10px + env(safe-area-inset-top)) 14px 10px; border-bottom: 1px solid var(--line); }
+        #view-scan .scan-back { width: 30px; height: 30px; border-radius: 50%; background: #F2F4F7; display: flex; align-items: center; justify-content: center; font-size: 20px; color: #2A2F36; cursor: pointer; line-height: 1; flex: none; }
+        #view-scan .scan-nav-t { font-size: 16px; font-weight: 700; }
+        #view-scan .scan-demo { margin: 10px 12px 0; display: inline-flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 600; color: #8A6D3B; background: #FFF7E8; border: 1px dashed #E6C88A; border-radius: 20px; padding: 6px 12px; cursor: pointer; }
+        #view-scan .scan-demo.on { color: #fff; background: #FF5722; border-color: #FF5722; border-style: solid; }
+        #view-scan .scan-body { padding: 12px; }
+        #view-scan .scan-card { background: #fff; border-radius: 14px; padding: 16px 14px; margin-bottom: 10px; box-shadow: 0 3px 12px rgba(31,35,41,.05); }
+        #view-scan .scan-top-card { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+        #view-scan .scan-title { font-size: 16px; font-weight: 700; line-height: 1.35; }
+        #view-scan .scan-amt { display: flex; align-items: baseline; gap: 6px; flex: none; }
+        #view-scan .scan-amt-num { font-size: 22px; font-weight: 800; color: var(--blue); line-height: 1; }
+        #view-scan .scan-amt-label { font-size: 11px; color: #A6ABB5; font-weight: 600; }
+        #view-scan .scan-sec-t { font-size: 15px; font-weight: 700; color: #2A2F36; margin-bottom: 12px; }
+        #view-scan .scan-id-up { display: flex; gap: 10px; }
+        #view-scan .scan-id-box { flex: 1; border-radius: 10px; padding: 18px 8px 12px; text-align: center; cursor: pointer; background: #F7F8FA; border: 1px solid #EEF0F3; }
+        #view-scan .scan-id-ic { width: 38px; height: 38px; margin: 0 auto; border-radius: 50%; background: var(--blue); display: flex; align-items: center; justify-content: center; }
+        #view-scan .scan-id-ic svg { width: 19px; height: 19px; }
+        #view-scan .scan-id-tip { font-size: 12px; color: var(--blue); margin-top: 8px; font-weight: 600; }
+        #view-scan .scan-id-box.done .scan-id-ic { background: #00B578; }
+        #view-scan .scan-id-box.done .scan-id-tip { color: #00B578; }
+        #view-scan .scan-id-note { font-size: 12px; color: #8A909C; line-height: 1.7; margin-top: 10px; }
+        #view-scan .scan-f-label { font-size: 14px; font-weight: 700; color: #2A2F36; margin-top: 14px; margin-bottom: 8px; }
+        #view-scan .scan-f-input { display: block; width: 100%; box-sizing: border-box; background: #F2F3F5; border: none; border-radius: 8px; padding: 12px 14px; font-size: 14px; color: #2A2F36; outline: none; }
+        #view-scan .scan-f-input::placeholder { color: #A6ABB5; }
+        #view-scan .scan-row { display: flex; font-size: 13px; padding: 8px 0; align-items: flex-start; line-height: 1.6; border-bottom: 1px solid var(--line); }
+        #view-scan .scan-row:last-child { border-bottom: none; padding-bottom: 0; }
+        #view-scan .scan-row span { color: #8A909C; min-width: 72px; flex: none; }
+        #view-scan .scan-row b { color: #2A2F36; font-weight: 600; }
+        #dock-scan .scan-foot { background: rgba(255,255,255,.97); backdrop-filter: blur(10px); border-top: 1px solid var(--line); display: flex; align-items: center; gap: 10px; padding: 9px 14px calc(9px + env(safe-area-inset-bottom)); }
+        #dock-scan .scan-foot-btn { flex: 1; height: 48px; border: none; border-radius: 10px; background: var(--blue); color: #fff; font-size: 16px; font-weight: 800; letter-spacing: 2px; box-shadow: 0 5px 14px rgba(46,107,255,.28); cursor: pointer; }
+        #dock-scan .scan-foot-btn:active { background: #1F55D8; }
+
     </style>
 </head>
 <body>
@@ -1057,6 +1090,11 @@
                         <div class="wb-cell-ico t-blue">📋</div>
                         <div class="wb-cell-name">入职须知</div>
                         <div class="wb-cell-sub">入职说明</div>
+                    </div>
+                    <div class="wb-cell" onclick="goScan()">
+                        <div class="wb-cell-ico t-blue">📱</div>
+                        <div class="wb-cell-name">扫码接单</div>
+                        <div class="wb-cell-sub">扫码抢单</div>
                     </div>
                 </div>
             </div>
@@ -1439,6 +1477,46 @@
         </div>
     </div>
 
+    <!-- ============ 视图：扫码接单落地页（仅基础岗位信息 + 结算金额） ============ -->
+    <div class="view" id="view-scan">
+        <div class="page">
+            <div class="scan-nav">
+                <div class="scan-back" onclick="goScanBack()">‹</div>
+                <div class="scan-nav-t">岗位详情</div>
+            </div>
+            <div class="scan-demo" id="scan-demo" onclick="toggleScanFull()">🎭 演示：模拟名额已满</div>
+            <div class="scan-body">
+                <div class="scan-card scan-top-card">
+                    <div class="scan-title" id="scan-title">武汉得物客服</div>
+                    <div class="scan-amt">
+                        <div class="scan-amt-label">结算金额</div>
+                        <div class="scan-amt-num" id="scan-amt">¥3,700</div>
+                    </div>
+                </div>
+                <div class="scan-card">
+                    <div class="scan-sec-t">身份信息</div>
+                    <div class="scan-id-up">
+                        <div class="scan-id-box" id="scan-id-front" onclick="scanUploadId('front')">
+                            <div class="scan-id-ic"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V4"/><path d="M7 9l5-5 5 5"/><path d="M4 20h16"/></svg></div>
+                            <div class="scan-id-tip">身份证人像面</div>
+                        </div>
+                        <div class="scan-id-box" id="scan-id-back" onclick="scanUploadId('back')">
+                            <div class="scan-id-ic"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V4"/><path d="M7 9l5-5 5 5"/><path d="M4 20h16"/></svg></div>
+                            <div class="scan-id-tip">身份证国徽面</div>
+                        </div>
+                    </div>
+                    <div class="scan-id-note">1.请上传本人的身份证照片<br>2.拍照时请确保身份证边框完整、图像清晰、光线均匀</div>
+                    <div class="scan-f-label">姓名</div>
+                    <input class="scan-f-input" id="scan-id-name" placeholder="姓名" readonly>
+                    <div class="scan-f-label">身份证号码</div>
+                    <input class="scan-f-input" id="scan-id-no" placeholder="身份证号码" readonly>
+                    <div class="scan-f-label">手机号</div>
+                    <input class="scan-f-input" id="scan-id-phone" value="18664349247" readonly>
+                </div>
+            </div>
+        </div>
+    </div>
+
     <!-- ============ 视图：接单前独立验证页（实名 / 协议 / 选日期，各自独立） ============ -->
     <div class="view" id="view-order">
         <div class="page">
@@ -1642,6 +1720,13 @@
                 <span>联系客服</span>
             </div>
             <button class="cta" onclick="startOrder()">立即接单</button>
+        </div>
+    </div>
+
+    <!-- 扫码接单落地页底部操作栏 -->
+    <div class="dock" id="dock-scan">
+        <div class="scan-foot">
+            <button class="scan-foot-btn" onclick="scanGrab()">确认接单</button>
         </div>
     </div>
 
@@ -2123,19 +2208,22 @@ const viewRDetailEl = document.getElementById('view-rdetail');
 const viewWalletEl = document.getElementById('view-wallet');
 const viewWithdrawEl = document.getElementById('view-withdraw');
 const viewFlowEl = document.getElementById('view-flow');
+const viewScanEl = document.getElementById('view-scan');
 const dockTabEl = document.getElementById('dock-tab');
 const dockDetailEl = document.getElementById('dock-detail');
 const dockDDetailEl = document.getElementById('dock-ddetail');
 const dockRDetailEl = document.getElementById('dock-rdetail');
 const dockWalletEl = document.getElementById('dock-wallet');
-const ALL_VIEWS = [viewHomeEl, viewDetailEl, viewWorkEl, viewHistoryEl, viewDDetailEl, viewOrderEl, viewRDetailEl, viewWalletEl, viewWithdrawEl, viewFlowEl];
-const VIEW_MAP = { home: viewHomeEl, work: viewWorkEl, detail: viewDetailEl, history: viewHistoryEl, ddetail: viewDDetailEl, order: viewOrderEl, rdetail: viewRDetailEl, wallet: viewWalletEl, withdraw: viewWithdrawEl, flow: viewFlowEl };
+const dockScanEl = document.getElementById('dock-scan');
+const ALL_VIEWS = [viewHomeEl, viewDetailEl, viewWorkEl, viewHistoryEl, viewDDetailEl, viewOrderEl, viewRDetailEl, viewWalletEl, viewWithdrawEl, viewFlowEl, viewScanEl];
+const VIEW_MAP = { home: viewHomeEl, work: viewWorkEl, detail: viewDetailEl, history: viewHistoryEl, ddetail: viewDDetailEl, order: viewOrderEl, rdetail: viewRDetailEl, wallet: viewWalletEl, withdraw: viewWithdrawEl, flow: viewFlowEl, scan: viewScanEl };
 let curView = '';
 const scrollMap = { home: 0, work: 0, wallet: 0, withdraw: 0, flow: 0 };   // 各 Tab 离开时的滚动位置
 let directDetail = false; // 是否直接通过 hash/参数进入详情（无首页历史）
 
 function parseHash() {
     const h = location.hash.slice(1);
+    if (h.indexOf('scan-') === 0) return { view: 'scan', key: decodeURIComponent(h.slice(5)) };
     if (h.indexOf('djob-') === 0) return { view: 'ddetail', key: decodeURIComponent(h.slice(5)) };
     if (h.indexOf('flow-') === 0) return { view: 'flow', key: decodeURIComponent(h.slice(5)) };
     if (h.indexOf('rec-') === 0) return { view: 'rdetail', key: h.slice(4) };
@@ -2445,6 +2533,68 @@ function addRecordFromOrder(job, dayList) {
     box.innerHTML = recCardHtml(r, 'active');
     list.insertBefore(box.firstElementChild, list.firstChild);
     renderWbCal();
+}
+
+/* ---- 扫码接单落地页：仅指定成员可抢单；基础信息 + 随机结算金额 ---- */
+let scanJobKey = GRAB_FALLBACK;
+let scanSimFull = false;                 // true = 演示「名额已满」（非指定成员）态
+let scanIdUp = { front: false, back: false };   // 身份证正/反面上传态（演示）
+const SCAN_UP_IC = '<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V4"/><path d="M7 9l5-5 5 5"/><path d="M4 20h16"/></svg>';
+const SCAN_OK_IC = '<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 13l4 4L19 7"/></svg>';
+const scanAmtCache = {};
+function scanSettleAmtFor(key) {
+    if (scanAmtCache[key] == null) scanAmtCache[key] = Math.round((1500 + Math.random() * 5300) / 10) * 10;
+    return scanAmtCache[key];
+}
+function goScan() { location.hash = '#scan-' + encodeURIComponent(GRAB_FALLBACK); }
+function goScanBack() { location.hash = '#work'; }
+function renderScan(key) {
+    scanJobKey = GRAB_JOBS[key] ? key : GRAB_FALLBACK;
+    curDdKey = scanJobKey;               // 复用 startOrder / openGrabSheet / confirmGrab 流程
+    document.getElementById('scan-title').textContent = scanJobKey;
+    document.getElementById('scan-amt').textContent = '¥' + scanSettleAmtFor(scanJobKey).toLocaleString();
+    const demo = document.getElementById('scan-demo');
+    demo.classList.toggle('on', scanSimFull);
+    demo.textContent = scanSimFull ? '🎭 演示：名额已满中 · 点击恢复可抢' : '🎭 演示：模拟名额已满';
+    // 身份证上传态复位
+    scanIdUp.front = false; scanIdUp.back = false;
+    ['front', 'back'].forEach(function (s) {
+        const box = document.getElementById('scan-id-' + s);
+        box.classList.remove('done');
+        box.querySelector('.scan-id-ic').innerHTML = SCAN_UP_IC;
+        box.querySelector('.scan-id-tip').textContent = (s === 'front' ? '身份证人像面' : '身份证国徽面');
+    });
+    document.getElementById('scan-id-name').value = '';
+    document.getElementById('scan-id-no').value = '';
+}
+function scanGrab() {
+    if (scanSimFull) { showModal('名额已满', '该岗位接单名额已满，无法抢单，看看其他岗位吧。', '知道了', null, true); return; }
+    curDdKey = scanJobKey;
+    /* 扫码接单：点「确认接单」先引导签署《灵工服务协议》，签署成功后直接完成抢单并跳转工作台灵工日结列表（不再弹抢单提示确认框） */
+    showModal('签署灵工服务协议',
+        '接单前需阅读并签署《灵工服务协议》，签署后在进行抢单操作。',
+        '去签署',
+        function () {
+            agreed = true; setFlag('zlg_agreed');
+            closeModal();
+            grabKey = scanJobKey;
+            confirmGrab();
+        },
+        false);
+}
+function toggleScanFull() { scanSimFull = !scanSimFull; renderScan(scanJobKey); }
+/* 身份证上传（演示数据）：正反面均上传后自动识别并回填姓名与身份证号码 */
+function scanUploadId(side) {
+    scanIdUp[side] = true;
+    const box = document.getElementById('scan-id-' + side);
+    box.classList.add('done');
+    box.querySelector('.scan-id-ic').innerHTML = SCAN_OK_IC;
+    box.querySelector('.scan-id-tip').textContent = (side === 'front' ? '身份证人像面' : '身份证国徽面') + ' 已上传';
+    if (scanIdUp.front && scanIdUp.back) {
+        document.getElementById('scan-id-name').value = '张三';
+        document.getElementById('scan-id-no').value = '420102********1234';
+        toast('识别成功，已完成实名');
+    }
 }
 
 /* ============================================================
@@ -4127,6 +4277,7 @@ function switchView(name, anim) {
     dockDDetailEl.classList.toggle('show', name === 'ddetail');
     dockRDetailEl.classList.toggle('show', false);   // 接单详情底栏由 renderRdDock 按状态决定
     dockWalletEl.classList.toggle('show', name === 'withdraw');
+    dockScanEl.classList.toggle('show', name === 'scan');
     dockTabEl.querySelectorAll('.tb-item').forEach(t => t.classList.toggle('active', t.dataset.tab === name));
     curView = name;
 }
@@ -4147,6 +4298,10 @@ function route() {
         if (curView === 'ddetail') { viewDDetailEl.scrollTop = 0; }
         else switchView('ddetail', 'anim-push');
         if (pendingSign) { pendingSign = false; promptSign(); }
+    } else if (t.view === 'scan') {
+        renderScan(t.key);
+        if (curView === 'scan') { viewScanEl.scrollTop = 0; }
+        else switchView('scan', 'anim-push');
     } else if (t.view === 'history') {
         if (curView === 'history') return;
         switchView('history', 'anim-push');

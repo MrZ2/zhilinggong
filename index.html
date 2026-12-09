@@ -1929,6 +1929,35 @@
     #taxRecordPage .bottom-bar { margin-top: 12px; }
     /* 身份证号完整显示：等宽数字、不换行、不省略 */
     .tax-idcard { font-size: 12px; color: var(--ad-text-1); font-variant-numeric: tabular-nums; letter-spacing: .3px; white-space: nowrap; }
+    /* ===== 灵活用工 · 批量结算 ===== */
+    #batchSettlePage .bottom-bar { margin-top: 12px; }
+    .bs-foot-tip { margin-top: 10px; font-size: 12px; color: var(--ad-error-text); line-height: 1.6; }
+    .bs-ratio { font-weight: 600; font-size: 13px; color: var(--ad-text-1); font-variant-numeric: tabular-nums; }
+    #batchSettlePage .bs-del, .el-dialog .bs-del { color: var(--ad-error-text); }
+    #batchSettlePage .bs-del:hover, .el-dialog .bs-del:hover { color: var(--ad-error); }
+    .bs-tpl-bar { margin-bottom: 10px; }
+    .bs-new-sum { display: flex; gap: 12px; margin-top: 2px; }
+    .bs-new-sum-cell { flex: 1 1 0; width: 0; padding: 12px 16px; background: var(--ad-fill); border-radius: var(--ad-radius); }
+    .bs-new-sum-cell .k { display: block; font-size: 12px; color: var(--ad-text-3); }
+    .bs-new-sum-cell .v { display: block; margin-top: 6px; font-size: 18px; font-weight: 600; color: var(--ad-text-1); font-variant-numeric: tabular-nums; }
+    .bs-new-sum-cell .v.money { color: var(--ad-text-1); }
+    .bs-new-sum-cell .v.short { color: var(--ad-error-text); }
+    .bs-new-tip { margin-top: 10px; font-size: 12px; color: var(--ad-text-3); line-height: 1.6; }
+    .bs-new-tip.short { color: var(--ad-error-text); }
+    .bs-recharge-btn { margin-left: 4px; padding: 0; font-size: 12px; color: var(--ad-primary); vertical-align: baseline; }
+    .bs-qr-cell { display: inline-flex; width: 44px; height: 44px; cursor: pointer; }
+    .bs-qr-cell svg { width: 100%; height: 100%; border: 1px solid var(--ad-border); border-radius: 4px; padding: 2px; background: #fff; }
+    .bs-qr-pop { text-align: center; font-size: 12px; color: var(--ad-text-2); }
+    .bs-qr-pop svg { width: 150px; height: 150px; }
+    .bs-qr-pop b { display: block; margin-top: 6px; color: var(--ad-text-1); }
+    .bs-qr-pop span { display: block; margin-top: 2px; color: var(--ad-text-3); }
+    .bs-upload-zone { border: 1px dashed var(--ad-border); border-radius: 6px; padding: 22px 16px; text-align: center; cursor: pointer; transition: border-color .2s, background .2s; }
+    .bs-upload-zone:hover, .bs-upload-zone.on { border-color: var(--ad-primary); background: var(--ad-primary-bg); }
+    .bs-upload-zone > i { font-size: 28px; color: var(--ad-primary); }
+    .bs-upload-zone .bs-upload-t { font-size: 13px; color: var(--ad-text-1); margin-top: 6px; }
+    .bs-upload-zone .bs-upload-name { font-size: 13px; color: var(--ad-primary); margin-top: 6px; word-break: break-all; }
+    .bs-upload-zone span { display: block; margin-top: 4px; font-size: 12px; color: var(--ad-text-3); }
+    .bs-upload-zone .bs-upload-again { display: inline-block; margin-top: 6px; }
     /* ===== 财务管理：充值记录 / 流水记录 ===== */
     .fund-stats { display: flex; gap: 14px; margin-bottom: 14px; flex-wrap: wrap; }
     .fund-stat { flex: 1 1 0; width: 0; min-width: 240px; display: flex; align-items: center; gap: 14px; padding: 16px 20px; background: #fff; border: 1px solid var(--ad-border-secondary); border-radius: var(--ad-radius); }
@@ -3236,13 +3265,13 @@
         <el-table-column label="ID" prop="id" width="55"></el-table-column>
         <el-table-column label="岗位名称" prop="name" min-width="85" show-overflow-tooltip></el-table-column>
         <el-table-column label="用工单位" prop="client" min-width="140" show-overflow-tooltip></el-table-column>
-        <el-table-column label="用工日期" min-width="115" show-overflow-tooltip>
+        <el-table-column label="起止日期" min-width="115" show-overflow-tooltip>
           <template slot-scope="{ row }">{{ fjDateText(row) }}</template>
         </el-table-column>
         <el-table-column label="人员要求" width="126" align="center">
           <template slot-scope="{ row }"><span class="fj-req">{{ fjGenderText(row) }} · {{ fjAgeText(row) }}</span></template>
         </el-table-column>
-        <el-table-column label="员工单价" min-width="112">
+        <el-table-column label="结算标准" min-width="112">
           <template slot-scope="{ row }"><span class="fj-price">{{ fjPriceText(row) }}</span></template>
         </el-table-column>
         <el-table-column label="上下架" width="66" align="center">
@@ -3287,8 +3316,8 @@
         <el-table-column label="ID" prop="id" width="80"></el-table-column>
         <el-table-column label="岗位名称" prop="name" min-width="150" show-overflow-tooltip></el-table-column>
         <el-table-column label="用工单位" prop="client" min-width="200" show-overflow-tooltip></el-table-column>
-        <el-table-column label="用工日期" width="170"><template slot-scope="{ row }">{{ fjDateText(row) }}</template></el-table-column>
-        <el-table-column label="员工单价" width="132">
+        <el-table-column label="起止日期" width="170"><template slot-scope="{ row }">{{ fjDateText(row) }}</template></el-table-column>
+        <el-table-column label="结算标准" width="132">
           <template slot-scope="{ row }"><span class="fj-price">{{ fjPriceText(row) }}</span></template>
         </el-table-column>
         <el-table-column label="提交时间" width="160" align="center">
@@ -3313,17 +3342,15 @@
     <div class="fj-kv">
       <div><div class="k">岗位名称</div><div class="v">{{ fjDetailDlg.row.name || '—' }}</div></div>
       <div><div class="k">用工单位</div><div class="v">{{ fjDetailDlg.row.client || '—' }}</div></div>
-      <div><div class="k">用工日期</div><div class="v">{{ fjDateText(fjDetailDlg.row) }}</div></div>
+      <div><div class="k">起止日期</div><div class="v">{{ fjDateText(fjDetailDlg.row) }}</div></div>
       <div><div class="k">性别要求</div><div class="v">{{ fjGenderText(fjDetailDlg.row) }}</div></div>
       <div><div class="k">年龄要求</div><div class="v">{{ fjAgeText(fjDetailDlg.row) }}</div></div>
-      <div><div class="k">员工单价</div><div class="v">{{ fjPriceText(fjDetailDlg.row) }}</div></div>
+      <div><div class="k">结算标准</div><div class="v">{{ fjPriceText(fjDetailDlg.row) }}</div></div>
       <div><div class="k">工作时间</div><div class="v">{{ fjWorkTimeText(fjDetailDlg.row) }}</div></div>
       <div><div class="k">商业险</div><div class="v">{{ fjDetailDlg.row.insurance ? fjDetailDlg.row.insurance + ' 元/天' : '—' }}</div></div>
-      <div><div class="k">打卡范围</div><div class="v">{{ fjDetailDlg.row.clockRange || '—' }}</div></div>
       <div><div class="k">岗位标签</div><div class="v">{{ (fjDetailDlg.row.tags && fjDetailDlg.row.tags.length) ? fjDetailDlg.row.tags.join('、') : '—' }}</div></div>
       <div><div class="k">审核状态 / 审核人</div><div class="v">{{ fjDetailDlg.row.audit || '—' }} / {{ fjDetailDlg.row.auditor || '—' }}</div></div>
       <div><div class="k">发布者 / 创建时间</div><div class="v">{{ fjDetailDlg.row.publisher || '—' }} / {{ fjDetailDlg.row.created || '—' }}</div></div>
-      <div><div class="k">工作地点</div><div class="v">{{ fjDetailDlg.row.address || '—' }}</div></div>
     </div>
     <div v-if="fjDetailDlg.row.intro" class="job-text-block">{{ fjDetailDlg.row.intro }}</div>
     <span slot="footer"><el-button size="small" type="primary" @click="fjDetailDlg.visible = false">关闭</el-button></span>
@@ -3362,7 +3389,7 @@
   <el-dialog title="岗位审核" :visible.sync="fjReview.visible" width="560px" append-to-body :close-on-click-modal="false">
     <div v-if="fjReview.row.id" class="wr-audit-sum">
       <div>岗位 <b>{{ fjReview.row.name }}</b>　用工单位 <b>{{ fjReview.row.client }}</b></div>
-      <div>用工日期 {{ fjDateText(fjReview.row) }}　员工单价 {{ fjPriceText(fjReview.row) }}</div>
+      <div>起止日期 {{ fjDateText(fjReview.row) }}　结算标准 {{ fjPriceText(fjReview.row) }}</div>
     </div>
     <div class="wr-audit-types">
       <div class="wr-audit-type pass" :class="{ on: fjReview.mode === 'pass' }" @click="fjReview.mode = 'pass'">
@@ -3414,7 +3441,7 @@
         </el-form-item></el-col>
       </el-row>
 
-      <el-form-item label="用工日期" required>
+      <el-form-item label="起止日期" required>
         <div class="fj-seg" style="margin-bottom:8px">
           <button type="button" :class="{ on: fjForm.durationMode === 'fixed' }" @click="fjDurationModeChange('fixed')">固定时长</button>
           <button type="button" :class="{ on: fjForm.durationMode === 'custom' }" @click="fjDurationModeChange('custom')">自定义</button>
@@ -3443,14 +3470,6 @@
         <el-input type="textarea" :rows="5" v-model="fjForm.intro" maxlength="500" show-word-limit placeholder="请输入岗位说明，如岗位职责、工作环境、食宿安排与注意事项"></el-input>
       </el-form-item>
 
-      <el-row :gutter="16">
-        <el-col :span="12"><el-form-item label="工作地址" required><el-input v-model="fjForm.address" maxlength="80" placeholder="请输入详细工作地址"></el-input></el-form-item></el-col>
-        <el-col :span="12"><el-form-item label="打卡范围" required>
-          <el-select v-model="fjForm.clockRange" placeholder="请选择">
-            <el-option v-for="r in fjClockRanges" :key="r" :label="r" :value="r"></el-option>
-          </el-select>
-        </el-form-item></el-col>
-      </el-row>
 
       <el-form-item label="岗位标签">
         <div class="fj-tag-box" @click="openJobTagDialog('fj')">
@@ -3460,7 +3479,7 @@
         </div>
       </el-form-item>
 
-      <el-form-item label="轮播图" required>
+      <el-form-item label="用工场景" required>
         <el-upload action="#" list-type="picture-card" :auto-upload="false" :file-list="fjForm.images"
                    :on-remove="handleFjImageRemove" :on-change="handleFjImageChange" :limit="6"
                    accept="image/jpeg,image/png,image/jpg">
@@ -3482,13 +3501,13 @@
     <div class="ep-card">
       <div class="es-title">结算与单价<span class="es-tip">按结算天数统一结算，无需区分结算类型</span></div>
       <el-row :gutter="16">
-        <el-col :span="12"><el-form-item label="员工单价" required>
+        <el-col :span="12"><el-form-item label="结算标准" required>
           <div class="fj-seg">
             <button type="button" :class="{ on: fjForm.priceType === '时薪' }" @click="fjForm.priceType = '时薪'">时薪</button>
             <button type="button" :class="{ on: fjForm.priceType === '日薪' }" @click="fjForm.priceType = '日薪'">日薪</button>
           </div>
           <div class="fj-field-line">
-            <el-input v-model="fjForm.price" placeholder="请输入员工单价" style="max-width:220px">
+            <el-input v-model="fjForm.price" placeholder="请输入结算标准" style="max-width:220px">
               <span slot="append">{{ fjForm.priceType === '时薪' ? '元/小时' : '元/天' }}</span>
             </el-input>
           </div>
@@ -3524,34 +3543,36 @@
     </span>
   </el-dialog>
 
-  <!-- 账户充值（仅对公转账，无需输入金额） -->
-  <el-dialog title="账户充值" :visible.sync="fjRechargeDlg.visible" width="520px" :close-on-click-modal="false" append-to-body>
-    <div class="fj-bal-row"><span>当前可用余额</span><b>{{ fjMoney(fjBalance) }}</b></div>
-    <div class="fj-pay-panel fj-pay-bank">
-      <div class="fj-acct">
-        <div class="fj-acct-head">
-          <span class="fj-acct-title">对公收款账户</span>
-          <button type="button" class="fj-copy" @click="fjCopyAcct">复制全部</button>
-        </div>
-        <div class="fj-acct-row"><span class="k">户名</span><span class="v">深圳市智灵工科技有限公司</span></div>
-        <div class="fj-acct-row"><span class="k">开户行</span><span class="v">招商银行深圳科技园支行</span></div>
-        <div class="fj-acct-row"><span class="k">账号</span><span class="v">7559 1802 3010 588</span></div>
-      </div>
-    </div>
-    <div class="fj-kf-block">
-      <div class="fj-qr fj-qr-sm"><img :src="kfQrSrc" alt="客服二维码"></div>
-      <div class="fj-kf-text">
-        <div class="fj-kf-title">转账后请联系专属客服确认</div>
-        <div class="fj-qr-sub">扫码添加专属客服，核对到账后 1 个工作日内为您入账</div>
-        <div class="fj-qr-sub">客服电话 400-800-1234（工作日 9:00-18:00）</div>
-      </div>
-    </div>
-    <div class="pc-tip" style="margin-top:12px">请按上方对公账户完成转账；转账后联系客服核对到账，客服确认后 1 个工作日内为您入账。</div>
-    <span slot="footer">
-      <el-button type="primary" @click="fjConfirmRecharge">确认</el-button>
-    </span>
-  </el-dialog>
+  <!-- 账户充值弹框已提到页面级 v-if 之外（见下方全局挂载点），此处不再重复定义 -->
 </div>
+
+<!-- 账户充值弹框：放在页面级 v-if 之外，保证「余额不足」等跨页面场景也能弹出 -->
+<el-dialog title="账户充值" :visible.sync="fjRechargeDlg.visible" width="520px" :close-on-click-modal="false" append-to-body>
+  <div class="fj-bal-row"><span>当前可用余额</span><b>{{ fjMoney(fjBalance) }}</b></div>
+  <div class="fj-pay-panel fj-pay-bank">
+    <div class="fj-acct">
+      <div class="fj-acct-head">
+        <span class="fj-acct-title">对公收款账户</span>
+        <button type="button" class="fj-copy" @click="fjCopyAcct">复制全部</button>
+      </div>
+      <div class="fj-acct-row"><span class="k">户名</span><span class="v">深圳市智灵工科技有限公司</span></div>
+      <div class="fj-acct-row"><span class="k">开户行</span><span class="v">招商银行深圳科技园支行</span></div>
+      <div class="fj-acct-row"><span class="k">账号</span><span class="v">7559 1802 3010 588</span></div>
+    </div>
+  </div>
+  <div class="fj-kf-block">
+    <div class="fj-qr fj-qr-sm"><img :src="kfQrSrc" alt="客服二维码"></div>
+    <div class="fj-kf-text">
+      <div class="fj-kf-title">转账后请联系专属客服确认</div>
+      <div class="fj-qr-sub">扫码添加专属客服，核对到账后 1 个工作日内为您入账</div>
+      <div class="fj-qr-sub">客服电话 400-800-1234（工作日 9:00-18:00）</div>
+    </div>
+  </div>
+  <div class="pc-tip" style="margin-top:12px">请按上方对公账户完成转账；转账后联系客服核对到账，客服确认后 1 个工作日内为您入账。</div>
+  <span slot="footer">
+    <el-button type="primary" @click="fjConfirmRecharge">确认</el-button>
+  </span>
+</el-dialog>
 
 <!-- ===== 灵活用工 · 用工记录 ===== -->
 <div class="page-body" id="workRecordPage" v-show="currentPage === 'workRecord'">
@@ -5754,6 +5775,105 @@
     </div>
   </div>
 </div>
+
+<!-- ===== 灵活用工 · 批量结算（批次列表 + 员工明细弹框） ===== -->
+<div class="page-body" id="batchSettlePage" v-if="currentPage === 'batchSettle'">
+  <div class="card wr-card">
+    <el-form :model="bsFilter" class="wr-filter search-form" size="small" label-width="76px" @submit.native.prevent>
+      <el-row :gutter="12">
+        <el-col :span="6"><el-form-item label="用工单位"><el-select v-model="bsFilter.client" placeholder="全部" clearable><el-option v-for="c in wrClients" :key="c" :label="c" :value="c"></el-option></el-select></el-form-item></el-col>
+        <el-col :span="6"><el-form-item label="岗位"><el-select v-model="bsFilter.job" placeholder="全部" clearable><el-option v-for="j in wrJobs" :key="j" :label="j" :value="j"></el-option></el-select></el-form-item></el-col>
+        <el-col :span="6"><el-form-item label="操作人"><el-input v-model="bsFilter.operator" placeholder="请输入操作人" clearable @keyup.enter.native="bsSearch"></el-input></el-form-item></el-col>
+        <el-col :span="6"><el-form-item label="操作时间"><el-date-picker v-model="bsFilter.range" type="daterange" value-format="yyyy-MM-dd" range-separator="至" start-placeholder="开始日期" end-placeholder="结束日期" style="width:100%"></el-date-picker></el-form-item></el-col>
+      </el-row>
+    </el-form>
+    <div class="fund-toolbar">
+      <el-button size="small" type="primary" icon="el-icon-plus" @click="bsNewBatch">新建批次</el-button>
+      <div class="right">
+        <el-button size="small" type="primary" @click="bsSearch">查询</el-button>
+        <el-button size="small" @click="bsReset">重置</el-button>
+      </div>
+    </div>
+    <el-table ref="bsTable" :data="bsPaged" border stripe size="mini" row-key="id" empty-text="暂无批量结算批次，请点击「新建批次」" style="width:100%">
+      <el-table-column label="ID" min-width="96"><template slot-scope="{ row }"><span class="fund-no">{{ row.id }}</span></template></el-table-column>
+      <el-table-column label="用工单位" min-width="200" show-overflow-tooltip prop="client"></el-table-column>
+      <el-table-column label="岗位" min-width="96" prop="job"></el-table-column>
+      <el-table-column label="确认数/总人数" min-width="112" align="center"><template slot-scope="{ row }"><b class="bs-ratio">{{ bsBatchConfirmedCount(row) }}/{{ row.rows.length }}</b></template></el-table-column>
+      <el-table-column label="结算总金额" min-width="112" align="right"><template slot-scope="{ row }"><span class="wr-price">{{ fjMoney(bsBatchAmount(row)) }}</span></template></el-table-column>
+      <el-table-column label="二维码" width="76" align="center">
+        <template slot-scope="{ row }">
+          <el-popover placement="right" trigger="hover" width="200">
+            <div class="bs-qr-pop"><div v-html="bsQr(row)"></div><b>{{ row.id }}</b><span>员工扫码核对本人结算明细</span></div>
+            <div slot="reference" class="bs-qr-cell" v-html="bsQr(row)"></div>
+          </el-popover>
+        </template>
+      </el-table-column>
+      <el-table-column label="操作人" min-width="90" align="center"><template slot-scope="{ row }"><span class="wr-sub">{{ row.operator || '—' }}</span></template></el-table-column>
+      <el-table-column label="操作时间" min-width="150"><template slot-scope="{ row }"><span class="wr-sub">{{ row.uploadedAt }}</span></template></el-table-column>
+      <el-table-column label="操作" min-width="120" align="center">
+        <template slot-scope="{ row }">
+          <el-button type="text" size="mini" @click="bsOpenDetail(row)">详情</el-button>
+          <el-button type="text" size="mini" class="bs-del" @click="bsDeleteBatch(row)">删除</el-button>
+        </template>
+      </el-table-column>
+    </el-table>
+    <div class="bottom-bar">
+      <el-pagination class="list-pager" background layout="total, sizes, prev, pager, next, jumper" :total="bsFiltered.length" :page-size.sync="bsPageSize" :current-page.sync="bsPage" :page-sizes="[10, 20, 50]" @size-change="bsPage = 1" @current-change="() => {}"></el-pagination>
+    </div>
+  </div>
+</div>
+
+<!-- 批量结算 · 员工明细弹框：只读查看，底部仅「确认」一个按钮 -->
+<el-dialog title="批量结算明细" :visible.sync="bsDetail.visible" width="860px" append-to-body :close-on-click-modal="false">
+  <template v-if="bsDetail.batch && bsDetail.batch.id">
+    <el-table ref="bsDetailTable" :data="bsDetailRows" border stripe size="mini" row-key="phone" style="width:100%">
+      <el-table-column label="员工姓名" min-width="92"><template slot-scope="{ row }"><span class="wr-name">{{ row.name }}</span></template></el-table-column>
+      <el-table-column label="手机号" min-width="120"><template slot-scope="{ row }"><span class="wr-sub">{{ row.phone }}</span></template></el-table-column>
+      <el-table-column label="身份证号" min-width="172"><template slot-scope="{ row }"><span class="tax-idcard">{{ row.idcard }}</span></template></el-table-column>
+      <el-table-column label="结算金额" min-width="104" align="right"><template slot-scope="{ row }"><span class="wr-price" :class="{ 'fund-money': true, out: !row.matched }">{{ fjMoney(row.amount) }}</span></template></el-table-column>
+      <el-table-column label="确认状态" min-width="92" align="center"><template slot-scope="{ row }"><span class="wr-tag" :class="bsEmpStatusCls(row)">{{ bsEmpStatusText(row) }}</span></template></el-table-column>
+      <el-table-column label="确认时间" min-width="150"><template slot-scope="{ row }"><span class="wr-sub">{{ row.confirmedAt || '—' }}</span></template></el-table-column>
+    </el-table>
+    <div class="bottom-bar">
+      <el-pagination class="list-pager" background layout="total, sizes, prev, pager, next, jumper" :total="bsDetail.batch.rows.length" :page-size.sync="bsDetail.size" :current-page.sync="bsDetail.page" :page-sizes="[5, 10, 20]" @size-change="bsDetail.size = $event; bsDetail.page = 1"></el-pagination>
+    </div>
+  </template>
+  <span slot="footer">
+    <el-button size="small" type="primary" @click="bsDetail.visible = false">确认</el-button>
+  </span>
+</el-dialog>
+
+<!-- 批量结算 · 新建批次弹框：选择用工单位、岗位后上传模板（演示不解析真实文件） -->
+<el-dialog title="新建批量结算批次" :visible.sync="bsNewDlg.visible" width="560px" append-to-body :close-on-click-modal="false">
+  <el-form label-width="92px" size="small" @submit.native.prevent>
+    <el-form-item><span slot="label"><span class="pc-req">*</span>用工单位</span>
+      <el-select v-model="bsNewDlg.form.client" placeholder="请选择用工单位" style="width:100%"><el-option v-for="c in wrClients" :key="c" :label="c" :value="c"></el-option></el-select>
+    </el-form-item>
+    <el-form-item><span slot="label"><span class="pc-req">*</span>岗位</span>
+      <el-select v-model="bsNewDlg.form.job" placeholder="请选择岗位" style="width:100%" @change="bsJobChange"><el-option v-for="j in wrJobs" :key="j" :label="j" :value="j"></el-option></el-select>
+    </el-form-item>
+    <el-form-item><span slot="label"><span class="pc-req">*</span>上传模板</span>
+      <div class="bs-tpl-bar"><el-button size="mini" icon="el-icon-download" @click="bsDownloadTemplate">下载模板</el-button></div>
+      <div class="bs-upload-zone" :class="{ on: bsNewDlg.form.file }" @click="$refs.bsFileInput.click()">
+        <template v-if="bsNewDlg.form.file"><i class="el-icon-document"></i><div class="bs-upload-name">{{ bsNewDlg.form.file.name }}</div><span class="bs-upload-again">重新选择</span></template>
+        <template v-else><i class="el-icon-upload2"></i><div class="bs-upload-t">点击选择结算表格</div></template>
+      </div>
+      <input ref="bsFileInput" type="file" accept=".xls,.xlsx,.csv" style="display:none" @change="bsPickFile($event)">
+    </el-form-item>
+  </el-form>
+  <div class="bs-new-sum">
+    <div class="bs-new-sum-cell"><span class="k">本批次结算金额</span><b class="v money">{{ bsNewPreview.parsed ? fjMoney(bsNewPreview.amount) : '—' }}</b></div>
+    <div class="bs-new-sum-cell"><span class="k">账户可用余额</span><b class="v" :class="{ short: bsNewPreview.short }">{{ fjMoney(fjBalance) }}</b></div>
+  </div>
+  <div class="bs-new-tip" :class="{ short: bsNewPreview.short }" v-if="bsNewPreview.parsed">
+    <template v-if="bsNewPreview.short">账户可用余额不足，请先充值后再创建批次。<el-button type="text" size="mini" class="bs-recharge-btn" @click="openFundRechargeDlg()">充值</el-button></template>
+    <template v-else>本批次共 {{ bsNewPreview.count }} 人（含 1 名未匹配），确认后将扣减该金额（演示不实际扣款）。</template>
+  </div>
+  <span slot="footer">
+    <el-button size="small" @click="bsNewDlg.visible = false">取消</el-button>
+    <el-button size="small" type="primary" :disabled="bsNewPreview.short" @click="bsSubmitNew">确定</el-button>
+  </span>
+</el-dialog>
 
 <!-- ===== 灵活用工 · 互联网平台（资质图片展示） ===== -->
 <div class="page-body" id="qualPage" v-if="currentPage === 'qual'">
@@ -8364,7 +8484,6 @@ const FJ_PUBLISHERS = ['测试2号', '冯国鲜', '王秋玲', '朱轩均', '刘
 const FJ_AUDIT_OPTIONS = ['审核通过', '审核中', '复审', '编辑中', '已驳回'];
 const FJ_SHELF_OPTIONS = ['已上架', '未上架'];
 const FJ_GENDER_OPTIONS = ['性别不限', '仅限男性', '仅限女性'];
-const FJ_CLOCK_RANGES = ['100 米', '200 米', '300 米', '500 米', '1000 米', '2000 米', '不限范围'];
 const FJ_IDS = [32, 30, 29, 25, 22, 21, 20, 19, 18, 17, 16, 15, 14, 13, 12, 11, 10, 9, 8, 7, 6];
 // 岗位名称, 用工单位, 用人单位, 用工日期, 招聘人数, 性别, 年龄, 计薪方式, 单价, 上下架, 审核状态, 审核人, 驳回理由, 发布者, 创建时间
 const FJ_SEED = [
@@ -8602,20 +8721,18 @@ function fjValidate() {
     if (!(Number(f.ageMin) > 0) || !(Number(f.ageMax) > 0)) return '请输入正确的年龄范围';
     if (Number(f.ageMin) > Number(f.ageMax)) return '最小年龄不能大于最大年龄';
   }
-  if (!(Number(f.price) > 0)) return '请输入正确的员工单价';
+  if (!(Number(f.price) > 0)) return '请输入正确的结算标准';
   if (f.durationMode === 'fixed') {
     if (!(Number(f.durationDays) > 0)) return '请输入正确的用工天数';
   } else {
-    if (!f.dateRange || f.dateRange.length !== 2 || !f.dateRange[0] || !f.dateRange[1]) return '请选择用工日期';
+    if (!f.dateRange || f.dateRange.length !== 2 || !f.dateRange[0] || !f.dateRange[1]) return '请选择起止日期';
     if (f.dateRange[1] < f.dateRange[0]) return '结束日期不能早于开始日期';
   }
   if (!(f.workTimes || []).some(t => t && t.start && t.end)) return '请选择工作时间';
   const wErr = fjWorkTimeIssue(f.workTimes);
   if (wErr) return '班次 ' + (wErr.index + 1) + ' ' + wErr.msg;
   if (!String(f.intro || '').trim()) return '请填写岗位说明';
-  if (!String(f.address || '').trim()) return '请填写工作地址';
-  if (!f.clockRange) return '请选择打卡范围';
-  if (!(f.images && f.images.length)) return '请上传轮播图，至少 1 张';
+  if (!(f.images && f.images.length)) return '请上传用工场景图片，至少 1 张';
   return '';
 }
 function fjOperator() { return (VM.authUser && VM.authUser.contact) || '朱轩均'; }
@@ -9589,6 +9706,162 @@ function taxRecordExport() {
   const rows = VM.taxRecordFiltered || [];
   if (!rows.length) { VM.$message.warning('没有可导出的完税记录'); return; }
   showToast('已导出 ' + rows.length + ' 条完税记录申报明细（演示环境，不实际生成文件）');
+}
+
+// ===== 灵活用工 · 批量结算：批次列表 + 员工明细弹框（纯演示，不解析真实表格） =====
+const BS_DEMO_POOL = [
+  // [姓名, 手机号, 身份证号, 岗位, 结算金额]——前 8 人取自用工记录已有员工；后 4 人为表格外来人员（演示「未匹配」校验态）
+  ['邓超', '13811667788', '420112199003156712', '包装工', 1260.00],
+  ['马国庆', '13827490016', '420106198811204531', '包装工', 594.00],
+  ['邓丽', '13698774412', '440301199205083344', '包装工', 880.00],
+  ['谢婷', '13688774455', '440304199510127788', '保洁', 432.00],
+  ['吴小梅', '13510668820', '440305199307221166', '食堂帮厨', 680.00],
+  ['郑海涛', '13725678841', '420107199104189922', '叉车司机', 1120.00],
+  ['高雪', '13611227788', '420111199609054433', '质检员', 864.00],
+  ['林志豪', '13767881234', '440306199401266655', '装配普工', 552.00],
+  ['刘志强', '13902233445', '441424198706123456', '包装工', 720.00],
+  ['陈静', '13512340987', '440306199203154567', '保洁', 384.00],
+  ['黄伟东', '13822667788', '430421198911082211', '装配普工', 936.00],
+  ['周桂芳', '13688990011', '440307199412203322', '食堂帮厨', 468.00],
+  ['孙雅琴', '13522889900', '420102199508117744', '装配普工', 612.00],
+  ['李国栋', '13799001122', '440303198712025566', '装配普工', 1050.00],
+  ['赵敏', '13455667788', '440305199108203311', '包装工', 810.00],
+  ['罗小军', '13677889900', '420104199305174422', '包装工', 660.00],
+  ['钱斌', '13844332211', '440302198906091133', '叉车司机', 980.00],
+  ['唐雪梅', '13566778899', '430425199602284455', '质检员', 792.00],
+  ['许芳', '13711223344', '440304199207161122', '保洁', 456.00],
+  ['何春兰', '13599887766', '420108199404052233', '食堂帮厨', 528.00],
+  ['杨振宇', '13611224455', '440307198803093344', '叉车司机', 1040.00],
+  ['范丽丽', '13855663322', '420103199111218855', '质检员', 816.00],
+  // 保洁扩充：为「明细弹框分页」演示提供 8 人批次（费用取自各自表格金额）
+  ['邱红梅', '13566771122', '440304199108151234', '保洁', 420.00],
+  ['万晓东', '13677881122', '420106199203174455', '保洁', 450.00],
+  ['宋佳慧', '13899002211', '440307199605281122', '保洁', 396.00],
+  ['巩丽娜', '13455669900', '430425199401092233', '保洁', 468.00],
+  ['邵建华', '13711227788', '440306198909132211', '保洁', 432.00],
+  ['常文静', '13966773322', '420105199512083344', '保洁', 408.00],
+];
+let __bsBatchSeq = 1000;
+// 批次 ID：纯数字自增，便于线下对账与沟通
+function bsNextBatchId() {
+  __bsBatchSeq += 1;
+  let id = String(__bsBatchSeq);
+  const list = (typeof VM === 'object' && VM && VM.bsBatches) || [];
+  while (list.some(x => String(x.id) === id)) { __bsBatchSeq += 1; id = String(__bsBatchSeq); }
+  return id;
+}
+// 批次二维码：以批次 ID 为 seed 的确定性假码，员工扫码可核对本人结算明细（演示）
+function bsQr(b) { return qrSvg('BS|' + b.id); }
+function bsBuildBatch(client, job, idxs, uploadedAt, confirmed) {
+  const rows = idxs.map(function (i) {
+    const s = BS_DEMO_POOL[i];
+    return { name: s[0], phone: s[1], idcard: s[2], job: s[3], amount: s[4], matched: true, status: confirmed ? '已确认' : '待确认', confirmedAt: confirmed || '' };
+  });
+  return { id: bsNextBatchId(), client: client, job: job, uploadedAt: uploadedAt, operator: '朱轩均', status: confirmed ? '已确认' : '待确认', rows: rows };
+}
+function bsSeedBatches() {
+  return [
+    bsBuildBatch('深圳市佳润洗涤服务有限公司', '包装工', [0, 1, 2], '2026-11-08 10:22:31', '2026-11-08 11:05:47'),
+    bsBuildBatch('武汉华星光电技术有限公司', '叉车司机', [5], '2026-11-10 15:40:02', '2026-11-10 16:12:29'),
+    // 待确认批次：合计 > 当前可用余额 ¥2,000，用于演示余额不足引导充值；8 人用于演示明细弹框分页
+    bsBuildBatch('深圳市大地半导体科技有限公司', '保洁 / 食堂帮厨', [3, 4, 22, 23, 24, 25, 26, 27], '2026-11-16 09:18:55', ''),
+  ];
+}
+function bsBlankFilter() { return { client: '', job: '', operator: '', range: [] }; }
+function bsBlankNewForm() { return { client: '', job: '', file: null, parsed: null }; }
+function bsBatchAmount(b) { return fundRound(((b && b.rows) || []).reduce((s, r) => s + Number(r.amount || 0), 0)); }
+function bsBatchConfirmedAmount(b) { return fundRound(((b && b.rows) || []).filter(r => r.status === '已确认').reduce((s, r) => s + Number(r.amount || 0), 0)); }
+function bsBatchConfirmedCount(b) { return ((b && b.rows) || []).filter(r => r.status === '已确认').length; }
+function bsBatchPendingRows(b) { return ((b && b.rows) || []).filter(r => r.matched && r.status !== '已确认'); }
+function bsEmpStatusText(row) { return !row.matched ? '未匹配' : (row.status === '已确认' ? '已确认' : '待确认'); }
+function bsEmpStatusCls(row) { return !row.matched ? 'fail' : (row.status === '已确认' ? 'pass' : 'wait'); }
+// 附件名哈希：让不同文件解析出不同的演示明细（金额来自「附件内金额之和」）
+function bsFileHash(name) {
+  let h = 7;
+  const s = String(name || '');
+  for (let i = 0; i < s.length; i += 1) h = (h * 131 + s.charCodeAt(i) * (i + 3) + 17) % 100003;
+  return h;
+}
+// 解析上传附件（演示）：按附件名哈希从演示员工池取 3 人 + 1 名外来人员，金额取各行结算金额之和
+function bsParseSheet(fileName, job) {
+  if (!fileName || !job) return { parsed: false, count: 0, amount: 0, short: false, invalid: false, rows: [] };
+  const used = [];
+  (VM.bsBatches || []).forEach(b => b.rows.forEach(r => used.push(r.phone)));
+  const pool = BS_DEMO_POOL.map((s, i) => [s, i]).filter(x => x[0][3] === job);
+  const fresh = pool.filter(x => used.indexOf(x[0][1]) < 0);
+  if (fresh.length < 2) return { parsed: true, count: 0, amount: 0, short: false, invalid: true, rows: [] };
+  const hv = bsFileHash(fileName);
+  const off = hv % fresh.length;
+  const rot = fresh.slice(off).concat(fresh.slice(0, off));
+  const want = 1 + (Math.floor(hv / 7) % 3); // 每个附件解析出 1~3 名匹配员工 + 1 名外来人员
+  const pick = rot.slice(0, Math.min(want, rot.length - 1));
+  const extra = rot[pick.length];
+  const rows = pick.map(x => ({ name: x[0][0], phone: x[0][1], idcard: x[0][2], job: x[0][3], amount: x[0][4], matched: true, status: '待确认', confirmedAt: '' }))
+    .concat([{ name: extra[0][0], phone: extra[0][1], idcard: extra[0][2], job: extra[0][3], amount: extra[0][4], matched: false, status: '待确认', confirmedAt: '' }]);
+  const amount = fundRound(rows.reduce((s, r) => s + Number(r.amount || 0), 0));
+  return { parsed: true, count: rows.length, amount: amount, short: amount > VM.fjBalance, invalid: false, rows: rows };
+}
+function bsDownloadTemplate() {
+  showToast('已下载批量结算模板（含员工姓名、手机号、身份证号、结算金额列，演示环境不实际生成文件）');
+}
+function bsNewBatch() {
+  // 新建批次弹框：先选用工单位、岗位，再上传模板（演示环境不解析真实文件，按附件名模拟解析结果）
+  VM.bsNewDlg = { visible: true, form: bsBlankNewForm() };
+}
+function bsJobChange() {
+  // 换岗位后，已上传的附件按新岗位重新解析
+  const fm = VM.bsNewDlg.form;
+  fm.parsed = fm.file ? bsParseSheet(fm.file.name, fm.job) : null;
+}
+function bsPickFile(e) {
+  const f = e.target.files && e.target.files[0];
+  if (!f) return;
+  const job = VM.bsNewDlg.form.job;
+  VM.bsNewDlg.form.file = { name: f.name };
+  VM.bsNewDlg.form.parsed = bsParseSheet(f.name, job);
+  e.target.value = '';
+}
+function bsSubmitNew() {
+  const fm = VM.bsNewDlg.form;
+  if (!fm.client) { VM.$message.warning('请选择用工单位'); return; }
+  if (!fm.job) { VM.$message.warning('请选择岗位'); return; }
+  if (!fm.file) { VM.$message.warning('请上传结算表格'); return; }
+  // 演示：按附件名模拟解析——金额取附件内各行结算金额之和，并附 1 行外来人员（校验为「未匹配」）
+  const parsed = fm.parsed && fm.parsed.rows && fm.parsed.rows.length ? fm.parsed : bsParseSheet(fm.file.name, fm.job);
+  if (parsed.invalid) {
+    VM.$message.warning('该岗位的演示员工已建过批次，请更换岗位或重置后再试');
+    return;
+  }
+  if (!parsed.rows.length) { VM.$message.warning('未解析到有效记录，请检查表格内容'); return; }
+  // 结算金额大于可用余额时不可保存（不弹确认框，直接拦截）
+  if (Number(parsed.amount) > Number(VM.fjBalance)) { VM.$message.warning('账户可用余额不足，请先充值后再创建批次'); return; }
+  const now = wrNow();
+  const newId = bsNextBatchId();
+  const batch = {
+    id: newId,
+    client: fm.client, job: fm.job, uploadedAt: now, operator: fjOperator(), status: '待确认',
+    rows: parsed.rows.map(r => Object.assign({}, r)),
+  };
+  VM.bsBatches.unshift(batch);
+  VM.bsPage = 1;
+  VM.bsNewDlg.visible = false;
+  showToast('已解析表格：' + batch.rows.length + ' 条记录（1 条未匹配），批次 ' + batch.id + ' 待确认');
+}
+function bsSearch() { VM.bsQuery = Object.assign({}, VM.bsFilter, { range: (VM.bsFilter.range || []).slice() }); VM.bsPage = 1; }
+function bsReset() { VM.bsFilter = bsBlankFilter(); VM.bsQuery = bsBlankFilter(); VM.bsPage = 1; }
+function bsOpenDetail(b) {
+  VM.bsDetail = { visible: true, batch: b, page: 1, size: 5 };
+}
+// 列表内删除整个批次（二次确认）
+function bsDeleteBatch(b) {
+  VM.$confirm('确定删除批次 ' + b.id + '（' + (b.client || '') + ' · ' + b.job + '，共 ' + b.rows.length + ' 人）？删除后该批次记录不可恢复。', '删除批次', {
+    confirmButtonText: '删除', cancelButtonText: '取消', type: 'warning', confirmButtonClass: 'el-button--danger',
+  }).then(() => {
+    const i = VM.bsBatches.findIndex(x => x.id === b.id);
+    if (i >= 0) VM.bsBatches.splice(i, 1);
+    if (VM.bsPage > 1 && (VM.bsPage - 1) * VM.bsPageSize >= VM.bsFiltered.length) VM.bsPage = 1;
+    showToast('已删除批次 ' + b.id);
+  }).catch(() => {});
 }
 function fundTabChange() { VM.fundRechargePage = 1; VM.fundFlowPage = 1; }
 function fundSearch() {
@@ -11413,10 +11686,10 @@ const SIDE_MENU = [
   { title: '考勤管理', icon: 'el-icon-stopwatch', items: ['考勤规则','考勤记录','考勤审批','考勤配置'] },
   { title: '考核培训', icon: 'el-icon-reading', items: ['内容管理','题库','考试记录'] },
   { title: '财务管理', icon: 'el-icon-money', items: ['结算模板','薪酬档案','一键算薪','智能算薪','招聘提成','报销记录','借款管理','发薪管理','工资条','财务统计','企业码管理','员工调薪','银行流水','充值记录','关联发薪记录','申请开票'] },
-  { title: '灵活用工', icon: 'el-icon-s-flag', items: ['互联网平台','岗位管理','用工记录','完税记录'] },
+  { title: '灵活用工', icon: 'el-icon-s-flag', items: ['互联网平台','岗位管理','批量结算','用工记录','完税记录'] },
 ];
 // ===== 菜单路由 =====
-const ROUTE_PAGES = { '进入工作台': 'workbench', '员工档案': 'emp', '考勤记录': 'att', '岗位列表': 'job', '计薪提成': 'payComm', '岗位标签': 'jobTag', '招聘顾问': 'advisor', '面试管理': 'interview', '用工单位': 'client', '邀请规则': 'invite', '邀请记录': 'inviteRecord', '结算模板': 'stpl', '薪酬档案': 'salaryFile', '一键算薪': 'oneClickPay', '智能算薪': 'salaryCalc', '订单管理': 'order', '岗位管理': 'flexJob', '用工记录': 'workRecord', '完税记录': 'taxRecord', '申请开票': 'invoice', '发票管理': 'invoiceMgmt', '充值记录': 'fund', '互联网平台': 'qual' };   // 已实现的页面
+const ROUTE_PAGES = { '进入工作台': 'workbench', '员工档案': 'emp', '考勤记录': 'att', '岗位列表': 'job', '计薪提成': 'payComm', '岗位标签': 'jobTag', '招聘顾问': 'advisor', '面试管理': 'interview', '用工单位': 'client', '邀请规则': 'invite', '邀请记录': 'inviteRecord', '结算模板': 'stpl', '薪酬档案': 'salaryFile', '一键算薪': 'oneClickPay', '智能算薪': 'salaryCalc', '订单管理': 'order', '岗位管理': 'flexJob', '用工记录': 'workRecord', '批量结算': 'batchSettle', '完税记录': 'taxRecord', '申请开票': 'invoice', '发票管理': 'invoiceMgmt', '充值记录': 'fund', '互联网平台': 'qual' };   // 已实现的页面
 // 用工记录与结算记录已合并为一个页面，旧链接静默改写到「用工记录」
 const ROUTE_ALIAS = { '结算管理': '用工记录', '资质展示': '互联网平台' };
 const AUTH_PAGES = { '登录': 'login', '注册': 'register', '企业认证': 'ent' };   // 独立整屏页，不参与页签与侧栏
@@ -16952,6 +17225,7 @@ const FN_BRIDGE = {
   fundTabChange, fundSearch, fundReset, fundExport, openFundRechargeDlg, fundRcStatusCls, fundRcNote, fundSubmitRecharge, fundContinuePay, fundCancelPay, fundFlowKindLabel, fundFlowKindCls, fundFlowNoteText, fundFlowStateLabel, fundFlowStateCls, fundFlowRoute, openFundFlowDetail, fundFlowChainTitle,
   fundFlowParty, fundFlowPayAccount, fundFlowAmountSign, fundFlowAmountCls, fundFlowSettleNote,
   taxRecordSearch, taxRecordReset, taxRecordExport, taxRecordPageChange, taxRecordSelectable, taxDeltaText, taxDeltaCls, taxTaxableIncome, taxDueOf,
+  bsDownloadTemplate, bsNewBatch, bsPickFile, bsSubmitNew, bsJobChange, bsQr, bsSearch, bsReset, bsOpenDetail, bsDeleteBatch, bsBatchAmount, bsBatchConfirmedAmount, bsBatchConfirmedCount, bsBatchPendingRows, bsEmpStatusText, bsEmpStatusCls,
   invSearch, invReset, invOnSelect, invClearSelect, invOpenApply, invSubmitApply, invOpenRecordDetail, invTypeLabel, invTypeCls, invStatusCls, invRowSelectable,
   ivmSearch, ivmReset, ivmOpenDetail, ivmOpenPreview, ivmPreviewStep, ivmRevoke, ivmExport, ivmRateText, ivmStatusCls, ivmOpenInfoDlg, ivmSaveInfo, ivmDeleteInfo,
   qzOpenPreview, qzPreviewStep, qzCertSvg, qzCertSeed,
@@ -17618,7 +17892,6 @@ var VM = new Vue({
     fjTab: 'list', fjAll: FJ_RAW.map(r => Object.assign({}, r)), fjNextId: 33,
     fjFilter: fjBlankFilter(), fjQuery: fjBlankFilter(), fjPage: 1, fjPageSize: 10,
     fjClients: FJ_CLIENTS, fjEmployers: FJ_EMPLOYERS, fjPublishers: FJ_PUBLISHERS,
-    fjClockRanges: FJ_CLOCK_RANGES,
     fjAuditOptions: FJ_AUDIT_OPTIONS, fjShelfOptions: FJ_SHELF_OPTIONS, fjGenderOptions: FJ_GENDER_OPTIONS,
     fjForm: fjBlankForm(), fjEditId: null,
     fjBalance: 2000, fjFrozen: 0, fjAgreed: false, fjAgreedAt: '',
@@ -17662,6 +17935,9 @@ var VM = new Vue({
     // 灵活用工 · 完税记录
     taxRecord: [], taxRecordFilter: taxBlankFilter(), taxRecordQuery: taxBlankFilter(),
     taxRecordPage: 1, taxRecordPageSize: 10,
+    // 灵活用工 · 批量结算（演示批次）
+    bsBatches: bsSeedBatches(), bsFilter: bsBlankFilter(), bsQuery: bsBlankFilter(),
+    bsPage: 1, bsPageSize: 10, bsDetail: { visible: false, batch: null, page: 1, size: 5 }, bsNewDlg: { visible: false, form: bsBlankNewForm() },
     fjDetailDlg: { visible: false, row: {} }, fjAuditDlg: { visible: false, row: {} },
     fjReview: { visible: false, row: {}, mode: 'pass', reason: '' },
     // 灵活用工 · 用工记录（已合并原「结算管理」）
@@ -18196,6 +18472,38 @@ var VM = new Vue({
     },
     taxRecordPaidCount() {
       return this.taxRecord.filter(r => r.status === '已申报').length;
+    },
+    // ===== 灵活用工：批量结算（批次列表） =====
+    bsFiltered() {
+      const q = this.bsQuery || {};
+      const range = Array.isArray(q.range) ? q.range : [];
+      return (this.bsBatches || []).filter(b => {
+        if (q.client && String(b.client || '') !== q.client) return false;
+        if (q.job && String(b.job || '').indexOf(q.job) < 0) return false;
+        if (q.operator && String(b.operator || '').indexOf(q.operator) < 0) return false;
+        if (range.length === 2 && range[0] && range[1]) {
+          const day = String(b.uploadedAt || '').slice(0, 10);
+          if (day < range[0] || day > range[1]) return false;
+        }
+        return true;
+      });
+    },
+    bsPaged() {
+      const s = (this.bsPage - 1) * this.bsPageSize;
+      return this.bsFiltered.slice(s, s + this.bsPageSize);
+    },
+    bsDetailRows() {
+      const d = this.bsDetail || {};
+      const rows = (d.batch && d.batch.rows) || [];
+      const s = ((d.page || 1) - 1) * (d.size || 5);
+      return rows.slice(s, s + (d.size || 5));
+    },
+    bsNewPreview() {
+      const fm = (this.bsNewDlg && this.bsNewDlg.form) || {};
+      const p = fm.parsed;
+      if (!p) return { parsed: false, count: 0, amount: 0, short: false, invalid: false, rows: [] };
+      // short 跟随当前可用余额实时判定（充值到账后提示自动消失）
+      return Object.assign({}, p, { short: !p.invalid && p.parsed && Number(p.amount || 0) > Number(this.fjBalance || 0) });
     },
     // ===== 财务管理：充值记录 / 流水记录 =====
     fundRechargeFiltered() {
