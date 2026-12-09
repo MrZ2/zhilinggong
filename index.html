@@ -5786,7 +5786,7 @@
       <el-row :gutter="12">
         <el-col :span="6"><el-form-item label="用工单位"><el-select v-model="bsFilter.client" placeholder="全部" clearable><el-option v-for="c in wrClients" :key="c" :label="c" :value="c"></el-option></el-select></el-form-item></el-col>
         <el-col :span="6"><el-form-item label="岗位"><el-select v-model="bsFilter.job" placeholder="全部" clearable><el-option v-for="j in wrJobs" :key="j" :label="j" :value="j"></el-option></el-select></el-form-item></el-col>
-        <el-col :span="6"><el-form-item label="操作人"><el-input v-model="bsFilter.operator" placeholder="请输入操作人" clearable @keyup.enter.native="bsSearch"></el-input></el-form-item></el-col>
+        <el-col :span="6"><el-form-item label="操作人"><el-select v-model="bsFilter.operator" placeholder="全部" clearable><el-option v-for="o in bsOperatorOptions" :key="o" :label="o" :value="o"></el-option></el-select></el-form-item></el-col>
         <el-col :span="6"><el-form-item label="操作时间"><el-date-picker v-model="bsFilter.range" type="daterange" value-format="yyyy-MM-dd" range-separator="至" start-placeholder="开始日期" end-placeholder="结束日期" style="width:100%"></el-date-picker></el-form-item></el-col>
       </el-row>
     </el-form>
@@ -5802,7 +5802,6 @@
       <el-table-column label="用工单位" min-width="200" show-overflow-tooltip prop="client"></el-table-column>
       <el-table-column label="岗位" min-width="96" prop="job"></el-table-column>
       <el-table-column label="确认数/总人数" min-width="112" align="center"><template slot-scope="{ row }"><b class="bs-ratio">{{ bsBatchConfirmedCount(row) }}/{{ row.rows.length }}</b></template></el-table-column>
-      <el-table-column label="状态" min-width="82" align="center"><template slot-scope="{ row }"><span class="wr-tag" :class="bsBatchStatusCls(row)">{{ row.status }}</span></template></el-table-column>
       <el-table-column label="结算总金额" min-width="112" align="right"><template slot-scope="{ row }"><span class="wr-price">{{ fjMoney(bsBatchAmount(row)) }}</span></template></el-table-column>
       <el-table-column label="二维码" width="76" align="center">
         <template slot-scope="{ row }">
@@ -9389,14 +9388,19 @@ function fundKfQrSvg() {
 // 支出流水：结算转付员工、工资发放与充值手续费（手续费由支付渠道从充值金额中扣除）
 function isFundOutflow(r) {
   if (!r) return false;
-  if (r.type === 'wage' || r.type === 'pay' || r.type === 'fee') return true;
+  if (r.type === 'wage' || r.type === 'pay') return true;
+  if (r.type === 'fee') return true;
   return r.type === 'release' && r.dir === 'settle';
 }
+// 批量结算退回（撤回）：冻结资金释放退回可用，计入收入
+function isFundBatchBack(r) { return !!r && r.type === 'batchrelease'; }
+// 批量结算扣除：type = pay + refType = 批量结算；列表可见、计支出（不沿用单条结算的冻结转付隐藏口径）
+function isFundBatchSettle(r) { return !!r && r.type === 'pay' && r.refType === '批量结算'; }
 // 收款方：充值/解冻退回进入商户账户；手续费支付给智灵工平台；冻结/灵工结算对应员工；发薪为批次代扣，无收款方
 function fundFlowParty(r) {
   if (!r) return '—';
   if (r.type === 'fee') return '智灵工平台';
-  if (r.type === 'wage') return '';
+  if (r.type === 'wage' || (r.type === 'pay' && r.refType === '批量结算')) return '';
   if (r.type === 'recharge' || ((r.type === 'release' || r.type === 'pay') && r.dir !== 'settle')) return '商户账户';
   return r.name || '—';
 }
@@ -9406,7 +9410,7 @@ function fundFlowPayAccount(r) {
 }
 function fundFlowAmountSign(r) {
   if (!r) return '';
-  return r.type === 'recharge' || ((r.type === 'release' || r.type === 'pay') && r.dir !== 'settle') ? '+' : '-';
+  return r.type === 'recharge' || isFundBatchBack(r) || ((r.type === 'release' || r.type === 'pay') && !isFundBatchSettle(r) && r.dir !== 'settle') ? '+' : '-';
 }
 function fundFlowAmountCls(r) {
   if (!r) return '';
@@ -9435,10 +9439,11 @@ function isFundSettleOut(r) {
   if (!r) return false;
   return (r.type === 'release' || r.type === 'pay') && r.dir === 'settle';
 }
-function fundFlowStateKey(row) {
-  if (!row || isFundSettleOut(row)) return '';
+function fundFlowStateKey(row) {  if (!row || (isFundSettleOut(row) && !isFundBatchSettle(row))) return '';
   if (row.type === 'freeze' || row.type === 'fee' || row.type === 'wage') return 'outflow';
+  if (isFundBatchSettle(row)) return 'outflow';
   if (row.type === 'recharge') return 'income';
+  if (isFundBatchBack(row)) return 'income';
   if (row.type === 'release' || row.type === 'pay') return 'income';   // dir = back：冻结 → 可用
   return '';
 }
@@ -9485,6 +9490,8 @@ function fundFlowRoute(row) {
   if (row.type === 'fee') return '充值金额 → 手续费';
   if (row.type === 'freeze') return '可用 → 冻结';
   if (row.type === 'wage') return '可用 → 员工';
+  if (isFundBatchSettle(row)) return '可用 → 员工';
+  if (isFundBatchBack(row)) return '冻结 → 可用';
   if (row.type === 'release' || row.type === 'pay') return row.dir === 'settle' ? '冻结 → 员工' : '冻结 → 可用';
   return '';
 }
@@ -9524,6 +9531,7 @@ function fundFlowAxis(type, amount, dir) {
     return [{ k: '可用余额', v: '+' + s }, { k: '冻结中', v: '-' + s }];
   }
   if (type === 'wage') return [{ k: '可用余额', v: '-' + s }, { k: '已支出', v: '+' + s }];
+  if (type === 'batchrelease') return [{ k: '可用余额', v: '+' + s }, { k: '冻结中', v: '-' + s }];
   if (type === 'fee') return [{ k: '充值金额', v: '-' + s }, { k: '已支出', v: '+' + s }];
   return [{ k: '冻结中', v: '-' + s }, { k: '已支出', v: '+' + s }];
 }
@@ -9622,12 +9630,41 @@ function fundSeed() {
   ].forEach(function (w) {
     push({ type: 'wage', refType: '工资条', refId: w.refId, name: w.name, payAccount: w.payAccount, amount: w.amount, at: w.at, note: '批次XZ2026102316296ADB1AFFA6D3F发薪扣除' });
   });
+  // 批量结算已确认部分支付员工（type = pay + refType = 批量结算，计入支出、扣可用余额；流水无冻结口径）
+  const bsSettled = (VM.bsBatches || []).filter(b => b.status === '已确认');
+  if (bsSettled.length) {
+    const bsAmt = fundRound(bsSettled.reduce((s, b) => s + bsBatchConfirmedAmount(b), 0));
+    push({
+      type: 'pay', dir: 'settle', refType: '批量结算', refId: String(bsSettled.map(b => b.id).join(',')), wrId: '', name: '', job: '',
+      amount: bsAmt, at: '2026-11-20 17:30:00',
+      note: '灵工批量结算扣除金额',
+    });
+  }
+  // 撤回批量结算：冻结资金释放退回可用（type = batchrelease，收入）。
+  // 种子批次无「已撤回」状态，取最后一个已确认批次的已确认金额做演示退回（与扣除流水成对出现）。
+  let bsBack = 0, bsBackRef = '';
+  (VM.bsBatches || []).forEach(b => {
+    if (b.status === '已撤回') { bsBack = fundRound(bsBack + bsBatchConfirmedAmount(b)); bsBackRef = bsBackRef ? bsBackRef + ',' + b.id : String(b.id); }
+  });
+  if (!bsBack && bsSettled.length) {
+    const src = bsSettled[bsSettled.length - 1];
+    bsBack = bsBatchConfirmedAmount(src); bsBackRef = String(src.id);
+  }
+  if (bsBack > 0) {
+    push({
+      type: 'batchrelease', dir: 'back', refType: '批量结算', refId: bsBackRef, wrId: '', name: '', job: '',
+      amount: bsBack, at: '2026-11-21 09:40:00',
+      note: '灵工批量结算撤回退回金额',
+    });
+  }
   const sumOf = function (t) { return fundRound(flows.filter(f => f.type === t).reduce((s, f) => s + f.amount, 0)); };
   const sumDir = function (t, d) { return fundRound(flows.filter(f => f.type === t && f.dir === d).reduce((s, f) => s + f.amount, 0)); };
   const F = sumOf('freeze'), R = sumOf('release'), W = sumOf('wage');
   const S = sumDir('release', 'settle');                     // 解冻后转付员工（离开账户）
+  const BS = flows.filter(isFundBatchSettle).reduce((s, f) => s + f.amount, 0);   // 批量结算扣除（支出，扣可用）
+  const BB = flows.filter(isFundBatchBack).reduce((s, f) => s + f.amount, 0);     // 批量结算退回（收入，回补可用）
   VM.fjFrozen = Math.max(0, fundRound(F - R));               // 冻结中 = 冻结 - 已解冻（含转付与退回）
-  const startBal = fundRound(VM.fjBalance + F - R + S + W);  // 初始充值额 = 可用 + 冻结中 + 已支出
+  const startBal = fundRound(VM.fjBalance + F - R + S + W + BS - BB);  // 初始充值额 = 可用 + 冻结中 + 已支出（含批量结算净支出）
 
   // 充值记录：已支付合计 = 初始充值额，保证「充值 - 支出 = 可用 + 冻结中」对账成立
   const total = Math.max(0, startBal);
@@ -9688,12 +9725,14 @@ function fundSeed() {
     f.id = 'FL' + String(f.at).replace(/[^0-9]/g, '').slice(0, 8) + String(i + 1).padStart(4, '0');
   });
   __fundFlowSeq = flows.length;
-  // 余额轨迹从 0 起：充值增加可用，冻结扣可用，解冻退回加可用，发薪扣可用（灵工结算不动可用）
+  // 余额轨迹从 0 起：充值增加可用，冻结扣可用，解冻退回加可用，发薪扣可用（灵工结算不动可用）；批量结算扣除计支出、退回计收入（无冻结口径）
   let bal = 0;
   flows.forEach(function (f) {
     if (f.type === 'recharge') bal = fundRound(bal + f.amount);
     else if (f.type === 'freeze') bal = fundRound(bal - f.amount);
     else if (f.type === 'release' && f.dir !== 'settle') bal = fundRound(bal + f.amount);
+    else if (isFundBatchBack(f)) bal = fundRound(bal + f.amount);
+    else if (isFundBatchSettle(f)) bal = fundRound(bal - f.amount);
     else if (f.type === 'wage') bal = fundRound(bal - f.amount);
     f.balanceAfter = bal;
     f.axis = fundFlowAxis(f.type, f.amount, f.dir);
@@ -9701,7 +9740,7 @@ function fundSeed() {
   let froz = 0;
   flows.forEach(function (f) {
     if (f.type === 'freeze') froz = fundRound(froz + f.amount);
-    else if (f.type === 'release') froz = fundRound(froz - f.amount);
+    else if ((f.type === 'release' && f.dir !== 'settle') || isFundBatchBack(f)) froz = fundRound(froz - f.amount);
     f.frozenAfter = froz;
   });
   VM.fundFlows = flows.slice().sort(function (a, b) {
@@ -17989,7 +18028,7 @@ var VM = new Vue({
     taxRecordPage: 1, taxRecordPageSize: 10,
     // 灵活用工 · 批量结算（演示批次）
     bsBatches: bsSeedBatches(), bsFilter: bsBlankFilter(), bsQuery: bsBlankFilter(),
-    bsPage: 1, bsPageSize: 10, bsStatusOptions: ['待确认', '已确认', '已撤回'], bsDetail: { visible: false, batch: null, page: 1, size: 5, status: '', selected: [] }, bsNewDlg: { visible: false, form: bsBlankNewForm() },
+    bsPage: 1, bsPageSize: 10, bsStatusOptions: ['待确认', '已确认', '已撤回'], bsOperatorOptions: Array.from(new Set(bsSeedBatches().map(b => b.operator).filter(Boolean))), bsDetail: { visible: false, batch: null, page: 1, size: 5, status: '', selected: [] }, bsNewDlg: { visible: false, form: bsBlankNewForm() },
     fjDetailDlg: { visible: false, row: {} }, fjAuditDlg: { visible: false, row: {} },
     fjReview: { visible: false, row: {}, mode: 'pass', reason: '' },
     // 灵活用工 · 用工记录（已合并原「结算管理」）
@@ -18591,14 +18630,14 @@ var VM = new Vue({
     fundRcArrived() { return fundRound((Number(this.fundRechargeDlg.amount) || 0) - this.fundRcFee); },
     // 流水记录页签计数：与列表口径一致（不含「冻结 → 员工」打款转付流水）
     fundFlowVisibleTotal() {
-      return this.fundFlows.filter(r => !isFundSettleOut(r)).length;
+      return this.fundFlows.filter(r => !(isFundSettleOut(r) && !isFundBatchSettle(r))).length;
     },
     fundFlowsFiltered() {
       const q = this.fundFlowQuery;
       const list = this.fundFlows.filter(r => {
-        if (isFundSettleOut(r)) return false;      // 只保留 可用→冻结 / 冻结→可用 / 充值→可用 / 扣手续费，冻结→员工 的打款转付不进列表
+        if (isFundSettleOut(r) && !isFundBatchSettle(r)) return false;      // 只保留 可用→冻结 / 冻结→可用 / 充值→可用 / 扣手续费，冻结→员工 的打款转付不进列表（批量结算扣除为独立业务流水，进列表）
         if (q.kind) {
-          const isLf = r.type === 'freeze' || r.type === 'release' || r.type === 'pay';
+          const isLf = r.type === 'freeze' || r.type === 'release' || r.type === 'pay' || r.type === 'batchrelease';
           if (q.kind === 'lf' && !isLf) return false;
           if (q.kind === 'recharge' && r.type !== 'recharge') return false;
           if (q.kind === 'fee' && r.type !== 'fee') return false;
