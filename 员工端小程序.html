@@ -809,6 +809,16 @@
         #view-scan .scan-f-label { font-size: 14px; font-weight: 700; color: #2A2F36; margin-top: 14px; margin-bottom: 8px; }
         #view-scan .scan-f-input { display: block; width: 100%; box-sizing: border-box; background: #F2F3F5; border: none; border-radius: 8px; padding: 12px 14px; font-size: 14px; color: #2A2F36; outline: none; }
         #view-scan .scan-f-input::placeholder { color: #A6ABB5; }
+        #view-scan .scan-sign-row { display: flex; align-items: center; gap: 10px; margin-top: 2px; background: #F7F8FA; border-radius: 10px; padding: 11px 12px; }
+        #view-scan .scan-sign-txt { flex: 1; font-size: 13px; color: #4A4F58; line-height: 1.5; }
+        #view-scan .scan-sign-btn { flex: none; border: none; background: var(--blue); color: #fff; font-size: 12.5px; font-weight: 700; padding: 7px 16px; border-radius: 8px; cursor: pointer; }
+        #view-scan .scan-sign-btn.done { background: #00B578; cursor: default; }
+        #view-scan #scan-full[hidden] { display: none; }
+        #view-scan .scan-full-card { background: #fff; border-radius: 14px; padding: 52px 20px 44px; text-align: center; box-shadow: 0 3px 12px rgba(31,35,41,.05); margin-top: 36px; }
+        #view-scan .scan-full-ic { width: 64px; height: 64px; margin: 0 auto 18px; border-radius: 50%; background: #FFF3E6; color: #FF9A1F; font-size: 30px; font-weight: 800; display: flex; align-items: center; justify-content: center; }
+        #view-scan .scan-full-t { font-size: 18px; font-weight: 800; color: #2A2F36; }
+        #view-scan .scan-full-d { font-size: 13px; color: #8A909C; line-height: 1.9; margin-top: 10px; }
+        #view-scan .scan-full-btn { margin-top: 24px; border: none; background: var(--blue); color: #fff; font-size: 14px; font-weight: 700; padding: 11px 30px; border-radius: 10px; cursor: pointer; box-shadow: 0 5px 14px rgba(46,107,255,.28); }
         #view-scan .scan-row { display: flex; font-size: 13px; padding: 8px 0; align-items: flex-start; line-height: 1.6; border-bottom: 1px solid var(--line); }
         #view-scan .scan-row:last-child { border-bottom: none; padding-bottom: 0; }
         #view-scan .scan-row span { color: #8A909C; min-width: 72px; flex: none; }
@@ -816,6 +826,7 @@
         #dock-scan .scan-foot { background: rgba(255,255,255,.97); backdrop-filter: blur(10px); border-top: 1px solid var(--line); display: flex; align-items: center; gap: 10px; padding: 9px 14px calc(9px + env(safe-area-inset-bottom)); }
         #dock-scan .scan-foot-btn { flex: 1; height: 48px; border: none; border-radius: 10px; background: var(--blue); color: #fff; font-size: 16px; font-weight: 800; letter-spacing: 2px; box-shadow: 0 5px 14px rgba(46,107,255,.28); cursor: pointer; }
         #dock-scan .scan-foot-btn:active { background: #1F55D8; }
+        #dock-scan .scan-foot-btn:disabled { background: #C9CDD4; box-shadow: none; cursor: not-allowed; }
 
     </style>
 </head>
@@ -1486,32 +1497,50 @@
             </div>
             <div class="scan-demo" id="scan-demo" onclick="toggleScanFull()">🎭 演示：模拟名额已满</div>
             <div class="scan-body">
-                <div class="scan-card scan-top-card">
-                    <div class="scan-title" id="scan-title">武汉得物客服</div>
-                    <div class="scan-amt">
-                        <div class="scan-amt-label">结算金额</div>
-                        <div class="scan-amt-num" id="scan-amt">¥3,700</div>
-                    </div>
-                </div>
-                <div class="scan-card">
-                    <div class="scan-sec-t">身份信息</div>
-                    <div class="scan-id-up">
-                        <div class="scan-id-box" id="scan-id-front" onclick="scanUploadId('front')">
-                            <div class="scan-id-ic"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V4"/><path d="M7 9l5-5 5 5"/><path d="M4 20h16"/></svg></div>
-                            <div class="scan-id-tip">身份证人像面</div>
-                        </div>
-                        <div class="scan-id-box" id="scan-id-back" onclick="scanUploadId('back')">
-                            <div class="scan-id-ic"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V4"/><path d="M7 9l5-5 5 5"/><path d="M4 20h16"/></svg></div>
-                            <div class="scan-id-tip">身份证国徽面</div>
+                <div id="scan-normal">
+                    <div class="scan-card scan-top-card">
+                        <div class="scan-title" id="scan-title">武汉得物客服</div>
+                        <div class="scan-amt">
+                            <div class="scan-amt-label">结算金额</div>
+                            <div class="scan-amt-num" id="scan-amt">¥3,700</div>
                         </div>
                     </div>
-                    <div class="scan-id-note">1.请上传本人的身份证照片<br>2.拍照时请确保身份证边框完整、图像清晰、光线均匀</div>
-                    <div class="scan-f-label">姓名</div>
-                    <input class="scan-f-input" id="scan-id-name" placeholder="姓名" readonly>
-                    <div class="scan-f-label">身份证号码</div>
-                    <input class="scan-f-input" id="scan-id-no" placeholder="身份证号码" readonly>
-                    <div class="scan-f-label">手机号</div>
-                    <input class="scan-f-input" id="scan-id-phone" value="18664349247" readonly>
+                    <div class="scan-card">
+                        <div class="scan-sec-t">身份信息</div>
+                        <div class="scan-id-up">
+                            <div class="scan-id-box" id="scan-id-front" onclick="scanUploadId('front')">
+                                <div class="scan-id-ic"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V4"/><path d="M7 9l5-5 5 5"/><path d="M4 20h16"/></svg></div>
+                                <div class="scan-id-tip">身份证人像面</div>
+                            </div>
+                            <div class="scan-id-box" id="scan-id-back" onclick="scanUploadId('back')">
+                                <div class="scan-id-ic"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V4"/><path d="M7 9l5-5 5 5"/><path d="M4 20h16"/></svg></div>
+                                <div class="scan-id-tip">身份证国徽面</div>
+                            </div>
+                        </div>
+                        <div class="scan-id-note">1.请上传本人的身份证照片<br>2.拍照时请确保身份证边框完整、图像清晰、光线均匀</div>
+                        <div class="scan-f-label">姓名</div>
+                        <input class="scan-f-input" id="scan-id-name" placeholder="姓名" readonly>
+                        <div class="scan-f-label">身份证号码</div>
+                        <input class="scan-f-input" id="scan-id-no" placeholder="身份证号码" readonly>
+                        <div class="scan-f-label">手机号</div>
+                        <input class="scan-f-input" id="scan-id-phone" value="18664349247" readonly>
+                    </div>
+                    <div class="scan-card">
+                        <div class="scan-sec-t">签署协议</div>
+                        <div class="scan-sign-row">
+                            <div class="scan-sign-txt">接单前需阅读并签署《灵工服务协议》，签署后方可确认接单。</div>
+                            <button class="scan-sign-btn" id="scan-sign-btn" onclick="scanSign()">去签署</button>
+                        </div>
+                    </div>
+                </div><!-- /#scan-normal -->
+                <!-- 名额已满：独立提示页 -->
+                <div id="scan-full" hidden>
+                    <div class="scan-full-card">
+                        <div class="scan-full-ic">满</div>
+                        <div class="scan-full-t">名额已满</div>
+                        <div class="scan-full-d">该岗位接单名额已满，无法抢单<br>看看其他岗位吧</div>
+                        <button class="scan-full-btn" onclick="location.hash='#daily'">看看其他岗位</button>
+                    </div>
                 </div>
             </div>
         </div>
@@ -2566,21 +2595,40 @@ function renderScan(key) {
     });
     document.getElementById('scan-id-name').value = '';
     document.getElementById('scan-id-no').value = '';
+    /* 名额已满：切换为独立提示页，隐藏填写内容与底部确认按钮 */
+    document.getElementById('scan-normal').hidden = scanSimFull;
+    document.getElementById('scan-full').hidden = !scanSimFull;
+    document.querySelector('#dock-scan .scan-foot').style.display = scanSimFull ? 'none' : '';
+    updateScanSteps();
 }
 function scanGrab() {
-    if (scanSimFull) { showModal('名额已满', '该岗位接单名额已满，无法抢单，看看其他岗位吧。', '知道了', null, true); return; }
+    /* 扫码接单：实名认证 + 签署协议两步均完成后「确认接单」才可点击，点击即完成抢单并跳转工作台灵工日结列表 */
+    if (scanSimFull) return;   // 名额已满时展示独立提示页，底部按钮已隐藏
+    if (!(scanIdUp.front && scanIdUp.back && agreed)) { toast('请先完成实名认证并签署《灵工服务协议》'); return; }
     curDdKey = scanJobKey;
-    /* 扫码接单：点「确认接单」先引导签署《灵工服务协议》，签署成功后直接完成抢单并跳转工作台灵工日结列表（不再弹抢单提示确认框） */
+    grabKey = scanJobKey;
+    confirmGrab();
+}
+function scanSign() {
+    if (agreed) return;
     showModal('签署灵工服务协议',
         '接单前需阅读并签署《灵工服务协议》，签署后在进行抢单操作。',
         '去签署',
         function () {
             agreed = true; setFlag('zlg_agreed');
             closeModal();
-            grabKey = scanJobKey;
-            confirmGrab();
+            updateScanSteps();
+            toast('签署成功');
         },
         false);
+}
+/* 签署按钮 + 确认接单按钮状态联动（实名认证 + 签署协议两步均完成后才可确认接单） */
+function updateScanSteps() {
+    const s1 = scanIdUp.front && scanIdUp.back, s2 = !!agreed;
+    const sb = document.getElementById('scan-sign-btn');
+    sb.classList.toggle('done', s2);
+    sb.textContent = s2 ? '已签署' : '去签署';
+    document.querySelector('.scan-foot-btn').disabled = !(s1 && s2);
 }
 function toggleScanFull() { scanSimFull = !scanSimFull; renderScan(scanJobKey); }
 /* 身份证上传（演示数据）：正反面均上传后自动识别并回填姓名与身份证号码 */
@@ -2595,6 +2643,7 @@ function scanUploadId(side) {
         document.getElementById('scan-id-no').value = '420102********1234';
         toast('识别成功，已完成实名');
     }
+    updateScanSteps();
 }
 
 /* ============================================================
