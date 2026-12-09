@@ -1931,6 +1931,9 @@
     .tax-idcard { font-size: 12px; color: var(--ad-text-1); font-variant-numeric: tabular-nums; letter-spacing: .3px; white-space: nowrap; }
     /* ===== 灵活用工 · 批量结算 ===== */
     #batchSettlePage .bottom-bar { margin-top: 12px; }
+    .bs-detail-filter { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 10px; }
+    .bs-detail-filter .fl { display: flex; align-items: center; gap: 8px; }
+    .bs-detail-filter .k { font-size: 12px; color: var(--ad-text-2); }
     .bs-foot-tip { margin-top: 10px; font-size: 12px; color: var(--ad-error-text); line-height: 1.6; }
     .bs-ratio { font-weight: 600; font-size: 13px; color: var(--ad-text-1); font-variant-numeric: tabular-nums; }
     #batchSettlePage .bs-del, .el-dialog .bs-del { color: var(--ad-error-text); }
@@ -5799,6 +5802,7 @@
       <el-table-column label="用工单位" min-width="200" show-overflow-tooltip prop="client"></el-table-column>
       <el-table-column label="岗位" min-width="96" prop="job"></el-table-column>
       <el-table-column label="确认数/总人数" min-width="112" align="center"><template slot-scope="{ row }"><b class="bs-ratio">{{ bsBatchConfirmedCount(row) }}/{{ row.rows.length }}</b></template></el-table-column>
+      <el-table-column label="状态" min-width="82" align="center"><template slot-scope="{ row }"><span class="wr-tag" :class="bsBatchStatusCls(row)">{{ row.status }}</span></template></el-table-column>
       <el-table-column label="结算总金额" min-width="112" align="right"><template slot-scope="{ row }"><span class="wr-price">{{ fjMoney(bsBatchAmount(row)) }}</span></template></el-table-column>
       <el-table-column label="二维码" width="76" align="center">
         <template slot-scope="{ row }">
@@ -5808,12 +5812,14 @@
           </el-popover>
         </template>
       </el-table-column>
+      <el-table-column label="启用" width="66" align="center">
+        <template slot-scope="{ row }"><el-switch :value="row.on !== false" @change="bsToggleOn(row, $event)"></el-switch></template>
+      </el-table-column>
       <el-table-column label="操作人" min-width="90" align="center"><template slot-scope="{ row }"><span class="wr-sub">{{ row.operator || '—' }}</span></template></el-table-column>
       <el-table-column label="操作时间" min-width="150"><template slot-scope="{ row }"><span class="wr-sub">{{ row.uploadedAt }}</span></template></el-table-column>
-      <el-table-column label="操作" min-width="120" align="center">
+      <el-table-column label="操作" min-width="72" align="center">
         <template slot-scope="{ row }">
           <el-button type="text" size="mini" @click="bsOpenDetail(row)">详情</el-button>
-          <el-button type="text" size="mini" class="bs-del" @click="bsDeleteBatch(row)">删除</el-button>
         </template>
       </el-table-column>
     </el-table>
@@ -5826,16 +5832,29 @@
 <!-- 批量结算 · 员工明细弹框：只读查看，底部仅「确认」一个按钮 -->
 <el-dialog title="批量结算明细" :visible.sync="bsDetail.visible" width="860px" append-to-body :close-on-click-modal="false">
   <template v-if="bsDetail.batch && bsDetail.batch.id">
-    <el-table ref="bsDetailTable" :data="bsDetailRows" border stripe size="mini" row-key="phone" style="width:100%">
-      <el-table-column label="员工姓名" min-width="92"><template slot-scope="{ row }"><span class="wr-name">{{ row.name }}</span></template></el-table-column>
-      <el-table-column label="手机号" min-width="120"><template slot-scope="{ row }"><span class="wr-sub">{{ row.phone }}</span></template></el-table-column>
-      <el-table-column label="身份证号" min-width="172"><template slot-scope="{ row }"><span class="tax-idcard">{{ row.idcard }}</span></template></el-table-column>
-      <el-table-column label="结算金额" min-width="104" align="right"><template slot-scope="{ row }"><span class="wr-price" :class="{ 'fund-money': true, out: !row.matched }">{{ fjMoney(row.amount) }}</span></template></el-table-column>
-      <el-table-column label="确认状态" min-width="92" align="center"><template slot-scope="{ row }"><span class="wr-tag" :class="bsEmpStatusCls(row)">{{ bsEmpStatusText(row) }}</span></template></el-table-column>
-      <el-table-column label="确认时间" min-width="150"><template slot-scope="{ row }"><span class="wr-sub">{{ row.confirmedAt || '—' }}</span></template></el-table-column>
+    <div class="bs-detail-filter">
+      <div class="fl">
+        <span class="k">确认状态</span>
+        <el-select v-model="bsDetail.status" size="mini" style="width:130px" @change="bsDetailStatusChange">
+          <el-option label="全部" value=""></el-option>
+          <el-option v-for="s in bsStatusOptions" :key="s" :label="s" :value="s"></el-option>
+        </el-select>
+      </div>
+      <el-button size="small" :disabled="!(bsDetail.selected && bsDetail.selected.length)" @click="bsDetailWithdrawSelected">批量撤回</el-button>
+    </div>
+    <el-table ref="bsDetailTable" :data="bsDetailRows" border stripe size="mini" row-key="phone" style="width:100%" @selection-change="bsDetailSelChange">
+      <el-table-column type="selection" width="40" :selectable="bsDetailRowSelectable" :reserve-selection="true"></el-table-column>      <el-table-column label="员工姓名" min-width="82"><template slot-scope="{ row }"><span class="wr-name">{{ row.name }}</span></template></el-table-column>
+      <el-table-column label="手机号" min-width="104"><template slot-scope="{ row }"><span class="wr-sub">{{ row.phone }}</span></template></el-table-column>
+      <el-table-column label="身份证号" min-width="150"><template slot-scope="{ row }"><span class="tax-idcard">{{ row.idcard }}</span></template></el-table-column>
+      <el-table-column label="结算金额" min-width="88" align="right"><template slot-scope="{ row }"><span class="wr-price" :class="{ 'fund-money': true, out: !row.matched }">{{ fjMoney(row.amount) }}</span></template></el-table-column>
+      <el-table-column label="确认状态" min-width="76" align="center"><template slot-scope="{ row }"><span class="wr-tag" :class="bsEmpStatusCls(row)">{{ bsEmpStatusText(row) }}</span></template></el-table-column>
+      <el-table-column label="操作时间" min-width="132"><template slot-scope="{ row }"><span class="wr-sub">{{ row.confirmedAt || '—' }}</span></template></el-table-column>
+      <el-table-column label="操作" width="66" align="center">
+        <template slot-scope="{ row }"><el-button type="text" size="mini" :disabled="row.status !== '待确认'" @click="bsDetailWithdraw(row)">撤回</el-button></template>
+      </el-table-column>
     </el-table>
     <div class="bottom-bar">
-      <el-pagination class="list-pager" background layout="total, sizes, prev, pager, next, jumper" :total="bsDetail.batch.rows.length" :page-size.sync="bsDetail.size" :current-page.sync="bsDetail.page" :page-sizes="[5, 10, 20]" @size-change="bsDetail.size = $event; bsDetail.page = 1"></el-pagination>
+      <el-pagination class="list-pager" background layout="total, sizes, prev, pager, next, jumper" :total="bsDetailFiltered.length" :page-size.sync="bsDetail.size" :current-page.sync="bsDetail.page" :page-sizes="[5, 10, 20]" @size-change="bsDetail.size = $event; bsDetail.page = 1"></el-pagination>
     </div>
   </template>
   <span slot="footer">
@@ -9757,7 +9776,7 @@ function bsBuildBatch(client, job, idxs, uploadedAt, confirmed) {
     const s = BS_DEMO_POOL[i];
     return { name: s[0], phone: s[1], idcard: s[2], job: s[3], amount: s[4], matched: true, status: confirmed ? '已确认' : '待确认', confirmedAt: confirmed || '' };
   });
-  return { id: bsNextBatchId(), client: client, job: job, uploadedAt: uploadedAt, operator: '朱轩均', status: confirmed ? '已确认' : '待确认', rows: rows };
+  return { id: bsNextBatchId(), client: client, job: job, uploadedAt: uploadedAt, operator: '朱轩均', status: confirmed ? '已确认' : '待确认', on: true, rows: rows };
 }
 function bsSeedBatches() {
   return [
@@ -9773,8 +9792,10 @@ function bsBatchAmount(b) { return fundRound(((b && b.rows) || []).reduce((s, r)
 function bsBatchConfirmedAmount(b) { return fundRound(((b && b.rows) || []).filter(r => r.status === '已确认').reduce((s, r) => s + Number(r.amount || 0), 0)); }
 function bsBatchConfirmedCount(b) { return ((b && b.rows) || []).filter(r => r.status === '已确认').length; }
 function bsBatchPendingRows(b) { return ((b && b.rows) || []).filter(r => r.matched && r.status !== '已确认'); }
-function bsEmpStatusText(row) { return !row.matched ? '未匹配' : (row.status === '已确认' ? '已确认' : '待确认'); }
-function bsEmpStatusCls(row) { return !row.matched ? 'fail' : (row.status === '已确认' ? 'pass' : 'wait'); }
+function bsEmpStatusText(row) { return row.status === '已撤回' ? '已撤回' : (!row.matched ? '未匹配' : (row.status === '已确认' ? '已确认' : '待确认')); }
+function bsEmpStatusCls(row) { return row.status === '已撤回' ? 'cancel' : (!row.matched ? 'fail' : (row.status === '已确认' ? 'pass' : 'wait')); }
+// 批次状态标签配色：待确认 wait / 已确认 pass / 已撤回 cancel
+function bsBatchStatusCls(b) { return b.status === '已确认' ? 'pass' : (b.status === '已撤回' ? 'cancel' : 'wait'); }
 // 附件名哈希：让不同文件解析出不同的演示明细（金额来自「附件内金额之和」）
 function bsFileHash(name) {
   let h = 7;
@@ -9839,7 +9860,7 @@ function bsSubmitNew() {
   const newId = bsNextBatchId();
   const batch = {
     id: newId,
-    client: fm.client, job: fm.job, uploadedAt: now, operator: fjOperator(), status: '待确认',
+    client: fm.client, job: fm.job, uploadedAt: now, operator: fjOperator(), status: '待确认', on: true,
     rows: parsed.rows.map(r => Object.assign({}, r)),
   };
   VM.bsBatches.unshift(batch);
@@ -9850,17 +9871,48 @@ function bsSubmitNew() {
 function bsSearch() { VM.bsQuery = Object.assign({}, VM.bsFilter, { range: (VM.bsFilter.range || []).slice() }); VM.bsPage = 1; }
 function bsReset() { VM.bsFilter = bsBlankFilter(); VM.bsQuery = bsBlankFilter(); VM.bsPage = 1; }
 function bsOpenDetail(b) {
-  VM.bsDetail = { visible: true, batch: b, page: 1, size: 5 };
+  VM.bsDetail = { visible: true, batch: b, page: 1, size: 5, status: '', selected: [] };
 }
 // 列表内删除整个批次（二次确认）
 function bsDeleteBatch(b) {
-  VM.$confirm('确定删除批次 ' + b.id + '（' + (b.client || '') + ' · ' + b.job + '，共 ' + b.rows.length + ' 人）？删除后该批次记录不可恢复。', '删除批次', {
-    confirmButtonText: '删除', cancelButtonText: '取消', type: 'warning', confirmButtonClass: 'el-button--danger',
+  const i = VM.bsBatches.findIndex(x => x.id === b.id);
+  if (i >= 0) VM.bsBatches.splice(i, 1);
+  if (VM.bsPage > 1 && (VM.bsPage - 1) * VM.bsPageSize >= VM.bsFiltered.length) VM.bsPage = 1;
+}
+// ===== 批量结算：启用开关 / 详情内撤回（仅待确认可撤回，已确认不可） =====
+function bsToggleOn(row, v) { row.on = v !== false; showToast('批次 ' + row.id + (row.on ? ' 已启用' : ' 已停用')); }
+function bsDetailStatusChange() { VM.bsDetail.page = 1; VM.bsDetail.selected = []; if (VM.$refs.bsDetailTable) VM.$refs.bsDetailTable.clearSelection(); }
+function bsDetailRowSelectable(row) { return row.status === '待确认'; }
+function bsDetailSelChange(sel) { VM.bsDetail.selected = sel || []; }
+// 全部员工行都撤回后，批次状态同步为「已撤回」；否则保持待确认
+function bsRefreshBatchStatus(b) {
+  const rows = (b && b.rows) || [];
+  if (rows.length && rows.every(r => r.status === '已撤回')) b.status = '已撤回';
+  else if (b.status === '已撤回') b.status = '待确认';
+}
+function bsWithdrawRow(b, row) { row.status = '已撤回'; row.confirmedAt = ''; bsRefreshBatchStatus(b); }
+function bsDetailWithdraw(row) {
+  const d = VM.bsDetail;
+  if (row.status === '已确认') { VM.$message.warning('已确认的记录不可撤回'); return; }
+  if (row.status === '已撤回') { VM.$message.warning('该记录已撤回'); return; }
+  VM.$confirm('确定撤回员工「' + row.name + '」（' + row.phone + '）的结算记录？撤回后该员工不可再确认，将退回相应金额 ' + fjMoney(row.amount) + '。', '撤回记录', {
+    confirmButtonText: '撤回', cancelButtonText: '取消', type: 'warning',
   }).then(() => {
-    const i = VM.bsBatches.findIndex(x => x.id === b.id);
-    if (i >= 0) VM.bsBatches.splice(i, 1);
-    if (VM.bsPage > 1 && (VM.bsPage - 1) * VM.bsPageSize >= VM.bsFiltered.length) VM.bsPage = 1;
-    showToast('已删除批次 ' + b.id);
+    bsWithdrawRow(d.batch, row);
+    showToast('已撤回 ' + row.name + ' 的结算记录');
+  }).catch(() => {});
+}
+function bsDetailWithdrawSelected() {
+  const d = VM.bsDetail;
+  const list = (d.selected || []).filter(r => r.status === '待确认');
+  if (!list.length) { VM.$message.warning('所选记录均已确认或已撤回，不可撤回'); return; }
+  VM.$confirm('确定撤回所选 ' + list.length + ' 条结算记录？撤回后员工不可再确认，将退回相应金额合计 ' + fjMoney(list.reduce((a, r) => a + (Number(r.amount) || 0), 0)) + '。', '批量撤回', {
+    confirmButtonText: '撤回', cancelButtonText: '取消', type: 'warning',
+  }).then(() => {
+    list.forEach(r => bsWithdrawRow(d.batch, r));
+    if (VM.$refs.bsDetailTable) VM.$refs.bsDetailTable.clearSelection();
+    d.selected = [];
+    showToast('已撤回 ' + list.length + ' 条结算记录');
   }).catch(() => {});
 }
 function fundTabChange() { VM.fundRechargePage = 1; VM.fundFlowPage = 1; }
@@ -17225,7 +17277,7 @@ const FN_BRIDGE = {
   fundTabChange, fundSearch, fundReset, fundExport, openFundRechargeDlg, fundRcStatusCls, fundRcNote, fundSubmitRecharge, fundContinuePay, fundCancelPay, fundFlowKindLabel, fundFlowKindCls, fundFlowNoteText, fundFlowStateLabel, fundFlowStateCls, fundFlowRoute, openFundFlowDetail, fundFlowChainTitle,
   fundFlowParty, fundFlowPayAccount, fundFlowAmountSign, fundFlowAmountCls, fundFlowSettleNote,
   taxRecordSearch, taxRecordReset, taxRecordExport, taxRecordPageChange, taxRecordSelectable, taxDeltaText, taxDeltaCls, taxTaxableIncome, taxDueOf,
-  bsDownloadTemplate, bsNewBatch, bsPickFile, bsSubmitNew, bsJobChange, bsQr, bsSearch, bsReset, bsOpenDetail, bsDeleteBatch, bsBatchAmount, bsBatchConfirmedAmount, bsBatchConfirmedCount, bsBatchPendingRows, bsEmpStatusText, bsEmpStatusCls,
+  bsDownloadTemplate, bsNewBatch, bsPickFile, bsSubmitNew, bsJobChange, bsQr, bsSearch, bsReset, bsOpenDetail, bsDeleteBatch, bsBatchAmount, bsBatchConfirmedAmount, bsBatchConfirmedCount, bsBatchPendingRows, bsEmpStatusText, bsEmpStatusCls, bsBatchStatusCls, bsToggleOn, bsDetailStatusChange, bsDetailRowSelectable, bsDetailSelChange, bsDetailWithdraw, bsDetailWithdrawSelected,
   invSearch, invReset, invOnSelect, invClearSelect, invOpenApply, invSubmitApply, invOpenRecordDetail, invTypeLabel, invTypeCls, invStatusCls, invRowSelectable,
   ivmSearch, ivmReset, ivmOpenDetail, ivmOpenPreview, ivmPreviewStep, ivmRevoke, ivmExport, ivmRateText, ivmStatusCls, ivmOpenInfoDlg, ivmSaveInfo, ivmDeleteInfo,
   qzOpenPreview, qzPreviewStep, qzCertSvg, qzCertSeed,
@@ -17937,7 +17989,7 @@ var VM = new Vue({
     taxRecordPage: 1, taxRecordPageSize: 10,
     // 灵活用工 · 批量结算（演示批次）
     bsBatches: bsSeedBatches(), bsFilter: bsBlankFilter(), bsQuery: bsBlankFilter(),
-    bsPage: 1, bsPageSize: 10, bsDetail: { visible: false, batch: null, page: 1, size: 5 }, bsNewDlg: { visible: false, form: bsBlankNewForm() },
+    bsPage: 1, bsPageSize: 10, bsStatusOptions: ['待确认', '已确认', '已撤回'], bsDetail: { visible: false, batch: null, page: 1, size: 5, status: '', selected: [] }, bsNewDlg: { visible: false, form: bsBlankNewForm() },
     fjDetailDlg: { visible: false, row: {} }, fjAuditDlg: { visible: false, row: {} },
     fjReview: { visible: false, row: {}, mode: 'pass', reason: '' },
     // 灵活用工 · 用工记录（已合并原「结算管理」）
@@ -18494,9 +18546,15 @@ var VM = new Vue({
     },
     bsDetailRows() {
       const d = this.bsDetail || {};
-      const rows = (d.batch && d.batch.rows) || [];
+      const rows = this.bsDetailFiltered;
       const s = ((d.page || 1) - 1) * (d.size || 5);
       return rows.slice(s, s + (d.size || 5));
+    },
+    bsDetailFiltered() {
+      const d = this.bsDetail || {};
+      const st = d.status || '';
+      const rows = (d.batch && d.batch.rows) || [];
+      return st ? rows.filter(r => bsEmpStatusText(r) === st) : rows.slice();
     },
     bsNewPreview() {
       const fm = (this.bsNewDlg && this.bsNewDlg.form) || {};
