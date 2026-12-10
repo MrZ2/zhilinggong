@@ -1840,24 +1840,11 @@
     .inv-stat-v { margin-top: 3px; font-size: 22px; font-weight: 600; color: var(--ad-text-1); line-height: 1.2; font-variant-numeric: tabular-nums; }
     .inv-stat-v.ok { color: var(--ad-success-text); }
     .inv-sel-tip { font-size: 12px; color: var(--ad-text-3); }
-    /* 底部两个口径按钮：勾完明细后点金额直接开票 */
-    .inv-cart { display: flex; align-items: stretch; gap: 10px; }
-    .inv-cart-btn { display: flex; align-items: center; gap: 10px; padding: 6px 14px; border: 1.5px solid var(--ad-primary-border); border-radius: 8px; background: #fff; cursor: pointer; transition: all .15s; text-align: left; }
-    .inv-cart-btn:hover { border-color: var(--ad-primary); background: var(--ad-primary-bg); }
-    .inv-cart-btn .icb-t { display: flex; flex-direction: column; line-height: 1.3; font-size: 13px; font-weight: 600; color: var(--ad-text-1); }
-    .inv-cart-btn .icb-t i { font-style: normal; font-size: 11px; font-weight: 400; color: var(--ad-text-3); }
-    .inv-cart-btn .icb-v { font-size: 16px; font-weight: 700; color: var(--ad-error); font-variant-numeric: tabular-nums; }
-    .inv-cart-btn.dis,
-    .inv-cart-btn.dis:hover { border-color: var(--ad-border-secondary); background: var(--ad-fill); cursor: not-allowed; }
-    .inv-cart-btn.dis .icb-t, .inv-cart-btn.dis .icb-t i, .inv-cart-btn.dis .icb-v { color: var(--ad-text-4); }
-    /* 弹框内只读回显发票类型 */
-    .inv-type-readonly { display: flex; align-items: baseline; gap: 12px; padding: 10px 14px; border: 1px solid var(--ad-primary-border); border-radius: 8px; background: var(--ad-primary-bg); }
-    .inv-type-readonly b { font-size: 14px; color: var(--ad-primary); }
-    .inv-type-readonly span { font-size: 12px; color: var(--ad-text-2); }
-    /* 底部：已选笔数 + 两个票种金额按钮 */
-    .inv-foot { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; }
+    /* 底部提交模块：吸底固定，滚动时始终可见 */
+    .inv-submit-bar { position: sticky; bottom: 0; z-index: 10; display: flex; align-items: center; gap: 14px; flex-wrap: wrap; margin: 12px -16px -12px; padding: 10px 16px; background: #fff; border-top: 1px solid var(--ad-border-secondary); box-shadow: 0 -2px 10px rgba(0,0,0,.05); }
     .inv-foot-tip { font-size: 13px; color: var(--ad-text-2); }
     .inv-foot-tip b { font-weight: 600; color: var(--ad-text-1); font-variant-numeric: tabular-nums; }
+    .inv-foot-tip b.amt { color: var(--ad-error); }
     /* 费用类型标签 */
     .inv-type { display: inline-block; padding: 1px 8px; border-radius: 10px; font-size: 11px; line-height: 16px; white-space: nowrap; }
     .inv-type.commission { color: #1677ff; background: #e6f4ff; border: 1px solid #bae0ff; }
@@ -1867,16 +1854,9 @@
     .inv-apply-sum .k { font-size: 12px; color: var(--ad-text-3); margin-right: 8px; }
     .inv-apply-sum b { font-size: 17px; font-weight: 700; font-variant-numeric: tabular-nums; color: var(--ad-text-1); }
     .inv-apply-sum b.amt { color: var(--ad-error); }
-    .inv-sec-t { display: flex; align-items: center; gap: 8px; margin: 16px 0 10px; font-size: 13px; font-weight: 600; color: var(--ad-text-1); }
-    .inv-sec-tip { font-size: 11px; font-weight: 400; color: var(--ad-text-3); }
-    .inv-breakdown { padding: 10px 16px; border: 1px solid var(--ad-border-secondary); border-radius: 8px; }
-    .ib-row { display: flex; align-items: baseline; justify-content: space-between; font-size: 13px; line-height: 2; color: var(--ad-text-2); }
-    .ib-row b { font-weight: 600; color: var(--ad-text-1); font-variant-numeric: tabular-nums; }
-    .ib-row.total { margin-top: 4px; padding-top: 6px; border-top: 1px dashed var(--ad-border-secondary); }
-    .ib-row.total b.amt { font-size: 16px; color: var(--ad-error); }
-    .inv-rec-head { padding-bottom: 12px; margin-bottom: 12px; border-bottom: 1px solid var(--ad-border-secondary); }
-    .inv-rec-head .l1 { font-size: 15px; font-weight: 600; color: var(--ad-text-1); font-variant-numeric: tabular-nums; }
-    .inv-rec-head .l2 { display: flex; align-items: center; gap: 10px; margin-top: 6px; font-size: 12px; color: var(--ad-text-3); }
+    /* 申请开票弹框：抬头选择下方的新增引导 */
+    .inv-title-add { margin-top: 4px; font-size: 12px; color: var(--ad-text-3); line-height: 1.4; }
+    .inv-title-add .el-button { padding: 0; font-size: 12px; }
     /* ===== 系统管理：发票管理 ===== */
     .ivm-head { display: flex; align-items: center; justify-content: space-between; margin: 4px 0 12px; }
     .ivm-head-t { font-size: 15px; font-weight: 600; color: var(--ad-text-1); }
@@ -1890,14 +1870,15 @@
     .ivm-ops .el-button { padding: 0; font-size: 12px; }
     .ivm-ops .el-button + .el-button { margin-left: 0; }
     .ivm-ops .ivm-danger { color: var(--ad-error); }
-    .ivm-kv { display: grid; grid-template-columns: 1fr 1fr; gap: 14px 20px; }
+    .ivm-kv { display: grid; grid-template-columns: 1fr 1fr; gap: 14px 24px; padding: 14px 16px; border: 1px solid var(--ad-border-secondary); border-radius: 8px; background: var(--ad-fill-alt, #fafbfc); }
     .ivm-kv .k { margin-bottom: 4px; font-size: 12px; color: var(--ad-text-3); }
     .ivm-kv .v { font-size: 13px; color: var(--ad-text-1); word-break: break-all; line-height: 1.6; }
     .ivm-kv .v.num { font-variant-numeric: tabular-nums; }
     .ivm-kv-full { grid-column: 1 / -1; }
     .ivm-dw-sec { margin-top: 20px; }
-    .ivm-dw-sec-t { margin-bottom: 10px; font-size: 13px; font-weight: 600; color: var(--ad-text-1); }
-    .ivm-dw-foot { margin-top: 24px; padding-top: 16px; border-top: 1px solid var(--ad-border-secondary); }
+    .ivm-dw-sec-t { display: flex; align-items: center; gap: 8px; margin-bottom: 10px; font-size: 13px; font-weight: 600; color: var(--ad-text-1); }
+    .ivm-dw-sec-t::before { content: ''; width: 3px; height: 14px; border-radius: 2px; background: var(--ad-primary); }
+    .ivm-dw-foot { display: flex; justify-content: flex-end; margin-top: 24px; padding-top: 16px; border-top: 1px solid var(--ad-border-secondary); }
     .ivm-qual { display: flex; flex-wrap: wrap; gap: 8px; }
     .ivm-qual img { width: 52px; height: 52px; object-fit: cover; border-radius: 4px; border: 1px solid var(--ad-border-secondary); cursor: zoom-in; }
     .ivm-prev { display: flex; align-items: center; justify-content: center; }
@@ -5946,8 +5927,10 @@
       </el-form>
 
       <div class="ivm-head">
-        <div class="ivm-head-t">开票记录</div>
-        <el-button size="small" icon="el-icon-download" @click="ivmExport">导出</el-button>
+        <div>
+          <el-button size="small" type="primary" icon="el-icon-tickets" @click="fundOpenInvoice">申请开票</el-button>
+          <el-button size="small" icon="el-icon-download" @click="ivmExport">导出</el-button>
+        </div>
       </div>
 
       <el-table :data="ivmRecordPaged" border stripe size="mini" row-key="id" empty-text="没有符合条件的开票记录" style="width:100%">
@@ -6044,27 +6027,33 @@
 <el-drawer :visible.sync="ivmDetail.visible" size="560px" custom-class="wr-dw" append-to-body>
   <div slot="title" class="wr-dw-title">开票详情</div>
   <template v-if="ivmDetail.row.id">
-    <div class="ivm-dw-sec">
-      <div class="ivm-dw-sec-t">抬头信息</div>
-      <div class="ivm-kv">
-        <div><div class="k">抬头名称</div><div class="v">{{ ivmDetail.row.title || '—' }}</div></div>
-        <div><div class="k">税号</div><div class="v">{{ ivmDetail.row.taxNo || '—' }}</div></div>
-        <div class="ivm-kv-full"><div class="k">单位地址</div><div class="v">{{ ivmDetail.row.addr || '—' }}</div></div>
-        <div><div class="k">开户银行</div><div class="v">{{ ivmDetail.row.bank || '—' }}</div></div>
-        <div><div class="k">银行账号</div><div class="v num">{{ ivmDetail.row.account || '—' }}</div></div>
+    <div class="wr-dw-hero">
+      <div class="l1">{{ ivmDetail.row.title || '—' }}
+        <span class="wr-tag" :class="ivmStatusCls(ivmDetail.row.status)">{{ ivmDetail.row.status }}</span>
+        <span class="l1-sub">{{ ivmDetail.row.id }}</span>
+      </div>
+      <div class="l2">{{ ivmDetail.row.platform || '—' }} · 提交时间 {{ ivmDetail.row.created || '—' }}</div>
+      <div class="l3">
+        <div><span>开票金额</span> <b>{{ fjMoney(ivmDetail.row.amount) }}</b></div>
       </div>
     </div>
     <div class="ivm-dw-sec">
-      <div class="ivm-dw-sec-t">开票信息</div>
+      <div class="ivm-dw-sec-t">抬头信息</div>
       <div class="ivm-kv">
-        <div><div class="k">互联网平台</div><div class="v">{{ ivmDetail.row.platform || '—' }}</div></div>
-        <div><div class="k">开票金额</div><div class="v num">{{ fjMoney(ivmDetail.row.amount) }}</div></div>
-        <div><div class="k">电子邮箱</div><div class="v">{{ ivmDetail.row.email || '—' }}</div></div>
+        <div><div class="k">税号</div><div class="v">{{ ivmDetail.row.taxNo || '—' }}</div></div>
         <div><div class="k">联系方式</div><div class="v">{{ ivmDetail.row.phone || '—' }}</div></div>
+        <div class="ivm-kv-full"><div class="k">单位地址</div><div class="v">{{ ivmDetail.row.addr || '—' }}</div></div>
+        <div><div class="k">开户银行</div><div class="v">{{ ivmDetail.row.bank || '—' }}</div></div>
+        <div><div class="k">银行账号</div><div class="v num">{{ ivmDetail.row.account || '—' }}</div></div>
+        <div class="ivm-kv-full"><div class="k">电子邮箱</div><div class="v">{{ ivmDetail.row.email || '—' }}</div></div>
+      </div>
+    </div>
+    <div class="ivm-dw-sec">
+      <div class="ivm-dw-sec-t">审核信息</div>
+      <div class="ivm-kv">
         <div><div class="k">审核状态</div><div class="v"><span class="wr-tag" :class="ivmStatusCls(ivmDetail.row.status)">{{ ivmDetail.row.status }}</span></div></div>
-        <div><div class="k">审核时间</div><div class="v">{{ ivmDetail.row.auditedAt || '—' }}</div></div>
-        <div><div class="k">提交时间</div><div class="v">{{ ivmDetail.row.created || '—' }}</div></div>
         <div><div class="k">审核人</div><div class="v">{{ ivmDetail.row.auditor || '—' }}</div></div>
+        <div><div class="k">审核时间</div><div class="v">{{ ivmDetail.row.auditedAt || '—' }}</div></div>
         <div v-if="ivmDetail.row.reject" class="ivm-kv-full"><div class="k">驳回原因</div><div class="v ivm-reject">{{ ivmDetail.row.reject }}</div></div>
       </div>
     </div>
@@ -6110,176 +6099,35 @@
   </span>
 </el-dialog>
 
-<!-- ===== 财务管理 · 申请开票 ===== -->
-<div class="page-body" id="invoicePage" v-if="currentPage === 'invoice'">
-  <!-- 顶部统计 -->
-  <div class="inv-stats">
-    <div class="inv-stat">
-      <div class="inv-stat-ic blue"><i class="el-icon-document"></i></div>
-      <div><div class="inv-stat-k">可开票笔数</div><div class="inv-stat-v">{{ invBillableRows.length }}</div></div>
-    </div>
-    <div class="inv-stat">
-      <div class="inv-stat-ic orange"><i class="el-icon-coin"></i></div>
-      <div><div class="inv-stat-k">可开票金额（元）</div><div class="inv-stat-v">{{ fjMoney(invBillableTotal) }}</div></div>
-    </div>
-    <div class="inv-stat">
-      <div class="inv-stat-ic green"><i class="el-icon-s-claim"></i></div>
-      <div><div class="inv-stat-k">已申请笔数</div><div class="inv-stat-v ok">{{ invAppliedCount }}</div></div>
-    </div>
-  </div>
-
-  <!-- 页签：可开票明细 / 开票记录 -->
-  <div class="card wr-card">
-    <el-tabs v-model="invTab" class="wr-tabs">
-      <el-tab-pane :label="'可开票明细' + (invBillableRows.length ? '（' + invBillableRows.length + '）' : '')" name="billable"></el-tab-pane>
-      <el-tab-pane :label="'开票记录' + (invRecords.length ? '（' + invRecords.length + '）' : '')" name="record"></el-tab-pane>
-    </el-tabs>
-
-    <!-- ===== 可开票明细 ===== -->
-    <template v-if="invTab === 'billable'">
-      <el-form :model="invFilter" class="wr-filter search-form" size="small" label-width="76px" @submit.native.prevent>
-        <el-row :gutter="12">
-          <el-col :span="6"><el-form-item label="费用类型"><el-select v-model="invFilter.type" placeholder="全部" clearable><el-option v-for="t in invTypes" :key="t.value" :label="t.label" :value="t.value"></el-option></el-select></el-form-item></el-col>
-          <el-col :span="6"><el-form-item label="结算月份"><el-date-picker v-model="invFilter.month" type="month" value-format="yyyy-MM" placeholder="全部"></el-date-picker></el-form-item></el-col>
-          <el-col :span="6"><el-form-item label="开票状态"><el-select v-model="invFilter.status" placeholder="全部" clearable><el-option label="待申请" value="待申请"></el-option><el-option label="申请中" value="申请中"></el-option><el-option label="已开票" value="已开票"></el-option></el-select></el-form-item></el-col>
-          <el-col :span="6"><el-form-item label="备注"><el-input v-model="invFilter.note" placeholder="请输入备注关键词" clearable @keyup.enter.native="invSearch"></el-input></el-form-item></el-col>
-        </el-row>
-      </el-form>
-
-      <div class="fund-toolbar">
-        <div class="right">
-          <el-button size="small" type="primary" @click="invSearch">查询</el-button>
-          <el-button size="small" @click="invReset">重置</el-button>
-        </div>
-      </div>
-
-      <el-table ref="invTable" :data="invBillablePaged" border stripe size="mini" row-key="id" empty-text="没有符合条件的可开票明细" style="width:100%" @selection-change="invOnSelect">
-        <el-table-column type="selection" width="42" align="center" fixed="left" :selectable="invRowSelectable" :select-on-indeterminate="false"></el-table-column>
-        <el-table-column label="ID" min-width="120"><template slot-scope="{ row }"><span class="fund-no">{{ row.id }}</span></template></el-table-column>
-        <el-table-column label="费用类型" min-width="90" align="center">
-          <template slot-scope="{ row }"><span class="inv-type" :class="invTypeCls(row.type)">{{ invTypeLabel(row.type) }}</span></template>
-        </el-table-column>
-        <el-table-column label="结算月份" min-width="90" align="center" prop="month"></el-table-column>
-        <el-table-column label="佣金" min-width="100" align="right">
-          <template slot-scope="{ row }"><span class="wr-price">{{ fjMoney(row.commission) }}</span></template>
-        </el-table-column>
-        <el-table-column label="平台服务费" min-width="110" align="right">
-          <template slot-scope="{ row }"><span class="wr-price">{{ fjMoney(row.serviceFee) }}</span></template>
-        </el-table-column>
-        <el-table-column label="可开票金额" min-width="110" align="right">
-          <template slot-scope="{ row }"><span class="wr-price">{{ fjMoney(row.amount) }}</span></template>
-        </el-table-column>
-        <el-table-column label="备注" min-width="240" show-overflow-tooltip>
-          <template slot-scope="{ row }"><span class="fund-note">{{ row.note || '—' }}</span></template>
-        </el-table-column>
-        <el-table-column label="发放时间" min-width="140">
-          <template slot-scope="{ row }">
-            <div class="wr-time"><b>{{ wrDatePart(row.payAt) }}</b><span>{{ wrTimePart(row.payAt) }}</span></div>
-          </template>
-        </el-table-column>
-        <el-table-column label="开票状态" min-width="90" align="center">
-          <template slot-scope="{ row }"><span class="wr-tag" :class="invStatusCls(row.status)">{{ row.status }}</span></template>
-        </el-table-column>
-      </el-table>
-      <div class="bottom-bar">
-        <div class="inv-foot">
-          <span class="inv-foot-tip">已选 <b>{{ invSelected.length }}</b> 笔，选择开票类型后提交</span>
-          <div class="inv-cart">
-            <button type="button" class="inv-cart-btn" :class="{ dis: !invCanFull }" :disabled="!invCanFull" @click="invOpenApply('full')">
-              <span class="icb-t">全额专票<i>佣金 + 服务费</i></span>
-              <span class="icb-v">{{ fjMoney(invFullAmount) }}</span>
-            </button>
-            <button type="button" class="inv-cart-btn" :class="{ dis: !invCanService }" :disabled="!invCanService" @click="invOpenApply('service')">
-              <span class="icb-t">服务费发票<i>仅平台服务费</i></span>
-              <span class="icb-v">{{ fjMoney(invServiceFeeAmount) }}</span>
-            </button>
-          </div>
-        </div>
-        <el-pagination class="list-pager" background layout="total, sizes, prev, pager, next, jumper" :total="invBillableFiltered.length" :page-size.sync="invPageSize" :current-page.sync="invPage" :page-sizes="[10, 20, 50]" @current-change="invClearSelect" @size-change="invClearSelect"></el-pagination>
-      </div>
-    </template>
-
-    <!-- ===== 开票记录 ===== -->
-    <template v-else>
-      <el-table :data="invRecordPaged" border stripe size="mini" row-key="id" empty-text="暂无开票记录" style="width:100%">
-        <el-table-column label="申请单号" min-width="140"><template slot-scope="{ row }"><span class="fund-no">{{ row.id }}</span></template></el-table-column>
-        <el-table-column label="发票类型" min-width="130">
-          <template slot-scope="{ row }"><span class="inv-type" :class="invTypeCls(row.invType)">{{ row.invTypeLabel }}</span></template>
-        </el-table-column>
-        <el-table-column label="开票金额" min-width="110" align="right"><template slot-scope="{ row }"><span class="wr-price">{{ fjMoney(row.amount) }}</span></template></el-table-column>
-        <el-table-column label="笔数" min-width="70" align="center" prop="count"></el-table-column>
-        <el-table-column label="申请时间" min-width="140"><template slot-scope="{ row }"><span class="wr-sub">{{ row.at }}</span></template></el-table-column>
-        <el-table-column label="状态" min-width="90" align="center">
-          <template slot-scope="{ row }"><span class="wr-tag" :class="invStatusCls(row.status)">{{ row.status }}</span></template>
-        </el-table-column>
-        <el-table-column label="操作" width="100" align="center" fixed="right">
-          <template slot-scope="{ row }"><el-button type="text" size="mini" @click="invOpenRecordDetail(row)">查看明细</el-button></template>
-        </el-table-column>
-      </el-table>
-      <div class="bottom-bar">
-        <el-pagination class="list-pager" background layout="total, sizes, prev, pager, next, jumper" :total="invRecords.length" :page-size.sync="invRecordPageSize" :current-page.sync="invRecordPage" :page-sizes="[10, 20, 50]"></el-pagination>
-      </div>
-    </template>
-  </div>
-</div>
-
-<!-- 申请开票弹框：发票类型已在列表页选定，此处只读回显 -->
-<el-dialog title="申请开票" :visible.sync="invApply.visible" width="660px" append-to-body :close-on-click-modal="false" custom-class="inv-apply-dlg">
-  <template v-if="invApply.visible">
+<!-- ===== 申请开票（入口在系统管理 - 发票管理 - 开票记录） ===== -->
+<el-dialog title="申请开票" :visible.sync="fundInvoice.visible" width="620px" append-to-body :close-on-click-modal="false" custom-class="inv-apply-dlg">
+  <template v-if="fundInvoice.visible">
     <div class="inv-apply-sum">
-      <div><span class="k">已选笔数</span><b>{{ invSelected.length }} 笔</b></div>
-      <div><span class="k">本次开票金额</span><b class="amt">{{ fjMoney(invApplyAmount) }}</b></div>
+      <div><span class="k">可开票金额</span><b class="amt">{{ fjMoney(fundInvAvailable) }}</b></div>
     </div>
-
-    <div class="inv-sec-t">发票类型<span class="inv-sec-tip">由列表底部所点金额决定，如需另一种票种请返回重新选择</span></div>
-    <div class="inv-type-readonly">
-      <b>{{ invApply.invType === 'service' ? '服务费发票' : '全额专票' }}</b>
-      <span>{{ invApply.invType === 'service' ? '仅平台服务费' : '佣金 + 服务费' }}</span>
-    </div>
-
-    <div class="inv-sec-t">开票金额构成</div>
-    <div class="inv-breakdown">
-      <div class="ib-row"><span>佣金</span><b>{{ fjMoney(invApply.invType === 'service' ? 0 : invCommissionAmount) }}</b></div>
-      <div class="ib-row"><span>平台服务费</span><b>{{ fjMoney(invServiceFeeAmount) }}</b></div>
-      <div class="ib-row total"><span>本次开票金额</span><b class="amt">{{ fjMoney(invApplyAmount) }}</b></div>
-    </div>
-
-    <div class="inv-sec-t">发票信息</div>
     <el-form label-width="96px" size="small" class="st-audit-form" @submit.native.prevent>
-      <el-form-item label="购方名称"><el-input v-model="invApply.title" placeholder="请输入发票抬头"></el-input></el-form-item>
-      <el-form-item label="纳税人识别号"><el-input v-model="invApply.taxNo" placeholder="请输入纳税人识别号"></el-input></el-form-item>
-      <el-form-item label="收票邮箱"><el-input v-model="invApply.email" placeholder="请输入接收电子发票的邮箱"></el-input></el-form-item>
-      <el-form-item label="备注"><el-input v-model="invApply.note" type="textarea" :rows="2" maxlength="100" show-word-limit placeholder="选填"></el-input></el-form-item>
+      <el-form-item label="开票金额" required>
+        <el-input-number v-model="fundInvoice.amount" :min="0" :precision="2" :step="100" :max="fundInvMax" controls-position="right" style="width:100%"></el-input-number>
+      </el-form-item>
+      <el-form-item label="发票抬头" required>
+        <el-select v-model="fundInvoice.title" placeholder="请选择发票抬头" filterable style="width:100%">
+          <el-option v-for="t in ivmInfo" :key="t.id" :label="t.title" :value="t.title"></el-option>
+        </el-select>
+        <div class="inv-title-add">没有想要的抬头？<el-button type="text" size="mini" @click="fundGoAddTitle">去新增抬头</el-button></div>
+      </el-form-item>
+      <el-form-item label="纳税人识别号"><el-input :value="fundInvMeta.taxNo" readonly></el-input></el-form-item>
+      <el-form-item label="单位地址"><el-input :value="fundInvMeta.addr" readonly></el-input></el-form-item>
+      <el-form-item label="开户银行"><el-input :value="fundInvMeta.bank" readonly></el-input></el-form-item>
+      <el-form-item label="银行账号"><el-input :value="fundInvMeta.account" readonly></el-input></el-form-item>
+      <el-form-item label="电子邮箱"><el-input :value="fundInvMeta.email" readonly></el-input></el-form-item>
+      <el-form-item label="联系方式"><el-input :value="fundInvMeta.phone" readonly></el-input></el-form-item>
+      <el-form-item label="备注"><el-input v-model="fundInvoice.note" type="textarea" :rows="2" maxlength="100" show-word-limit placeholder="选填"></el-input></el-form-item>
     </el-form>
   </template>
   <span slot="footer">
-    <el-button size="small" @click="invApply.visible = false">取消</el-button>
-    <el-button size="small" type="primary" @click="invSubmitApply">确认申请</el-button>
+    <el-button size="small" @click="fundInvoice.visible = false">取消</el-button>
+    <el-button size="small" type="primary" @click="fundInvoiceSubmit">提交申请</el-button>
   </span>
-</el-dialog>
-
-<!-- 开票记录明细弹框 -->
-<el-dialog title="开票明细" :visible.sync="invRecordDlg.visible" width="720px" append-to-body>
-  <template v-if="invRecordDlg.row.id">
-    <div class="inv-rec-head">
-      <div class="l1">{{ invRecordDlg.row.id }}</div>
-      <div class="l2">
-        <span class="inv-type" :class="invTypeCls(invRecordDlg.row.invType)">{{ invRecordDlg.row.invTypeLabel }}</span>
-        <span class="wr-tag" :class="invStatusCls(invRecordDlg.row.status)">{{ invRecordDlg.row.status }}</span>
-        <span>开票金额 {{ fjMoney(invRecordDlg.row.amount) }} · {{ invRecordDlg.row.count }} 笔</span>
-      </div>
-    </div>
-    <el-table :data="invRecordDlg.row.items" border size="mini" style="width:100%">
-      <el-table-column label="ID" width="120"><template slot-scope="{ row }"><span class="fund-no">{{ row.id }}</span></template></el-table-column>
-      <el-table-column label="员工姓名" width="90" prop="name"></el-table-column>
-      <el-table-column label="费用类型" width="90" align="center"><template slot-scope="{ row }">{{ invTypeLabel(row.type) }}</template></el-table-column>
-      <el-table-column label="结算月份" width="90" align="center" prop="month"></el-table-column>
-      <el-table-column label="佣金" width="100" align="right"><template slot-scope="{ row }">{{ fjMoney(row.commission) }}</template></el-table-column>
-      <el-table-column label="服务费" width="100" align="right"><template slot-scope="{ row }">{{ fjMoney(row.serviceFee) }}</template></el-table-column>
-      <el-table-column label="开票金额" width="110" align="right"><template slot-scope="{ row }">{{ fjMoney(row.amount) }}</template></el-table-column>
-    </el-table>
-  </template>
-  <span slot="footer"><el-button size="small" type="primary" @click="invRecordDlg.visible = false">关闭</el-button></span>
 </el-dialog>
 
 <!-- 财务账户充值（支付宝 / 对公转账） -->
@@ -8868,11 +8716,7 @@ function taxRecordSelectable(row) {
 function taxBlankFilter() { return { name: '', idcard: '', phone: '', month: '', status: '', client: '' }; }
 
 // ===== 财务管理 · 申请开票 =====
-// 发票类型：全额专票（佣金 + 服务费）/ 服务费发票（仅平台服务费），二者只能二选一
-const INV_TYPES = [
-  { value: 'full', label: '全额专票', scope: '佣金 + 服务费' },
-  { value: 'service', label: '服务费发票', scope: '仅平台服务费' },
-];
+// 不区分票种：可开票金额 = 佣金 + 平台服务费，合并为一笔提交
 // 费用类型：佣金 / 服务费
 const INV_FEE_TYPES = [
   { value: 'commission', label: '佣金' },
@@ -8880,7 +8724,7 @@ const INV_FEE_TYPES = [
 ];
 // 平台服务费率：按企业单价与员工单价的差额口径折算（演示固定 8%）
 const INV_SERVICE_RATE = 0.08;
-let __invSeq = 0, __invRecSeq = 0;
+let __invSeq = 0;
 // 单笔可开票金额拆分：佣金 = 员工侧结算金额；服务费 = 佣金 × 平台服务费率
 function invCommissionOf(st) { return fundRound(st.amount); }
 function invServiceFeeOf(st) {
@@ -8937,107 +8781,47 @@ function invBillableNote(s, wr) {
 function invTypeLabel(v) {
   if (v === 'commission') return '佣金';
   if (v === 'service') return '服务费';
-  const t = INV_TYPES.find(x => x.value === v);
-  return t ? t.label : (v || '—');
+  return v || '—';
 }
 function invTypeCls(v) {
-  if (v === 'commission' || v === 'full') return 'commission';
+  if (v === 'commission') return 'commission';
   if (v === 'service') return 'service';
   return '';
 }
-function invStatusCls(s) {
-  if (s === '已开票') return 'pass';
-  if (s === '申请中') return 'wait';
-  return 'cancel';
-}
 // 可开票明细筛选（佣金 / 服务费类型的行都可参与）
-// 勾选规则见下方 invRowSelectable（需先选发票类型 + 待申请 + 该类型下有可开金额）
+// 开票申请入口：系统管理 - 发票管理 - 开票记录 工具栏「申请开票」按钮
 
-// ===== 申请开票：筛选 / 勾选 / 提交 / 记录 =====
-function invBlankFilter() { return { type: '', month: '', status: '', note: '' }; }
-function invSearch() {
-  VM.invQuery = Object.assign({}, VM.invFilter);
-  VM.invPage = 1;
-  invClearSelect();
+// ===== 申请开票：入口在发票管理-开票记录，按可开票金额输入申请 =====
+function fundOpenInvoice() {
+  VM.fundInvoice = { visible: true, amount: null, title: '', note: '' };
 }
-function invReset() {
-  VM.invFilter = invBlankFilter();
-  VM.invQuery = invBlankFilter();
-  VM.invPage = 1;
-  invClearSelect();
+// 弹框内引导：跳转 系统管理 - 发票管理 - 开票信息 新增抬头
+function fundGoAddTitle() {
+  VM.fundInvoice.visible = false;
+  VM.currentPage = 'invoiceMgmt';
+  VM.ivmTab = 'info';
 }
-function invClearSelect() {
-  VM.invSelected = [];
-  if (VM.$refs.invTable) VM.$refs.invTable.clearSelection();
+// 提交开票申请：记录进入系统管理 - 发票管理 - 开票记录（状态「审核中」）
+function fundInvoiceSubmit() {
+  const f = VM.fundInvoice;
+  const amt = fundRound(Number(f.amount) || 0);
+  const avail = fundRound(VM.invBillableTotal - VM.fundInvUsed);
+  if (!(amt > 0)) { VM.$message.warning('请输入大于 0 的开票金额'); return; }
+  if (amt > avail) { VM.$message.warning('开票金额不能超过可开票金额 ' + fjMoney(avail)); return; }
+  const meta = (VM.ivmInfo || []).find(x => x.title === f.title);
+  if (!meta) { VM.$message.warning('请选择发票抬头'); return; }
+  let mx = 9000;
+  (VM.ivmRecords || []).forEach(r => { const n = parseInt(String(r.id).replace(/\D/g, ''), 10); if (n > mx) mx = n; });
+  VM.ivmRecords.unshift({
+    id: 'IVR' + (mx + 1), platform: '智灵工', title: meta.title, amount: amt, email: meta.email,
+    status: '审核中', reject: '', created: nowSecStr(), auditedAt: '', auditor: '',
+    taxNo: meta.taxNo, addr: meta.addr, bank: meta.bank, account: meta.account, phone: meta.phone, file: '',
+    note: f.note || '商户申请开票',
+  });
+  VM.fundInvUsed = fundRound(VM.fundInvUsed + amt);
+  f.visible = false;
+  showToast('已提交开票申请 ' + fjMoney(amt) + '，可在「系统管理 - 发票管理」查看进度');
 }
-function invOnSelect(rows) { VM.invSelected = rows; }
-// 勾选规则：只要「待申请」且该笔有可开金额即可勾选，票种在提交时由底部按钮决定
-function invRowSelectable(row) {
-  if (!row || row.status !== '待申请') return false;
-  return Number(row.commission || 0) + Number(row.serviceFee || 0) > 0;
-}
-// 底部两个口径按钮是否可用
-function invCanBill(v) {
-  const rows = VM.invSelected || [];
-  if (!rows.length) return false;
-  if (v === 'service') return VM.invServiceFeeAmount > 0;
-  return VM.invFullAmount > 0;
-}
-// 点底部票种按钮：按该口径打开申请弹框
-function invOpenApply(v) {
-  const type = v || 'full';
-  const rows = VM.invSelected || [];
-  if (!rows.length) { VM.$message.warning('请先勾选要开票的明细'); return; }
-  if (rows.some(r => r.status !== '待申请')) { VM.$message.warning('仅「待申请」的明细可以开票'); return; }
-  if (!invCanBill(type)) { VM.$message.warning(type === 'service' ? '所选明细没有可开的平台服务费' : '所选明细没有可开票金额'); return; }
-  const who = (VM.authUser && VM.authUser.contact) || '系统管理员';
-  VM.invApply = {
-    visible: true, invType: type,                          // 由底部所点按钮决定
-    title: '深圳市智灵工科技有限公司', taxNo: '91440300MA5F****XX', email: 'finance@zhilingong.com',
-    note: '', operator: who,
-  };
-}
-// 提交开票申请：按所选发票类型计算金额，写入开票记录并把明细置为「申请中」
-function invSubmitApply() {
-  const a = VM.invApply;
-  const rows = (VM.invSelected || []).slice();
-  if (!rows.length) { VM.$message.warning('请先勾选要开票的明细'); return; }
-  // 先按当前勾选快照算出各口径金额，再落库，避免清空勾选后计算属性变化
-  const commissionSum = fundRound(rows.reduce((s, r) => s + Number(r.commission || 0), 0));
-  const serviceSum = fundRound(rows.reduce((s, r) => s + Number(r.serviceFee || 0), 0));
-  const fullSum = fundRound(commissionSum + serviceSum);
-  const useService = a.invType === 'service';
-  const amount = useService ? serviceSum : fullSum;
-  if (!(amount > 0)) {
-    VM.$message.warning(useService ? '所选明细没有可开的平台服务费' : '所选明细没有可开票金额');
-    return;
-  }
-  __invRecSeq += 1;
-  const at = wrNow();
-  const rec = {
-    id: 'FP' + at.replace(/[^0-9]/g, '').slice(0, 8) + String(__invRecSeq).padStart(3, '0'),
-    invType: a.invType,
-    invTypeLabel: useService ? '服务费发票' : '全额专票',
-    amount: amount,
-    count: rows.length,
-    at: at,
-    status: '申请中',
-    title: a.title, taxNo: a.taxNo, email: a.email, note: a.note,
-    items: rows.map(r => ({
-      id: r.id, name: r.name, type: r.type, month: r.month,
-      // 服务费发票只开服务费，佣金列为 0；全额专票两类金额都计入
-      commission: useService ? 0 : Number(r.commission || 0),
-      serviceFee: Number(r.serviceFee || 0),
-      amount: useService ? Number(r.serviceFee || 0) : fundRound(Number(r.commission || 0) + Number(r.serviceFee || 0)),
-    })),
-  };
-  rows.forEach(function (r) { r.status = '申请中'; });
-  VM.invRecords.unshift(rec);
-  a.visible = false;
-  invClearSelect();
-  showToast('已提交开票申请 ' + fjMoney(amount) + '（' + rec.invTypeLabel + '，' + rows.length + ' 笔）');
-}
-function invOpenRecordDetail(row) { VM.invRecordDlg = { visible: true, row: row }; }
 // ===== 灵活用工 · 互联网平台（资质图片展示） =====
 // 资质占位图：全部用 SVG 现画（不依赖任何外部图片资源）；kind='doc' 证书样式、kind='shot' 系统截图样式
 function qzCertSvg(seed, label, kind) {
@@ -10477,6 +10261,8 @@ const WR_SEED = [
   ['韩雪', '女', '13866779900', '鄂州三安光电有限公司', '深圳市智灵工科技有限公司', '包装工', '2026-11-19', 3, '08:00-16:00', 8, '时薪', 28, 34, 'T+1 发放', '单次结算：500元', '刘经理', '审核通过', '', '2026-11-17 16:22:40', '2026-11-17 18:10:19', '刘经理', '', 0, 0, ''],
   // 项目一次性结算演示：岗位为「展台搭建一期」（项目价 3200，price 列存总包价）
   ['宋展鹏', '男', '13755667788', '武汉永辉科技有限公司', '深圳市天地劳务派遣有限公司', '展台搭建一期', '2026-11-20', 4, '08:30-18:30', 9, '项目价', 3200, 3800, '项目完成结算', '不设置', '测试2号', '审核通过', '', '2026-11-19 09:40:11', '2026-11-19 10:30:25', '测试2号', '2026-11-23 17:50:00', 4, 0, ''],
+  // 单人单月结算上限演示：宋展鹏 11 月另一记录已按日结清 25 天（stInit 补已结算单），做工中首条再结算将超上限
+  ['宋展鹏', '男', '13755667788', '长沙晟达会展有限公司', '深圳市天地劳务派遣有限公司', '展会物料分拣', '2026-11-01', 25, '09:00-18:00', 8, '日薪', 220, 240, '按日结算', '不设置', '测试2号', '审核通过', '', '2026-10-28 09:12:00', '2026-10-28 10:05:00', '测试2号', '', 0, 0, ''],
 ];
 function wrAddDays(start, n) {
   const p = String(start || '').split('-').map(Number);
@@ -11142,6 +10928,17 @@ function stInit(rows) {
     });
     hs.payRejectReason = rejectReason;
   }
+  // 5) 单人单月结算上限演示：宋展鹏 2026-11 已在「展会物料分拣」记录按日结清 25 天 ¥5,425，
+  //    做工中首条（展台搭建一期，¥3,188）再结算将超出上限 ¥8,000，结算入口提示还可结算 ¥2,575.00
+  const songZp = byName['宋展鹏'];
+  if (songZp && songZp.job === '展会物料分拣') {
+    addSt(songZp, songZp.dates.slice(), '已结算', {
+      submitAt: '2026-11-25 18:00:00', auditedAt: '2026-11-26 09:30:00', auditedBy: '测试2号',
+      paidAt: '2026-11-26 10:15:00', paidBy: '测试2号', settleNote: '11 月 25 天按日结清',
+      rounds: [{ result: 'pass', auditor: '测试2号', time: '2026-11-26 09:30:00' }, { result: 'pay', auditor: '测试2号', time: '2026-11-26 10:15:00' }],
+    });
+    songZp.frozenAmt = 0;
+  }
   return list;
 }
 // 用工记录审核通过后，若该笔已提交完工，自动补进结算管理
@@ -11448,6 +11245,24 @@ function wrFrozenLeftOf(r) {
     .reduce((sum, s) => sum + fundRound(s.frozenAmt != null ? Number(s.frozenAmt) : stFrozenOf(s)), 0);
   return Math.max(0, fundRound((r.frozenAmt != null ? Number(r.frozenAmt) : wrFreezeAmount(r)) - wrPaidStAmountOf(r) - occupied));
 }
+// ===== 单人单月结算上限 =====
+// 同一员工（姓名+手机号）同一自然月内「已结算」金额累计上限；结算入口与提交时校验，超出即拦截并提示还可结算金额
+const WR_MONTH_CAP = 8000;
+function wrMonthSettled(r, month) {
+  if (!r || !month) return 0;
+  return fundRound((VM.stAll || []).filter(function (s) {
+    return s.status === '已结算' && s.name === r.name && s.phone === r.phone
+      && String((s.dates && s.dates[0]) || s.start || '').slice(0, 7) === month;
+  }).reduce(function (sum, s) { return sum + (Number(s.amount) || 0); }, 0));
+}
+function wrMonthCapCheck(r, month, amount) {
+  const used = wrMonthSettled(r, month);
+  if (used + (Number(amount) || 0) <= WR_MONTH_CAP) return null;
+  return { used: used, left: fundRound(Math.max(0, WR_MONTH_CAP - used)) };
+}
+function wrMonthCapTip(r, chk) {
+  return '「' + r.name + '」本月已结算 ' + fjMoney(chk.used) + '，本次结算超出单人单月结算上限 ' + fjMoney(WR_MONTH_CAP) + '，还可结算 ' + fjMoney(chk.left);
+}
 function wrOpenSettle(row) {
   if (!wrCanSettle(row)) { VM.$message.warning('该记录当前不可结算'); return; }
   const dates = wrSettleAvailDates(row).slice();
@@ -11490,6 +11305,8 @@ function wrSubmitSettle() {
   const amount = Number(a.amount);
   if (!isFinite(amount) || amount <= 0) { VM.$message.warning('请填写正确的结算金额'); return; }
   if (amount > cap) { VM.$message.warning('结算金额不能超过所选日期的冻结金额 ' + fjMoney(cap)); return; }
+  const mchk = wrMonthCapCheck(r, String(dates[0]).slice(0, 7), amount);
+  if (mchk) { VM.$message.warning(wrMonthCapTip(r, mchk)); return; }
   const now = wrNow(), who = (VM.authUser && VM.authUser.contact) || '系统管理员';
   const qty = wrStDateQty(r, dates);
   const round = { result: 'pass', auditor: who, time: now, refund: fundRound(cap - fundRound(amount)) };
@@ -11537,6 +11354,16 @@ function wrSubmitBatchMonthlySettle() {
   const total = fundRound(rows.reduce((sum, r) => sum + wrStDateAmount(r, wrSettleAvailDates(r).slice(0, days)), 0));
   const frozenSum = fundRound(rows.reduce((sum, r) => sum + wrFrozenLeftOf(r), 0));
   if (total > frozenSum) { VM.$message.error('批量结算金额合计超过所选记录剩余冻结 ' + fjMoney(frozenSum)); return; }
+  // 单人单月结算上限：天数被调大后逐人复核，超出即拦截
+  const overR = rows.find(function (r) {
+    const ds = wrSettleAvailDates(r).slice(0, days);
+    return wrMonthCapCheck(r, String(ds[0] || '').slice(0, 7), wrStDateAmount(r, ds));
+  });
+  if (overR) {
+    const oDs = wrSettleAvailDates(overR).slice(0, days);
+    VM.$message.warning(wrMonthCapTip(overR, wrMonthCapCheck(overR, String(oDs[0] || '').slice(0, 7), wrStDateAmount(overR, oDs))));
+    return;
+  }
   const now = wrNow(), who = (VM.authUser && VM.authUser.contact) || '系统管理员';
   rows.forEach(function (r) {
     const dates = wrSettleAvailDates(r).slice(0, days).sort();
@@ -11776,11 +11603,11 @@ const SIDE_MENU = [
   { title: '招聘管理', icon: 'el-icon-s-promotion', items: ['接单','我的简历库','公司简历库','面试管理','邀请规则','邀请记录','录入记录','员工报送'] },
   { title: '考勤管理', icon: 'el-icon-stopwatch', items: ['考勤规则','考勤记录','考勤审批','考勤配置'] },
   { title: '考核培训', icon: 'el-icon-reading', items: ['内容管理','题库','考试记录'] },
-  { title: '财务管理', icon: 'el-icon-money', items: ['结算模板','薪酬档案','一键算薪','智能算薪','招聘提成','报销记录','借款管理','发薪管理','工资条','财务统计','企业码管理','员工调薪','银行流水','充值记录','关联发薪记录','申请开票'] },
+  { title: '财务管理', icon: 'el-icon-money', items: ['结算模板','薪酬档案','一键算薪','智能算薪','招聘提成','报销记录','借款管理','发薪管理','工资条','财务统计','企业码管理','员工调薪','银行流水','充值记录','关联发薪记录'] },
   { title: '灵活用工', icon: 'el-icon-s-flag', items: ['互联网平台','岗位管理','批量结算','用工记录','完税记录'] },
 ];
 // ===== 菜单路由 =====
-const ROUTE_PAGES = { '进入工作台': 'workbench', '员工档案': 'emp', '考勤记录': 'att', '岗位列表': 'job', '计薪提成': 'payComm', '岗位标签': 'jobTag', '招聘顾问': 'advisor', '面试管理': 'interview', '用工单位': 'client', '邀请规则': 'invite', '邀请记录': 'inviteRecord', '结算模板': 'stpl', '薪酬档案': 'salaryFile', '一键算薪': 'oneClickPay', '智能算薪': 'salaryCalc', '订单管理': 'order', '岗位管理': 'flexJob', '用工记录': 'workRecord', '批量结算': 'batchSettle', '完税记录': 'taxRecord', '申请开票': 'invoice', '发票管理': 'invoiceMgmt', '充值记录': 'fund', '互联网平台': 'qual' };   // 已实现的页面
+const ROUTE_PAGES = { '进入工作台': 'workbench', '员工档案': 'emp', '考勤记录': 'att', '岗位列表': 'job', '计薪提成': 'payComm', '岗位标签': 'jobTag', '招聘顾问': 'advisor', '面试管理': 'interview', '用工单位': 'client', '邀请规则': 'invite', '邀请记录': 'inviteRecord', '结算模板': 'stpl', '薪酬档案': 'salaryFile', '一键算薪': 'oneClickPay', '智能算薪': 'salaryCalc', '订单管理': 'order', '岗位管理': 'flexJob', '用工记录': 'workRecord', '批量结算': 'batchSettle', '完税记录': 'taxRecord', '发票管理': 'invoiceMgmt', '充值记录': 'fund', '互联网平台': 'qual' };   // 已实现的页面
 // 用工记录与结算记录已合并为一个页面，旧链接静默改写到「用工记录」
 const ROUTE_ALIAS = { '结算管理': '用工记录', '资质展示': '互联网平台' };
 const AUTH_PAGES = { '登录': 'login', '注册': 'register', '企业认证': 'ent' };   // 独立整屏页，不参与页签与侧栏
@@ -17317,7 +17144,7 @@ const FN_BRIDGE = {
   fundFlowParty, fundFlowPayAccount, fundFlowAmountSign, fundFlowAmountCls, fundFlowSettleNote,
   taxRecordSearch, taxRecordReset, taxRecordExport, taxRecordPageChange, taxRecordSelectable, taxDeltaText, taxDeltaCls, taxTaxableIncome, taxDueOf,
   bsDownloadTemplate, bsNewBatch, bsPickFile, bsSubmitNew, bsJobChange, bsQr, bsSearch, bsReset, bsOpenDetail, bsDeleteBatch, bsBatchAmount, bsBatchConfirmedAmount, bsBatchConfirmedCount, bsBatchPendingRows, bsEmpStatusText, bsEmpStatusCls, bsBatchStatusCls, bsToggleOn, bsDetailStatusChange, bsDetailRowSelectable, bsDetailSelChange, bsDetailWithdraw, bsDetailWithdrawSelected,
-  invSearch, invReset, invOnSelect, invClearSelect, invOpenApply, invSubmitApply, invOpenRecordDetail, invTypeLabel, invTypeCls, invStatusCls, invRowSelectable,
+  fundOpenInvoice, fundInvoiceSubmit, fundGoAddTitle, invTypeLabel, invTypeCls,
   ivmSearch, ivmReset, ivmOpenDetail, ivmOpenPreview, ivmPreviewStep, ivmRevoke, ivmExport, ivmRateText, ivmStatusCls, ivmOpenInfoDlg, ivmSaveInfo, ivmDeleteInfo,
   qzOpenPreview, qzPreviewStep, qzCertSvg, qzCertSeed,
   wbSwitchRank, wbGuideGo, wbOpenTodo, wbOpenTodoAll, wbOpenNoticeAll, wbOpenTblFilter, wbInitCharts, wbResizeCharts,
@@ -18001,14 +17828,11 @@ var VM = new Vue({
     fundFlowFilter: fundBlankFlowFilter(), fundFlowQuery: fundBlankFlowFilter(), fundFlowPickerOptions: fundFlowRangeShortcuts(),
     fundRechargePage: 1, fundRechargePageSize: 10,
     fundFlowPage: 1, fundFlowPageSize: 10,
-    // 财务管理 · 申请开票
-    invTab: 'billable', invFilter: invBlankFilter(), invQuery: invBlankFilter(),
-    invPage: 1, invPageSize: 10, invSelected: [],
-    invBillable: [], invRecords: [],
-    invRecordPage: 1, invRecordPageSize: 10,
-    invTypes: INV_TYPES, invFeeTypes: INV_FEE_TYPES,
-    invApply: { visible: false, invType: 'full', title: '', taxNo: '', email: '', note: '', operator: '' },
-    invRecordDlg: { visible: false, row: {} },
+    // 申请开票（入口在系统管理-发票管理-开票记录）
+    invBillable: [],
+    invTypes: INV_FEE_TYPES,
+    fundInvoice: { visible: false, amount: null, title: '', note: '' },
+    fundInvUsed: 0,
     // 系统管理 · 发票管理
     ivmTab: 'record',
     ivmFilter: ivmBlankFilter(), ivmQuery: ivmBlankFilter(),
@@ -18473,23 +18297,15 @@ var VM = new Vue({
     invAppliedCount() {
       return this.invBillable.filter(r => r.status !== '待申请').length;
     },
-    invBillableFiltered() {
-      const q = this.invQuery;
-      return this.invBillable.filter(r => {
-        if (q.note && String(r.note || '').indexOf(q.note) < 0) return false;
-        if (q.type && r.type !== q.type) return false;
-        if (q.month && r.month !== q.month) return false;
-        if (q.status && r.status !== q.status) return false;
-        return true;
-      }).sort((a, b) => String(b.payAt || b.month).localeCompare(String(a.payAt || a.month)) || String(b.id).localeCompare(String(a.id)));
+    // 申请开票弹框：剩余可开票金额 = 明细合计 − 本次会话已申请金额
+    fundInvAvailable() {
+      return fundRound(this.invBillableTotal - this.fundInvUsed);
     },
-    invBillablePaged() {
-      const s = (this.invPage - 1) * this.invPageSize;
-      return this.invBillableFiltered.slice(s, s + this.invPageSize);
+    fundInvMax() {
+      return Math.max(this.fundInvAvailable, 0);
     },
-    invRecordPaged() {
-      const s = (this.invRecordPage - 1) * this.invRecordPageSize;
-      return this.invRecords.slice(s, s + this.invRecordPageSize);
+    fundInvMeta() {
+      return (this.ivmInfo || []).find(x => x.title === this.fundInvoice.title) || { taxNo: '', addr: '', bank: '', account: '', email: '', phone: '' };
     },
     // ===== 系统管理：发票管理 =====
     ivmTitleOptions() {
@@ -18516,27 +18332,6 @@ var VM = new Vue({
     ivmInfoPaged() {
       const s = (this.ivmInfoPage - 1) * this.ivmInfoPageSize;
       return (this.ivmInfo || []).slice(s, s + this.ivmInfoPageSize);
-    },
-    // 所选明细的佣金合计 / 服务费合计 / 全额合计
-    invCommissionAmount() {
-      return fundRound((this.invSelected || []).reduce((s, r) => s + Number(r.commission || 0), 0));
-    },
-    invServiceFeeAmount() {
-      return fundRound((this.invSelected || []).reduce((s, r) => s + Number(r.serviceFee || 0), 0));
-    },
-    invFullAmount() {
-      return fundRound(this.invCommissionAmount + this.invServiceFeeAmount);
-    },
-    // 本次开票金额：全额专票 = 佣金 + 服务费；服务费发票 = 仅服务费
-    invApplyAmount() {
-      return this.invApply.invType === 'service' ? this.invServiceFeeAmount : this.invFullAmount;
-    },
-    // 底部票种按钮可用态：需已勾选且该口径金额 > 0
-    invCanFull() {
-      return (this.invSelected || []).length > 0 && this.invFullAmount > 0;
-    },
-    invCanService() {
-      return (this.invSelected || []).length > 0 && this.invServiceFeeAmount > 0;
     },
     // ===== 灵活用工：完税记录 =====
     taxRecordFiltered() {
