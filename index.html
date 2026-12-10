@@ -1857,6 +1857,18 @@
     /* 申请开票弹框：抬头选择下方的新增引导 */
     .inv-title-add { margin-top: 4px; font-size: 12px; color: var(--ad-text-3); line-height: 1.4; }
     .inv-title-add .el-button { padding: 0; font-size: 12px; }
+    /* 申请开票弹框顶部开票说明 */
+    .inv-notice { padding: 10px 14px 10px 12px; margin-bottom: 14px; border-radius: 8px; border: 1px solid #ffe58f; background: #fffbe6; }
+    .inv-notice-h { display: flex; align-items: center; gap: 6px; margin-bottom: 6px; font-size: 13px; font-weight: 600; color: #ad6800; }
+    .inv-notice-h i { font-size: 14px; }
+    .inv-notice ul { margin: 0; padding-left: 18px; list-style: decimal; }
+    .inv-notice li { font-size: 12px; line-height: 1.8; color: #ad6800; }
+    .inv-notice li + li { margin-top: 1px; }
+    /* 申请开票弹框：整体不超出视口，正文区内部滚动，避免弹框贴顶 / 外层滚动 */
+    .inv-apply-dlg { margin-top: 8vh !important; margin-bottom: 40px; }
+    .inv-apply-dlg .el-dialog__body { max-height: calc(100vh - 260px); overflow-y: auto; padding-right: 20px; }
+    .inv-apply-dlg .el-dialog__body::-webkit-scrollbar { width: 6px; }
+    .inv-apply-dlg .el-dialog__body::-webkit-scrollbar-thumb { border-radius: 3px; background: var(--ad-border, #d9d9d9); }
     /* ===== 系统管理：发票管理 ===== */
     .ivm-head { display: flex; align-items: center; justify-content: space-between; margin: 4px 0 12px; }
     .ivm-head-t { font-size: 15px; font-weight: 600; color: var(--ad-text-1); }
@@ -6102,6 +6114,15 @@
 <!-- ===== 申请开票（入口在系统管理 - 发票管理 - 开票记录） ===== -->
 <el-dialog title="申请开票" :visible.sync="fundInvoice.visible" width="620px" append-to-body :close-on-click-modal="false" custom-class="inv-apply-dlg">
   <template v-if="fundInvoice.visible">
+    <div class="inv-notice">
+      <div class="inv-notice-h"><i class="el-icon-warning-outline"></i><span>开票说明</span></div>
+      <ul>
+        <li>目前开票周期为 7 个工作日左右</li>
+        <li>企业用户开具发票时，发票抬头需要与商户认证信息一致</li>
+        <li>已开具发票的金额不予退款</li>
+        <li>开票信息一经提交，无法修改，如有问题，请联系我们</li>
+      </ul>
+    </div>
     <div class="inv-apply-sum">
       <div><span class="k">可开票金额</span><b class="amt">{{ fjMoney(fundInvAvailable) }}</b></div>
     </div>
