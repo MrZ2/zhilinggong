@@ -5585,7 +5585,7 @@
             <el-option v-for="a in fundAccounts" :key="a" :label="a" :value="a"></el-option>
           </el-select>
         </el-form-item></el-col>
-        <el-col :span="6"><el-form-item label="充值账户">
+        <el-col :span="6"><el-form-item label="账户">
           <el-select v-model="fundRechargeFilter.balAcct" placeholder="全部" clearable>
             <el-option v-for="a in fundBalAccounts" :key="a.key" :label="a.label" :value="a.key"></el-option>
           </el-select>
@@ -5652,7 +5652,7 @@
       <el-table-column label="付款方式" width="84">
         <template slot-scope="{ row }">{{ row.method }}</template>
       </el-table-column>
-      <el-table-column label="充值账户" width="100" align="center">
+      <el-table-column label="账户" width="100" align="center">
         <template slot-scope="{ row }"><span class="fund-acct-tag" :class="fundBalAccountCls(row.balAcct)">{{ fundBalAccountLabel(row.balAcct) }}</span></template>
       </el-table-column>
       <el-table-column label="付款账户" prop="account" min-width="150" show-overflow-tooltip></el-table-column>
