@@ -3887,42 +3887,48 @@ const GEN_PAGES = {
       ],
     }],
     stats: [ { l: '累计充值金额（元）', v: '977412.64' }, { l: '累计服务费（元）', v: '11531.14' } ],
-    filters: [ { l: '商户名称', k: 's', o: GEN_MCH }, { l: '充值类型', k: 's', o: ['手动添加', '在线充值'] },
+    filters: [ { l: '商户名称', k: 's', o: GEN_MCH }, { l: '来源', k: 's', o: ['手动添加', '在线充值'] },
                { l: '付款方式', k: 's', o: ['支付宝', '对公转账', '微信'] },
                { l: '余额账户', k: 's', o: ['基础账户', '灵工账户'], p: 'balAcct' },
+               { l: '类型', k: 's', o: ['充值', '扣除'], p: 'typ' },
                { l: '状态', k: 's', o: ['已支付', '待支付', '已退款'] },
-               { l: '充值时间', k: 'd' } ],
+               { l: '操作时间', k: 'd' } ],
     add: '添加记录',
     live: 'finRecRows', idKey: 'id', createdKey: 'ct', keyField: 'no',
-    requireFields: [ { p: 'mch', l: '商户名称' }, { p: 'way', l: '支付方式' }, { p: 'balAcct', l: '余额账户' }, { p: 'amt', l: '充值金额' } ],
+    requireFields: [ { p: 'mch', l: '商户名称' }, { p: 'typ', l: '类型' }, { p: 'way', l: '支付方式' }, { p: 'balAcct', l: '余额账户' }, { p: 'amt', l: '金额' } ],
     onCreate: function (vm, patch) {
       return {
         type: '手动添加', st: '已支付',
         op: '朱轩均', no: genRechargeNo(),
+        svc: patch.typ === '扣除' ? '' : patch.svc, real: patch.typ === '扣除' ? '' : patch.real,
       };
     },
     cols: [ { l: 'ID', p: 'id', w: 70 }, { l: '流水号', p: 'no', w: 160 }, { l: '商户名称', p: 'mch', mw: 240 },
-            { l: '充值类型', p: 'type', w: 110 }, { l: '付款方式', p: 'way', w: 110 }, { l: '付款账户', p: 'acct', w: 130 },
+            { l: '来源', p: 'type', w: 110 }, { l: '付款方式', p: 'way', w: 110 }, { l: '付款账户（用人单位）', p: 'acct', w: 160 },
             { l: '余额账户', p: 'balAcct', w: 110 },
-            { l: '充值金额', p: 'amt', w: 110 }, { l: '实际到账', p: 'real', w: 110 }, { l: '服务费', p: 'svc', w: 100 },
-            { l: '状态', p: 'st', k: 'tag', w: 100 }, { l: '充值凭证', p: 'vch', k: 'attach', w: 100 }, { l: '备注', p: 'remark', mw: 130 },
-            { l: '操作人', p: 'op', w: 110 }, { l: '充值时间', p: 'ct', w: 165 } ],
-    ops: ['编辑'], opsW: 80, total: 17,
+            { l: '类型', p: 'typ', k: 'tag', w: 90, tagType: { '充值': 'success', '扣除': 'danger' } },
+            { l: '金额', p: 'amt', w: 110 }, { l: '实际到账', p: 'real', w: 110 }, { l: '服务费', p: 'svc', w: 100 },
+            { l: '状态', p: 'st', k: 'tag', w: 100 }, { l: '凭证', p: 'vch', k: 'attach', w: 100 }, { l: '备注', p: 'remark', mw: 130 },
+            { l: '操作人', p: 'op', w: 110 }, { l: '操作时间', p: 'ct', w: 165 } ],
+    total: 17,
     rows: [
-      [20, '1957698279173112', '测-深圳市辉煌达人力资源管理有限公司', '手动添加', '支付宝', '', '灵工账户', '2.00', '2.00', '0.00', '已支付', '', '', '朱轩均', '2026-06-30 13:02:49'],
-      [19, '1912828279176983', '测-深圳市辉煌达人力资源管理有限公司', '手动添加', '对公转账', '深圳博爱', '基础账户', '16.00', '16.00', '0.00', '已支付', '', '', '朱轩均', '2026-06-30 11:48:02'],
-      [18, '1353587873170021', '内蒙古西贝餐饮集团有限公司上海分公司', '在线充值', '微信', '', '基础账户', '5000.00', '4970.00', '30.00', '已支付', '', '', '王琰婷', '2026-06-12 09:31:20'],
-      [17, '1353587873170012', '北京一览科技有限公司', '手动添加', '对公转账', '招行深圳分行', '灵工账户', '20000.00', '19880.00', '120.00', '待支付', '', '合同附件待补', '冯国鲜', '2026-05-28 15:02:41'],
+      [21, '195202611200032', '北京一览科技有限公司', '手动添加', '', '', '基础账户', '扣除', '500.00', '', '', '已支付', '', '6月多结算冲正', '朱轩均', '2026-06-30 14:20:11'],
+      [20, '1957698279173112', '测-深圳市辉煌达人力资源管理有限公司', '手动添加', '支付宝', '', '灵工账户', '充值', '2.00', '2.00', '0.00', '已支付', '', '', '朱轩均', '2026-06-30 13:02:49'],
+      [19, '1912828279176983', '测-深圳市辉煌达人力资源管理有限公司', '手动添加', '对公转账', '深圳博爱', '基础账户', '充值', '16.00', '16.00', '0.00', '已支付', '', '', '朱轩均', '2026-06-30 11:48:02'],
+      [18, '1353587873170021', '内蒙古西贝餐饮集团有限公司上海分公司', '在线充值', '微信', '', '基础账户', '充值', '5000.00', '4970.00', '30.00', '已支付', '', '', '王琰婷', '2026-06-12 09:31:20'],
+      [17, '1353587873170012', '北京一览科技有限公司', '手动添加', '对公转账', '招行深圳分行', '灵工账户', '充值', '20000.00', '19880.00', '120.00', '待支付', '', '合同附件待补', '冯国鲜', '2026-05-28 15:02:41'],
     ],
     dlg: { title: '添加记录', w: '600px', ok: '确定', items: [
       { l: '商户名称', k: 's', o: GEN_MCH, p: 'mch', req: true, recalc: rechargeCalc },
-      { l: '支付方式', k: 's', o: ['支付宝', '对公转账', '微信'], p: 'way', req: true },
-      { l: '付款账户', k: 's', o: ['招行深圳分行', '工行武汉分行', '深圳博爱', '支付宝账户'], p: 'acct' },
+      { l: '类型', k: 's', o: ['充值', '扣除'], p: 'typ', req: true, def: 0, recalc: rechargeCalc },
+      { l: '支付方式', k: 's', o: ['支付宝', '对公转账', '微信'], p: 'way', req: true, showIf: { p: 'typ', eq: '充值' } },
+      { l: '付款账户', k: 's', o: ['招行深圳分行', '工行武汉分行', '深圳博爱', '支付宝账户'], p: 'acct', showIf: { p: 'typ', eq: '充值' } },
       { l: '余额账户', k: 's', o: ['基础账户', '灵工账户'], p: 'balAcct', req: true, recalc: rechargeCalc },
-      { l: '充值金额', k: 'n', p: 'amt', req: true, empty: true, dp: 2, calc: rechargeCalc },
-      { l: '服务费', k: 'n', p: 'svc', readonly: true, dp: 2, tip: rechargeTip },
-      { l: '实际到账', k: 'n', p: 'real', readonly: true, dp: 2 },
-      { l: '支付凭证', k: 'u', p: 'vch', accept: 'image/*', txt: '点击上传', fileKind: 'vchKind', fileUrl: 'vchUrl' },
+      { l: '充值金额', k: 'n', p: 'amt', req: true, empty: true, dp: 2, calc: rechargeCalc, showIf: { p: 'typ', eq: '充值' } },
+      { l: '扣除金额', k: 'n', p: 'amt', req: true, empty: true, dp: 2, showIf: { p: 'typ', eq: '扣除' } },
+      { l: '服务费', k: 'n', p: 'svc', readonly: true, dp: 2, tip: rechargeTip, showIf: { p: 'typ', eq: '充值' } },
+      { l: '实际到账', k: 'n', p: 'real', readonly: true, dp: 2, showIf: { p: 'typ', eq: '充值' } },
+      { l: '上传凭证', k: 'u', p: 'vch', accept: 'image/*', txt: '点击上传', fileKind: 'vchKind', fileUrl: 'vchUrl' },
       { l: '备注', k: 'a', p: 'remark' }] },
   },
   'finance/withdraw': {
@@ -3979,10 +3985,14 @@ function rechargeRateOf(form, items) {
   return Number(bal === '基础账户' ? m.baseFee : m.serviceFee) || 0;
 }
 function rechargeCalc(form, items) {
+  const typ = form[items.findIndex(function (it) { return it.p === 'typ'; })];
+  const iS = items.findIndex(function (it) { return it.p === 'svc'; });
+  const iR = items.findIndex(function (it) { return it.p === 'real'; });
+  if (typ === '扣除') { form[iS] = ''; form[iR] = ''; return; }   // 扣除不计服务费，也不涉及实际到账
   const amt = Number(form[items.findIndex(function (it) { return it.p === 'amt'; })]) || 0;
   const svc = Math.round(amt * rechargeRateOf(form, items)) / 100;   // 充值金额 × 费率% ，保留 2 位
-  form[items.findIndex(function (it) { return it.p === 'svc'; })] = svc;
-  form[items.findIndex(function (it) { return it.p === 'real'; })] = Math.round((amt - svc) * 100) / 100;
+  form[iS] = svc;
+  form[iR] = Math.round((amt - svc) * 100) / 100;
 }
 function rechargeTip(form) {
   const items = GEN_PAGES['finance/record'].dlg.items;
