@@ -294,6 +294,9 @@
     /* 弹框 append-to-body，单位后缀的样式不能只挂在 #genPage 下 */
     #genPage .gen-num-wrap, .gen-dlg .gen-num-wrap { display: flex; align-items: center; gap: 8px; }
     #genPage .gen-unit, .gen-dlg .gen-unit { font-size: 12px; color: var(--ad-text-2); }
+    .gen-dlg .gen-tip { font-size: 12px; color: var(--ad-text-2); line-height: 18px; margin-top: 3px; }
+    /* 自动计算的只读金额（服务费/实际到账）用正文字色，不用置灰 */
+    .gen-dlg .el-input-number.is-disabled .el-input__inner { color: var(--ad-text-1); }
     #genPage .gen-link { color: var(--ad-primary); cursor: pointer; }
     #genPage .gen-money { font-variant-numeric: tabular-nums; font-weight: 500; }
     #genPage .gen-calc { height: 30px; line-height: 30px; font-weight: 600; color: var(--ad-text-1); font-variant-numeric: tabular-nums; }
@@ -1141,8 +1144,8 @@
         <el-input v-else-if="it.k === 'p'" v-model="genDlgForm[ii]" type="password" show-password :placeholder="'请输入' + it.l"></el-input>
         <el-input v-else-if="it.k === 'a'" v-model="genDlgForm[ii]" type="textarea" :rows="2" :placeholder="it.ph || ('请输入' + it.l)"></el-input>
         <div v-else-if="it.k === 'n'" class="gen-num-wrap">
-          <el-input-number v-model="genDlgForm[ii]" :min="it.min == null ? 0 : it.min" :max="it.max"
-                           :disabled="!!it.readonly" controls-position="right" style="width:100%"></el-input-number>
+          <el-input-number v-model="genDlgForm[ii]" :min="it.min == null ? 0 : it.min" :max="it.max" :precision="it.dp"
+                           :disabled="!!it.readonly" controls-position="right" style="width:100%" @change="genNumChange(ii)"></el-input-number>
           <span v-if="it.u" class="gen-unit">{{ it.u }}</span>
         </div>
         <el-select v-else-if="it.k === 's'" v-model="genDlgForm[ii]" :placeholder="'请选择' + it.l" style="width:100%"
@@ -1215,6 +1218,7 @@
           </div>
           <el-button type="text" icon="el-icon-plus" @click="genSvcLineAdd">添加服务</el-button>
         </div>
+        <div v-if="genItemTip(it)" class="gen-tip">{{ genItemTip(it) }}</div>
       </el-form-item>
     </el-form>
     <span slot="footer">
@@ -3884,34 +3888,40 @@ const GEN_PAGES = {
     }],
     stats: [ { l: '累计充值金额（元）', v: '977412.64' }, { l: '累计服务费（元）', v: '11531.14' } ],
     filters: [ { l: '商户名称', k: 's', o: GEN_MCH }, { l: '充值类型', k: 's', o: ['手动添加', '在线充值'] },
-               { l: '付款方式', k: 's', o: ['支付宝', '对公转账', '微信'] }, { l: '状态', k: 's', o: ['已支付', '待支付', '已退款'] },
+               { l: '付款方式', k: 's', o: ['支付宝', '对公转账', '微信'] },
+               { l: '余额账户', k: 's', o: ['基础账户', '灵工账户'], p: 'balAcct' },
+               { l: '状态', k: 's', o: ['已支付', '待支付', '已退款'] },
                { l: '充值时间', k: 'd' } ],
     add: '添加记录',
     live: 'finRecRows', idKey: 'id', createdKey: 'ct', keyField: 'no',
-    requireFields: [ { p: 'mch', l: '商户名称' }, { p: 'way', l: '支付方式' }, { p: 'real', l: '实际到账' } ],
+    requireFields: [ { p: 'mch', l: '商户名称' }, { p: 'way', l: '支付方式' }, { p: 'balAcct', l: '余额账户' }, { p: 'amt', l: '充值金额' } ],
     onCreate: function (vm, patch) {
       return {
-        type: '手动添加', amt: (patch && patch.real) || 0, svc: 0, st: '已支付',
+        type: '手动添加', st: '已支付',
         op: '朱轩均', no: genRechargeNo(),
       };
     },
     cols: [ { l: 'ID', p: 'id', w: 70 }, { l: '流水号', p: 'no', w: 160 }, { l: '商户名称', p: 'mch', mw: 240 },
             { l: '充值类型', p: 'type', w: 110 }, { l: '付款方式', p: 'way', w: 110 }, { l: '付款账户', p: 'acct', w: 130 },
+            { l: '余额账户', p: 'balAcct', w: 110 },
             { l: '充值金额', p: 'amt', w: 110 }, { l: '实际到账', p: 'real', w: 110 }, { l: '服务费', p: 'svc', w: 100 },
             { l: '状态', p: 'st', k: 'tag', w: 100 }, { l: '充值凭证', p: 'vch', k: 'attach', w: 100 }, { l: '备注', p: 'remark', mw: 130 },
             { l: '操作人', p: 'op', w: 110 }, { l: '充值时间', p: 'ct', w: 165 } ],
     ops: ['编辑'], opsW: 80, total: 17,
     rows: [
-      [20, '1957698279173112', '测-深圳市辉煌达人力资源管理有限公司', '手动添加', '支付宝', '', '2.00', '2.00', '0.00', '已支付', '', '', '朱轩均', '2026-06-30 13:02:49'],
-      [19, '1912828279176983', '测-深圳市辉煌达人力资源管理有限公司', '手动添加', '对公转账', '深圳博爱', '16.00', '16.00', '0.00', '已支付', '', '', '朱轩均', '2026-06-30 11:48:02'],
-      [18, '1353587873170021', '内蒙古西贝餐饮集团有限公司上海分公司', '在线充值', '微信', '', '5000.00', '5000.00', '30.00', '已支付', '', '', '王琰婷', '2026-06-12 09:31:20'],
-      [17, '1353587873170012', '北京一览科技有限公司', '手动添加', '对公转账', '招行深圳分行', '20000.00', '20000.00', '120.00', '待支付', '', '合同附件待补', '冯国鲜', '2026-05-28 15:02:41'],
+      [20, '1957698279173112', '测-深圳市辉煌达人力资源管理有限公司', '手动添加', '支付宝', '', '灵工账户', '2.00', '2.00', '0.00', '已支付', '', '', '朱轩均', '2026-06-30 13:02:49'],
+      [19, '1912828279176983', '测-深圳市辉煌达人力资源管理有限公司', '手动添加', '对公转账', '深圳博爱', '基础账户', '16.00', '16.00', '0.00', '已支付', '', '', '朱轩均', '2026-06-30 11:48:02'],
+      [18, '1353587873170021', '内蒙古西贝餐饮集团有限公司上海分公司', '在线充值', '微信', '', '基础账户', '5000.00', '4970.00', '30.00', '已支付', '', '', '王琰婷', '2026-06-12 09:31:20'],
+      [17, '1353587873170012', '北京一览科技有限公司', '手动添加', '对公转账', '招行深圳分行', '灵工账户', '20000.00', '19880.00', '120.00', '待支付', '', '合同附件待补', '冯国鲜', '2026-05-28 15:02:41'],
     ],
     dlg: { title: '添加记录', w: '600px', ok: '确定', items: [
-      { l: '商户名称', k: 's', o: GEN_MCH, p: 'mch', req: true },
+      { l: '商户名称', k: 's', o: GEN_MCH, p: 'mch', req: true, recalc: rechargeCalc },
       { l: '支付方式', k: 's', o: ['支付宝', '对公转账', '微信'], p: 'way', req: true },
       { l: '付款账户', k: 's', o: ['招行深圳分行', '工行武汉分行', '深圳博爱', '支付宝账户'], p: 'acct' },
-      { l: '实际到账', k: 'n', p: 'real', req: true, empty: true },
+      { l: '余额账户', k: 's', o: ['基础账户', '灵工账户'], p: 'balAcct', req: true, recalc: rechargeCalc },
+      { l: '充值金额', k: 'n', p: 'amt', req: true, empty: true, dp: 2, calc: rechargeCalc },
+      { l: '服务费', k: 'n', p: 'svc', readonly: true, dp: 2, tip: rechargeTip },
+      { l: '实际到账', k: 'n', p: 'real', readonly: true, dp: 2 },
       { l: '支付凭证', k: 'u', p: 'vch', accept: 'image/*', txt: '点击上传', fileKind: 'vchKind', fileUrl: 'vchUrl' },
       { l: '备注', k: 'a', p: 'remark' }] },
   },
@@ -3958,6 +3968,27 @@ function genRechargeNo() {
   GEN_RC_SEQ += 1;
   const d = String(nowStr()).replace(/[^0-9]/g, '').slice(0, 8) || '20260101';
   return '195' + d + String(GEN_RC_SEQ).padStart(4, '0');
+}
+// 充值记录弹框：服务费/实际到账按商户费率自动算，只填充值金额。
+// 费率取自商户管理里的两个费率字段：余额账户=基础账户 → 基础账户服务费(baseFee)，否则 → 灵工服务费(serviceFee)。
+function rechargeRateOf(form, items) {
+  const name = form[items.findIndex(function (it) { return it.p === 'mch'; })];
+  const m = MCH_ROWS.find(function (r) { return r.name === name; });
+  const bal = form[items.findIndex(function (it) { return it.p === 'balAcct'; })];
+  if (!m) return bal === '基础账户' ? 2 : 0.6;   // 商户表里没有的演示商户，给默认费率
+  return Number(bal === '基础账户' ? m.baseFee : m.serviceFee) || 0;
+}
+function rechargeCalc(form, items) {
+  const amt = Number(form[items.findIndex(function (it) { return it.p === 'amt'; })]) || 0;
+  const svc = Math.round(amt * rechargeRateOf(form, items)) / 100;   // 充值金额 × 费率% ，保留 2 位
+  form[items.findIndex(function (it) { return it.p === 'svc'; })] = svc;
+  form[items.findIndex(function (it) { return it.p === 'real'; })] = Math.round((amt - svc) * 100) / 100;
+}
+function rechargeTip(form) {
+  const items = GEN_PAGES['finance/record'].dlg.items;
+  const bal = form[items.findIndex(function (it) { return it.p === 'balAcct'; })];
+  if (!bal) return '';   // 未选余额账户前不展示费率口径
+  return '按商户' + (bal === '基础账户' ? '基础账户' : '灵工') + '服务费费率 ' + rechargeRateOf(form, items).toFixed(2) + '% 自动计算';
 }
 function genBuildRows(cols, rows) {
   return (rows || []).map(function (r) {
@@ -5007,6 +5038,18 @@ function genDlgChange(ii) {
   const c = VM.genView || {};
   const it = ((c.dlg && c.dlg.items) || [])[ii];
   if (it && it.onChange) it.onChange(VM, VM.genDlgForm[ii]);
+  if (it && it.recalc) it.recalc(VM.genDlgForm, (c.dlg && c.dlg.items) || []);   // 下拉改动后联动重算（充值服务费/到账）
+}
+// 数字输入框变化后的联动计算：字段配 calc 即触发（充值金额 → 服务费 / 实际到账）
+function genNumChange(ii) {
+  const c = VM.genView || {};
+  const items = (c.dlg && c.dlg.items) || [];
+  const it = items[ii];
+  if (it && it.calc) it.calc(VM.genDlgForm, items);
+}
+// 字段下方说明文案：tip 支持字符串或函数（按当前表单实时求值，如商户费率）
+function genItemTip(it) {
+  return typeof it.tip === 'function' ? it.tip(VM.genDlgForm) : it.tip;
 }
 function genFileDownload(row) {
   showToast('已开始下载「' + (row.file || row.name || '附件') + '」');
@@ -5202,7 +5245,7 @@ function genSaveDlg() {
     if (it && !genShow(it)) continue;   // 条件字段当前隐藏，不作必填
     const val = patch[rf.p];
     if (val === '' || val == null || (Array.isArray(val) && !val.length)) {
-      const verb = it && it.k === 'u' ? '请上传' : it && (it.k === 'i' || it.k === 'a') ? '请输入' : '请选择';
+      const verb = it && it.k === 'u' ? '请上传' : it && (it.k === 'i' || it.k === 'a' || it.k === 'n') ? '请输入' : '请选择';
       VM.$message.error(verb + rf.l); return;
     }
   }
@@ -5282,7 +5325,7 @@ const FN_BRIDGE = {
   onCertBatchPeriodChange, certPreviewOkCount, certDemoEmpText,
   certPreviewCreateCount, certLogDownload,
   moneyText, svcQtyText, joinText, genTagType, genShow, genDlgOpts, genSvcLineAdd, genSvcLineDel, genUploadPick, genClearUpload,
-  genDlgChange, genFileDownload,
+  genDlgChange, genNumChange, genItemTip, genFileDownload,
 };
 Object.keys(FN_BRIDGE).forEach(k => { Vue.prototype[k] = FN_BRIDGE[k]; });
 Vue.prototype.$ELEMENT = { size: 'small', zIndex: 3000 };
