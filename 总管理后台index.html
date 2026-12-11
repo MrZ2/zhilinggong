@@ -891,8 +891,11 @@
       <el-table-column label="开票类型" width="100" align="center">
         <template slot-scope="{ row }">{{ row.invType || '—' }}</template>
       </el-table-column>
-      <el-table-column label="服务费" width="90" align="center">
+      <el-table-column label="灵工服务费" width="100" align="center">
         <template slot-scope="{ row }">{{ (Number(row.serviceFee) || 0).toFixed(2) }}%</template>
+      </el-table-column>
+      <el-table-column label="基础账户服务费" width="124" align="center">
+        <template slot-scope="{ row }">{{ (Number(row.baseFee) || 0).toFixed(2) }}%</template>
       </el-table-column>
       <el-table-column v-for="s in mchSvcItems" :key="s.code" :label="s.name + '(' + s.unit + ')'" width="104" align="center">
         <template slot-scope="{ row }"><span class="mch-quota" :class="mchUsageCls(row, s.code)">{{ mchUsed(row, s.code).toLocaleString() }} / {{ mchQuotaText(row, s.code) }}</span></template>
@@ -911,9 +914,9 @@
     </div>
   </div>
 
-  <!-- 新增 / 编辑商户（单列字段 商户名称/联系人/开票信息/开票类型/服务费/版本/到期日期） -->
+  <!-- 新增 / 编辑商户（单列字段 商户名称/联系人/开票信息/开票类型/灵工服务费/基础账户服务费/版本/到期日期） -->
   <el-dialog :title="mchForm.id ? '编辑' : '新增'" :visible.sync="mchDlg.visible" width="560px" :close-on-click-modal="false" destroy-on-close append-to-body custom-class="mch-dlg">
-    <el-form :model="mchForm" :rules="mchRules" ref="mchForm" size="small" label-width="92px" @submit.native.prevent>
+    <el-form :model="mchForm" :rules="mchRules" ref="mchForm" size="small" label-width="116px" @submit.native.prevent>
       <el-form-item label="商户名称" prop="name"><el-input v-model="mchForm.name" maxlength="40" placeholder="请输入商户名称"></el-input></el-form-item>
       <el-form-item label="联系人" prop="contact"><el-input v-model="mchForm.contact" maxlength="20" placeholder="请输入联系人"></el-input></el-form-item>
       <el-form-item label="开票信息" prop="inv">
@@ -933,8 +936,11 @@
           <el-option label="服务费发票" value="服务费发票"></el-option>
         </el-select>
       </el-form-item>
-      <el-form-item label="服务费" prop="serviceFee">
+      <el-form-item label="灵工服务费" prop="serviceFee">
         <div class="gen-num-wrap"><el-input-number v-model="mchForm.serviceFee" :min="0" :max="100" :precision="2" :controls="false" placeholder="如 0.60"></el-input-number><span class="gen-unit">%</span></div>
+      </el-form-item>
+      <el-form-item label="基础账户服务费" prop="baseFee">
+        <div class="gen-num-wrap"><el-input-number v-model="mchForm.baseFee" :min="0" :max="100" :precision="2" :controls="false" placeholder="如 2.00"></el-input-number><span class="gen-unit">%</span></div>
       </el-form-item>
       <el-form-item label="版本" prop="ver">
         <el-select v-model="mchForm.ver" placeholder="请选择版本" style="width:100%">
@@ -2172,12 +2178,12 @@ function onSpTabClick() { VM.$nextTick(relayoutTables); }
 const MCH_ROWS = [
   { id:'M2609013', short:'云采仪器', name:'黑龙江省云采科学仪器有限公司', code:'91230100MA1C9X2K6P', contact:'张威', phone:'137****8802',
     city:'哈尔滨', addr:'哈尔滨市南岗区学府路 1 号', email:'yuncai@hljyc.com', ver:'标准版', years:1, expire:'2027-11-03', on:true,
-    inv:['辉煌达'], invType:'全额专票', serviceFee:0.6,
+    inv:['辉煌达'], invType:'全额专票', serviceFee:0.6, baseFee:2,
     created:'2026-09-08', lastLogin:'2026-09-19 10:22', source:'入驻申请', verCount:0, remark:'新注册试用',
     used:{ staff:6, employer:1, company:0, ftJob:4, fxJob:0, dorm:0, contract:30, group:0, idOcr:60, cvOcr:25 } },
   { id:'M2511001', short:'辉煌达', name:'深圳市辉煌达人力资源管理有限公司', code:'91440300MA5F8K2L7X', contact:'张明远', phone:'138****6621',
     city:'深圳', addr:'深圳市南山区科技园南路 18 号 3 栋 601', email:'hr@hhd-rs.com', ver:'高级版', years:1, expire:'2027-03-18', on:true,
-    inv:['辉煌达', '深圳市智灵工科技有限公司'], invType:'服务费发票', serviceFee:0.6,
+    inv:['辉煌达', '深圳市智灵工科技有限公司'], invType:'服务费发票', serviceFee:0.6, baseFee:2,
     created:'2025-11-03', lastLogin:'2026-09-18 09:24', source:'入驻申请', verCount:1, remark:'当前主推版本客户，多门店在跑',
     used:{ staff:268, employer:18, company:9, ftJob:186, fxJob:74, dorm:17, contract:1890, group:0, idOcr:4200, cvOcr:1620 } },
   { id:'M2512002', short:'锦程企服', name:'苏州锦程企业服务有限公司', code:'91320500MA1WQ7X84D', contact:'李文博', phone:'139****2276',
@@ -2242,11 +2248,12 @@ const MCH_FLAGS = {
   M2609012: { legal: '何静',   firstAudit: true,  secondAudit: false },
 };
 MCH_ROWS.forEach(r => Object.assign(r, MCH_FLAGS[r.id] || { legal: '—', firstAudit: true, secondAudit: false }));
-// 编辑弹框字段：开票信息（抬头标签）/ 开票类型 / 服务费（%）/ 版本年限，缺省给演示值
+// 编辑弹框字段：开票信息（抬头标签）/ 开票类型 / 灵工服务费 / 基础账户服务费（%）/ 版本年限，缺省给演示值
 MCH_ROWS.forEach(r => {
   if (!r.inv) r.inv = [r.short];
   if (r.invType == null) r.invType = '';                // 选填：多数商户留空，列表显示 —
   if (r.serviceFee == null) r.serviceFee = r.ver === '免费版' ? 0 : 0.6;
+  if (r.baseFee == null) r.baseFee = r.ver === '免费版' ? 0 : 2;
   if (!r.years) r.years = 1;
 });
 
@@ -2297,7 +2304,7 @@ function mchFind(id) { return VM.mchAll.find(r => r.id === id); }
 function mchShort(name) { return String(name).replace(/^[一-龥]{2,3}市/, '').slice(0, 4); }
 function mchNewId() { return 'M' + todayStr().replace(/-/g, '').slice(2, 6) + String(100 + (VM.mchNextSeq++)).slice(-3); }
 function openMchAdd() {
-  VM.mchForm = { id: '', name: '', contact: '', inv: [], invType: '', serviceFee: 0, ver: '免费版', years: 1, expire: '' };
+  VM.mchForm = { id: '', name: '', contact: '', inv: [], invType: '', serviceFee: 0, baseFee: 0, ver: '免费版', years: 1, expire: '' };
   VM.mchInvDraft = '';
   VM.mchDlg.visible = true;
   VM.$nextTick(() => { if (VM.$refs.mchForm) VM.$refs.mchForm.clearValidate(); });
@@ -2318,7 +2325,8 @@ function openMchEdit(id) {
     id: row.id, name: row.name, contact: row.contact,
     inv: (row.inv || []).slice(),                       // 开票信息：抬头标签数组
     invType: row.invType || '',                         // 开票类型：全额专票 / 服务费发票（选填）
-    serviceFee: Number(row.serviceFee) || 0,            // 服务费（%）
+    serviceFee: Number(row.serviceFee) || 0,            // 灵工服务费（%）
+    baseFee: Number(row.baseFee) || 0,                  // 基础账户服务费（%）
     ver: row.ver, years: row.years || 1, expire: row.expire || '',
   };
   VM.mchInvDraft = '';
@@ -2335,6 +2343,7 @@ function saveMchEdit() {
     const patch = {
       name: name, contact: f.contact.trim(),
       inv: f.inv.slice(), invType: f.invType || '', serviceFee: Number(f.serviceFee) || 0,
+      baseFee: Number(f.baseFee) || 0,
       ver: f.ver || '免费版', years: Number(f.years) || 1, expire: f.expire || '',
     };
     if (f.id) {
@@ -5576,7 +5585,7 @@ const VM = new Vue({
     mchQuery:  { name: '', ver: '', invType: '', on: '', range: [] },
     mchPage: 1, mchPageSize: 10, mchNextSeq: 1,
     mchDlg: { visible: false },
-    mchForm: { id: '', name: '', contact: '', inv: [], invType: '', serviceFee: 0, ver: '免费版', years: 1, expire: '' },
+    mchForm: { id: '', name: '', contact: '', inv: [], invType: '', serviceFee: 0, baseFee: 0, ver: '免费版', years: 1, expire: '' },
     invUpd: { visible: false, row: null, no: '', fileName: '', fileKind: '', fileUrl: '' },   // 待开票：上传发票弹框
     mchInvDraft: '',           // 开票信息标签输入的草稿
     mchInvFocus: false,        // 输入框聚焦时给外框描边
@@ -5585,7 +5594,8 @@ const VM = new Vue({
       name:  [{ required: true, message: '请输入商户名称', trigger: 'blur' }],
       contact: [{ required: true, message: '请输入联系人', trigger: 'blur' }],
       inv:   [{ required: true, type: 'array', message: '请选择开票信息', trigger: 'change' }],
-      serviceFee: [{ required: true, type: 'number', min: 0, max: 100, message: '请输入 0-100 的服务费', trigger: 'change' }],
+      serviceFee: [{ required: true, type: 'number', min: 0, max: 100, message: '请输入 0-100 的灵工服务费', trigger: 'change' }],
+      baseFee: [{ required: true, type: 'number', min: 0, max: 100, message: '请输入 0-100 的基础账户服务费', trigger: 'change' }],
       ver:   [{ required: true, message: '请选择版本', trigger: 'change' }],
       expire: [{ required: true, message: '请选择到期日期', trigger: 'change' }],
     },
